@@ -1,0 +1,1540 @@
+{
+ "_comment": "Curated, hand-picked learning resources. Edit freely: add topics, aliases and links. Dead links are filtered out at runtime.",
+ "topics": [
+  {
+   "topic": "Python",
+   "aliases": [
+    "python",
+    "python3"
+   ],
+   "resources": [
+    {
+     "type": "roadmap",
+     "title": "Python Roadmap (roadmap.sh)",
+     "url": "https://roadmap.sh/python"
+    },
+    {
+     "type": "docs",
+     "title": "The Python Tutorial (official)",
+     "url": "https://docs.python.org/3/tutorial/"
+    },
+    {
+     "type": "tutorial",
+     "title": "W3Schools Python Tutorial",
+     "url": "https://www.w3schools.com/python/"
+    },
+    {
+     "type": "tutorial",
+     "title": "Real Python: Python Basics",
+     "url": "https://realpython.com/tutorials/basics/"
+    }
+   ]
+  },
+  {
+   "topic": "SQL",
+   "aliases": [
+    "sql",
+    "joins",
+    "sql queries",
+    "query optimization"
+   ],
+   "resources": [
+    {
+     "type": "roadmap",
+     "title": "SQL Roadmap (roadmap.sh)",
+     "url": "https://roadmap.sh/sql"
+    },
+    {
+     "type": "tutorial",
+     "title": "W3Schools SQL Tutorial",
+     "url": "https://www.w3schools.com/sql/"
+    },
+    {
+     "type": "interactive",
+     "title": "SQLBolt: interactive SQL lessons",
+     "url": "https://sqlbolt.com/"
+    },
+    {
+     "type": "interactive",
+     "title": "SQLZoo",
+     "url": "https://sqlzoo.net/"
+    }
+   ]
+  },
+  {
+   "topic": "PostgreSQL",
+   "aliases": [
+    "postgresql",
+    "postgres",
+    "pgvector"
+   ],
+   "resources": [
+    {
+     "type": "roadmap",
+     "title": "PostgreSQL DBA Roadmap (roadmap.sh)",
+     "url": "https://roadmap.sh/postgresql-dba"
+    },
+    {
+     "type": "docs",
+     "title": "PostgreSQL Tutorial (official docs)",
+     "url": "https://www.postgresql.org/docs/current/tutorial.html"
+    },
+    {
+     "type": "tutorial",
+     "title": "PostgreSQL Tutorial",
+     "url": "https://www.postgresqltutorial.com/"
+    },
+    {
+     "type": "tutorial",
+     "title": "W3Schools PostgreSQL",
+     "url": "https://www.w3schools.com/postgresql/"
+    }
+   ]
+  },
+  {
+   "topic": "MySQL",
+   "aliases": [
+    "mysql",
+    "mariadb"
+   ],
+   "resources": [
+    {
+     "type": "docs",
+     "title": "MySQL Tutorial (official)",
+     "url": "https://dev.mysql.com/doc/refman/8.0/en/tutorial.html"
+    },
+    {
+     "type": "tutorial",
+     "title": "W3Schools MySQL",
+     "url": "https://www.w3schools.com/mysql/"
+    },
+    {
+     "type": "tutorial",
+     "title": "MySQL Tutorial",
+     "url": "https://www.mysqltutorial.org/"
+    }
+   ]
+  },
+  {
+   "topic": "MongoDB",
+   "aliases": [
+    "mongodb",
+    "mongo",
+    "nosql"
+   ],
+   "resources": [
+    {
+     "type": "roadmap",
+     "title": "MongoDB Roadmap (roadmap.sh)",
+     "url": "https://roadmap.sh/mongodb"
+    },
+    {
+     "type": "docs",
+     "title": "MongoDB Manual: Tutorials",
+     "url": "https://www.mongodb.com/docs/manual/tutorial/"
+    },
+    {
+     "type": "course",
+     "title": "MongoDB University",
+     "url": "https://learn.mongodb.com/"
+    }
+   ]
+  },
+  {
+   "topic": "Redis",
+   "aliases": [
+    "redis",
+    "caching"
+   ],
+   "resources": [
+    {
+     "type": "roadmap",
+     "title": "Redis Roadmap (roadmap.sh)",
+     "url": "https://roadmap.sh/redis"
+    },
+    {
+     "type": "docs",
+     "title": "Redis: Get started",
+     "url": "https://redis.io/docs/latest/develop/get-started/"
+    },
+    {
+     "type": "course",
+     "title": "Redis University",
+     "url": "https://university.redis.io/"
+    }
+   ]
+  },
+  {
+   "topic": "Firebase / Firestore",
+   "aliases": [
+    "firebase",
+    "firestore"
+   ],
+   "resources": [
+    {
+     "type": "docs",
+     "title": "Cloud Firestore documentation",
+     "url": "https://firebase.google.com/docs/firestore"
+    },
+    {
+     "type": "docs",
+     "title": "Firebase documentation",
+     "url": "https://firebase.google.com/docs"
+    }
+   ]
+  },
+  {
+   "topic": "Database design",
+   "aliases": [
+    "normalization",
+    "denormalization",
+    "indexes",
+    "index",
+    "transactions",
+    "acid",
+    "database design",
+    "data modeling"
+   ],
+   "resources": [
+    {
+     "type": "article",
+     "title": "Use The Index, Luke (SQL indexing)",
+     "url": "https://use-the-index-luke.com/"
+    },
+    {
+     "type": "docs",
+     "title": "PostgreSQL: Transactions tutorial",
+     "url": "https://www.postgresql.org/docs/current/tutorial-transactions.html"
+    },
+    {
+     "type": "roadmap",
+     "title": "PostgreSQL DBA Roadmap",
+     "url": "https://roadmap.sh/postgresql-dba"
+    }
+   ]
+  },
+  {
+   "topic": "Docker",
+   "aliases": [
+    "docker",
+    "containerization",
+    "containers",
+    "dockerfile",
+    "docker-compose"
+   ],
+   "resources": [
+    {
+     "type": "roadmap",
+     "title": "Docker Roadmap (roadmap.sh)",
+     "url": "https://roadmap.sh/docker"
+    },
+    {
+     "type": "docs",
+     "title": "Docker: Get started (official)",
+     "url": "https://docs.docker.com/get-started/"
+    },
+    {
+     "type": "tutorial",
+     "title": "Docker Curriculum",
+     "url": "https://docker-curriculum.com/"
+    },
+    {
+     "type": "tutorial",
+     "title": "W3Schools Docker",
+     "url": "https://www.w3schools.com/docker/"
+    }
+   ]
+  },
+  {
+   "topic": "Kubernetes",
+   "aliases": [
+    "kubernetes",
+    "k8s"
+   ],
+   "resources": [
+    {
+     "type": "roadmap",
+     "title": "Kubernetes Roadmap (roadmap.sh)",
+     "url": "https://roadmap.sh/kubernetes"
+    },
+    {
+     "type": "docs",
+     "title": "Learn Kubernetes Basics (official)",
+     "url": "https://kubernetes.io/docs/tutorials/kubernetes-basics/"
+    },
+    {
+     "type": "docs",
+     "title": "Kubernetes tutorials",
+     "url": "https://kubernetes.io/docs/tutorials/"
+    }
+   ]
+  },
+  {
+   "topic": "Git & GitHub",
+   "aliases": [
+    "git",
+    "github",
+    "gitlab",
+    "version control",
+    "merge",
+    "rebase"
+   ],
+   "resources": [
+    {
+     "type": "roadmap",
+     "title": "Git & GitHub Roadmap (roadmap.sh)",
+     "url": "https://roadmap.sh/git-github"
+    },
+    {
+     "type": "docs",
+     "title": "Pro Git book (free)",
+     "url": "https://git-scm.com/book/en/v2"
+    },
+    {
+     "type": "interactive",
+     "title": "Learn Git Branching",
+     "url": "https://learngitbranching.js.org/"
+    },
+    {
+     "type": "tutorial",
+     "title": "W3Schools Git",
+     "url": "https://www.w3schools.com/git/"
+    }
+   ]
+  },
+  {
+   "topic": "CI/CD & DevOps",
+   "aliases": [
+    "ci/cd",
+    "cicd",
+    "github actions",
+    "devops",
+    "pipeline"
+   ],
+   "resources": [
+    {
+     "type": "docs",
+     "title": "GitHub Actions documentation",
+     "url": "https://docs.github.com/en/actions/learn-github-actions"
+    },
+    {
+     "type": "roadmap",
+     "title": "DevOps Roadmap (roadmap.sh)",
+     "url": "https://roadmap.sh/devops"
+    }
+   ]
+  },
+  {
+   "topic": "Linux",
+   "aliases": [
+    "linux",
+    "bash",
+    "shell",
+    "command line"
+   ],
+   "resources": [
+    {
+     "type": "roadmap",
+     "title": "Linux Roadmap (roadmap.sh)",
+     "url": "https://roadmap.sh/linux"
+    },
+    {
+     "type": "interactive",
+     "title": "Linux Journey",
+     "url": "https://linuxjourney.com/"
+    },
+    {
+     "type": "repo",
+     "title": "The Art of Command Line",
+     "url": "https://github.com/jlevy/the-art-of-command-line"
+    }
+   ]
+  },
+  {
+   "topic": "AWS",
+   "aliases": [
+    "aws",
+    "amazon web services"
+   ],
+   "resources": [
+    {
+     "type": "roadmap",
+     "title": "AWS Roadmap (roadmap.sh)",
+     "url": "https://roadmap.sh/aws"
+    },
+    {
+     "type": "docs",
+     "title": "AWS Getting Started",
+     "url": "https://aws.amazon.com/getting-started/"
+    },
+    {
+     "type": "course",
+     "title": "AWS Skill Builder",
+     "url": "https://explore.skillbuilder.aws/learn"
+    }
+   ]
+  },
+  {
+   "topic": "Azure",
+   "aliases": [
+    "azure"
+   ],
+   "resources": [
+    {
+     "type": "course",
+     "title": "Microsoft Learn: Azure training",
+     "url": "https://learn.microsoft.com/en-us/training/azure/"
+    },
+    {
+     "type": "docs",
+     "title": "Azure documentation",
+     "url": "https://learn.microsoft.com/en-us/azure/"
+    }
+   ]
+  },
+  {
+   "topic": "Google Cloud",
+   "aliases": [
+    "gcp",
+    "google cloud"
+   ],
+   "resources": [
+    {
+     "type": "course",
+     "title": "Google Cloud Skills Boost",
+     "url": "https://www.cloudskillsboost.google/"
+    },
+    {
+     "type": "docs",
+     "title": "Google Cloud training",
+     "url": "https://cloud.google.com/learn/training"
+    }
+   ]
+  },
+  {
+   "topic": "FastAPI",
+   "aliases": [
+    "fastapi"
+   ],
+   "resources": [
+    {
+     "type": "docs",
+     "title": "FastAPI Tutorial (official)",
+     "url": "https://fastapi.tiangolo.com/tutorial/"
+    },
+    {
+     "type": "article",
+     "title": "Real Python: FastAPI web APIs",
+     "url": "https://realpython.com/fastapi-python-web-apis/"
+    },
+    {
+     "type": "article",
+     "title": "TestDriven.io: FastAPI articles",
+     "url": "https://testdriven.io/blog/topics/fastapi/"
+    }
+   ]
+  },
+  {
+   "topic": "Django",
+   "aliases": [
+    "django"
+   ],
+   "resources": [
+    {
+     "type": "docs",
+     "title": "Django: Writing your first app (official)",
+     "url": "https://docs.djangoproject.com/en/stable/intro/tutorial01/"
+    },
+    {
+     "type": "tutorial",
+     "title": "MDN: Django web framework",
+     "url": "https://developer.mozilla.org/en-US/docs/Learn/Server-side/Django"
+    },
+    {
+     "type": "tutorial",
+     "title": "W3Schools Django",
+     "url": "https://www.w3schools.com/django/"
+    }
+   ]
+  },
+  {
+   "topic": "Flask",
+   "aliases": [
+    "flask"
+   ],
+   "resources": [
+    {
+     "type": "docs",
+     "title": "Flask Tutorial (official)",
+     "url": "https://flask.palletsprojects.com/en/stable/tutorial/"
+    },
+    {
+     "type": "article",
+     "title": "Real Python: Flask tutorials",
+     "url": "https://realpython.com/tutorials/flask/"
+    }
+   ]
+  },
+  {
+   "topic": "REST APIs",
+   "aliases": [
+    "rest",
+    "rest api",
+    "rest apis",
+    "restful",
+    "api design",
+    "http methods",
+    "status codes",
+    "api"
+   ],
+   "resources": [
+    {
+     "type": "roadmap",
+     "title": "API Design Roadmap (roadmap.sh)",
+     "url": "https://roadmap.sh/api-design"
+    },
+    {
+     "type": "article",
+     "title": "RESTful API: tutorial and best practices",
+     "url": "https://restfulapi.net/"
+    },
+    {
+     "type": "docs",
+     "title": "MDN: HTTP overview",
+     "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP"
+    }
+   ]
+  },
+  {
+   "topic": "Async programming",
+   "aliases": [
+    "asyncio",
+    "async",
+    "await",
+    "concurrency",
+    "gil",
+    "threading",
+    "multiprocessing"
+   ],
+   "resources": [
+    {
+     "type": "docs",
+     "title": "Python asyncio documentation",
+     "url": "https://docs.python.org/3/library/asyncio.html"
+    },
+    {
+     "type": "article",
+     "title": "Real Python: Async IO in Python",
+     "url": "https://realpython.com/async-io-python/"
+    },
+    {
+     "type": "docs",
+     "title": "FastAPI: Concurrency and async/await",
+     "url": "https://fastapi.tiangolo.com/async/"
+    }
+   ]
+  },
+  {
+   "topic": "Testing",
+   "aliases": [
+    "pytest",
+    "unit testing",
+    "unit tests",
+    "tdd",
+    "testing"
+   ],
+   "resources": [
+    {
+     "type": "docs",
+     "title": "pytest: Getting started",
+     "url": "https://docs.pytest.org/en/stable/getting-started.html"
+    },
+    {
+     "type": "article",
+     "title": "Real Python: Effective testing with pytest",
+     "url": "https://realpython.com/pytest-python-testing/"
+    }
+   ]
+  },
+  {
+   "topic": "JavaScript",
+   "aliases": [
+    "javascript",
+    "js",
+    "promises",
+    "async/await javascript"
+   ],
+   "resources": [
+    {
+     "type": "roadmap",
+     "title": "JavaScript Roadmap (roadmap.sh)",
+     "url": "https://roadmap.sh/javascript"
+    },
+    {
+     "type": "tutorial",
+     "title": "The Modern JavaScript Tutorial",
+     "url": "https://javascript.info/"
+    },
+    {
+     "type": "docs",
+     "title": "MDN: Learn JavaScript",
+     "url": "https://developer.mozilla.org/en-US/docs/Learn/JavaScript"
+    },
+    {
+     "type": "tutorial",
+     "title": "W3Schools JavaScript",
+     "url": "https://www.w3schools.com/js/"
+    }
+   ]
+  },
+  {
+   "topic": "TypeScript",
+   "aliases": [
+    "typescript"
+   ],
+   "resources": [
+    {
+     "type": "roadmap",
+     "title": "TypeScript Roadmap (roadmap.sh)",
+     "url": "https://roadmap.sh/typescript"
+    },
+    {
+     "type": "docs",
+     "title": "TypeScript Handbook (official)",
+     "url": "https://www.typescriptlang.org/docs/handbook/intro.html"
+    },
+    {
+     "type": "tutorial",
+     "title": "W3Schools TypeScript",
+     "url": "https://www.w3schools.com/typescript/"
+    }
+   ]
+  },
+  {
+   "topic": "React",
+   "aliases": [
+    "react",
+    "reactjs",
+    "react.js",
+    "hooks",
+    "props",
+    "usestate"
+   ],
+   "resources": [
+    {
+     "type": "roadmap",
+     "title": "React Roadmap (roadmap.sh)",
+     "url": "https://roadmap.sh/react"
+    },
+    {
+     "type": "docs",
+     "title": "React: Learn (official)",
+     "url": "https://react.dev/learn"
+    },
+    {
+     "type": "tutorial",
+     "title": "W3Schools React",
+     "url": "https://www.w3schools.com/react/"
+    }
+   ]
+  },
+  {
+   "topic": "Node.js",
+   "aliases": [
+    "node.js",
+    "nodejs",
+    "node"
+   ],
+   "resources": [
+    {
+     "type": "roadmap",
+     "title": "Node.js Roadmap (roadmap.sh)",
+     "url": "https://roadmap.sh/nodejs"
+    },
+    {
+     "type": "docs",
+     "title": "Node.js: Learn (official)",
+     "url": "https://nodejs.org/en/learn"
+    },
+    {
+     "type": "tutorial",
+     "title": "W3Schools Node.js",
+     "url": "https://www.w3schools.com/nodejs/"
+    }
+   ]
+  },
+  {
+   "topic": "HTML & CSS",
+   "aliases": [
+    "html",
+    "css",
+    "frontend",
+    "front-end"
+   ],
+   "resources": [
+    {
+     "type": "roadmap",
+     "title": "Frontend Roadmap (roadmap.sh)",
+     "url": "https://roadmap.sh/frontend"
+    },
+    {
+     "type": "docs",
+     "title": "MDN: Learn HTML",
+     "url": "https://developer.mozilla.org/en-US/docs/Learn/HTML"
+    },
+    {
+     "type": "tutorial",
+     "title": "W3Schools HTML",
+     "url": "https://www.w3schools.com/html/"
+    },
+    {
+     "type": "tutorial",
+     "title": "web.dev: Learn CSS",
+     "url": "https://web.dev/learn/css"
+    }
+   ]
+  },
+  {
+   "topic": "Machine Learning",
+   "aliases": [
+    "machine learning",
+    "ml",
+    "overfitting",
+    "underfitting",
+    "bias-variance",
+    "regularization",
+    "cross-validation",
+    "data leakage",
+    "imbalanced",
+    "classification",
+    "regression",
+    "feature scaling",
+    "random forest",
+    "gradient boosting",
+    "precision",
+    "recall",
+    "metrics"
+   ],
+   "resources": [
+    {
+     "type": "roadmap",
+     "title": "AI & Data Scientist Roadmap (roadmap.sh)",
+     "url": "https://roadmap.sh/ai-data-scientist"
+    },
+    {
+     "type": "course",
+     "title": "Google Machine Learning Crash Course",
+     "url": "https://developers.google.com/machine-learning/crash-course"
+    },
+    {
+     "type": "course",
+     "title": "Kaggle Learn: Intro to Machine Learning",
+     "url": "https://www.kaggle.com/learn/intro-to-machine-learning"
+    },
+    {
+     "type": "repo",
+     "title": "Microsoft ML for Beginners",
+     "url": "https://github.com/microsoft/ML-For-Beginners"
+    }
+   ]
+  },
+  {
+   "topic": "scikit-learn",
+   "aliases": [
+    "scikit-learn",
+    "sklearn"
+   ],
+   "resources": [
+    {
+     "type": "docs",
+     "title": "scikit-learn: Getting started",
+     "url": "https://scikit-learn.org/stable/getting_started.html"
+    },
+    {
+     "type": "docs",
+     "title": "scikit-learn User Guide",
+     "url": "https://scikit-learn.org/stable/user_guide.html"
+    },
+    {
+     "type": "course",
+     "title": "scikit-learn MOOC (Inria)",
+     "url": "https://inria.github.io/scikit-learn-mooc/"
+    }
+   ]
+  },
+  {
+   "topic": "Deep Learning",
+   "aliases": [
+    "deep learning",
+    "neural network",
+    "neural networks",
+    "backpropagation",
+    "convolutional",
+    "cnn",
+    "transfer learning",
+    "vanishing gradient",
+    "batch normalization",
+    "dropout",
+    "gradient descent"
+   ],
+   "resources": [
+    {
+     "type": "course",
+     "title": "Dive into Deep Learning (free book)",
+     "url": "https://d2l.ai/"
+    },
+    {
+     "type": "course",
+     "title": "Kaggle Learn: Intro to Deep Learning",
+     "url": "https://www.kaggle.com/learn/intro-to-deep-learning"
+    },
+    {
+     "type": "course",
+     "title": "Deep Learning Specialization (DeepLearning.AI)",
+     "url": "https://www.deeplearning.ai/courses/deep-learning-specialization/"
+    }
+   ]
+  },
+  {
+   "topic": "PyTorch",
+   "aliases": [
+    "pytorch",
+    "torch"
+   ],
+   "resources": [
+    {
+     "type": "docs",
+     "title": "PyTorch: Learn the Basics",
+     "url": "https://pytorch.org/tutorials/beginner/basics/intro.html"
+    },
+    {
+     "type": "docs",
+     "title": "PyTorch tutorials",
+     "url": "https://pytorch.org/tutorials/"
+    },
+    {
+     "type": "course",
+     "title": "Learn PyTorch for Deep Learning (book)",
+     "url": "https://www.learnpytorch.io/"
+    }
+   ]
+  },
+  {
+   "topic": "TensorFlow / Keras",
+   "aliases": [
+    "tensorflow",
+    "keras"
+   ],
+   "resources": [
+    {
+     "type": "docs",
+     "title": "TensorFlow tutorials",
+     "url": "https://www.tensorflow.org/tutorials"
+    },
+    {
+     "type": "docs",
+     "title": "Keras: Getting started",
+     "url": "https://keras.io/getting_started/"
+    }
+   ]
+  },
+  {
+   "topic": "Pandas & NumPy",
+   "aliases": [
+    "pandas",
+    "numpy",
+    "data analysis",
+    "data cleaning",
+    "dataframe"
+   ],
+   "resources": [
+    {
+     "type": "docs",
+     "title": "10 minutes to pandas",
+     "url": "https://pandas.pydata.org/docs/user_guide/10min.html"
+    },
+    {
+     "type": "docs",
+     "title": "NumPy: absolute beginners guide",
+     "url": "https://numpy.org/doc/stable/user/absolute_beginners.html"
+    },
+    {
+     "type": "course",
+     "title": "Kaggle Learn: Pandas",
+     "url": "https://www.kaggle.com/learn/pandas"
+    }
+   ]
+  },
+  {
+   "topic": "Data visualization",
+   "aliases": [
+    "matplotlib",
+    "seaborn",
+    "data visualization",
+    "tableau",
+    "power bi"
+   ],
+   "resources": [
+    {
+     "type": "docs",
+     "title": "Matplotlib tutorials",
+     "url": "https://matplotlib.org/stable/tutorials/index.html"
+    },
+    {
+     "type": "docs",
+     "title": "Seaborn tutorial",
+     "url": "https://seaborn.pydata.org/tutorial.html"
+    },
+    {
+     "type": "course",
+     "title": "Kaggle Learn: Data Visualization",
+     "url": "https://www.kaggle.com/learn/data-visualization"
+    }
+   ]
+  },
+  {
+   "topic": "Statistics",
+   "aliases": [
+    "statistics",
+    "statistical",
+    "probability",
+    "hypothesis"
+   ],
+   "resources": [
+    {
+     "type": "course",
+     "title": "Khan Academy: Statistics and probability",
+     "url": "https://www.khanacademy.org/math/statistics-probability"
+    },
+    {
+     "type": "interactive",
+     "title": "Seeing Theory (visual statistics)",
+     "url": "https://seeing-theory.brown.edu/"
+    },
+    {
+     "type": "tutorial",
+     "title": "W3Schools Statistics",
+     "url": "https://www.w3schools.com/statistics/"
+    }
+   ]
+  },
+  {
+   "topic": "Computer Vision",
+   "aliases": [
+    "computer vision",
+    "image classification",
+    "opencv",
+    "efficientnet",
+    "object detection",
+    "image"
+   ],
+   "resources": [
+    {
+     "type": "course",
+     "title": "Stanford CS231n notes",
+     "url": "https://cs231n.github.io/"
+    },
+    {
+     "type": "course",
+     "title": "Kaggle Learn: Computer Vision",
+     "url": "https://www.kaggle.com/learn/computer-vision"
+    },
+    {
+     "type": "docs",
+     "title": "OpenCV-Python tutorials",
+     "url": "https://docs.opencv.org/4.x/d6/d00/tutorial_py_root.html"
+    }
+   ]
+  },
+  {
+   "topic": "NLP",
+   "aliases": [
+    "nlp",
+    "natural language processing",
+    "tokenization",
+    "transformer",
+    "transformers",
+    "attention"
+   ],
+   "resources": [
+    {
+     "type": "course",
+     "title": "Hugging Face LLM Course",
+     "url": "https://huggingface.co/learn/llm-course"
+    },
+    {
+     "type": "course",
+     "title": "Kaggle Learn: Natural Language Processing",
+     "url": "https://www.kaggle.com/learn/natural-language-processing"
+    },
+    {
+     "type": "course",
+     "title": "Speech and Language Processing (Jurafsky & Martin)",
+     "url": "https://web.stanford.edu/~jurafsky/slp3/"
+    }
+   ]
+  },
+  {
+   "topic": "LLMs",
+   "aliases": [
+    "llm",
+    "llms",
+    "large language model",
+    "large language models",
+    "fine-tuning",
+    "fine tuning",
+    "hallucination",
+    "hallucinations"
+   ],
+   "resources": [
+    {
+     "type": "roadmap",
+     "title": "AI Engineer Roadmap (roadmap.sh)",
+     "url": "https://roadmap.sh/ai-engineer"
+    },
+    {
+     "type": "course",
+     "title": "Hugging Face LLM Course",
+     "url": "https://huggingface.co/learn/llm-course"
+    },
+    {
+     "type": "repo",
+     "title": "Generative AI for Beginners (Microsoft)",
+     "url": "https://github.com/microsoft/generative-ai-for-beginners"
+    },
+    {
+     "type": "course",
+     "title": "DeepLearning.AI short courses",
+     "url": "https://www.deeplearning.ai/short-courses/"
+    }
+   ]
+  },
+  {
+   "topic": "Prompt engineering",
+   "aliases": [
+    "prompt engineering",
+    "prompting",
+    "prompt"
+   ],
+   "resources": [
+    {
+     "type": "article",
+     "title": "Prompt Engineering Guide",
+     "url": "https://www.promptingguide.ai/"
+    },
+    {
+     "type": "roadmap",
+     "title": "Prompt Engineering Roadmap (roadmap.sh)",
+     "url": "https://roadmap.sh/prompt-engineering"
+    },
+    {
+     "type": "docs",
+     "title": "OpenAI: Prompt engineering guide",
+     "url": "https://platform.openai.com/docs/guides/prompt-engineering"
+    }
+   ]
+  },
+  {
+   "topic": "RAG",
+   "aliases": [
+    "rag",
+    "retrieval-augmented generation",
+    "retrieval augmented generation",
+    "retrieval",
+    "embeddings",
+    "embedding",
+    "chunking",
+    "vector store",
+    "reranking"
+   ],
+   "resources": [
+    {
+     "type": "docs",
+     "title": "LangChain: Build a RAG app",
+     "url": "https://python.langchain.com/docs/tutorials/rag/"
+    },
+    {
+     "type": "article",
+     "title": "Prompt Engineering Guide: RAG",
+     "url": "https://www.promptingguide.ai/techniques/rag"
+    },
+    {
+     "type": "article",
+     "title": "Pinecone: Retrieval Augmented Generation",
+     "url": "https://www.pinecone.io/learn/retrieval-augmented-generation/"
+    },
+    {
+     "type": "docs",
+     "title": "LlamaIndex: Understanding RAG",
+     "url": "https://docs.llamaindex.ai/en/stable/understanding/"
+    }
+   ]
+  },
+  {
+   "topic": "LangChain",
+   "aliases": [
+    "langchain",
+    "langgraph"
+   ],
+   "resources": [
+    {
+     "type": "docs",
+     "title": "LangChain tutorials",
+     "url": "https://python.langchain.com/docs/tutorials/"
+    },
+    {
+     "type": "docs",
+     "title": "LangChain introduction",
+     "url": "https://python.langchain.com/docs/introduction/"
+    },
+    {
+     "type": "course",
+     "title": "LangChain Academy",
+     "url": "https://academy.langchain.com/"
+    }
+   ]
+  },
+  {
+   "topic": "AI agents",
+   "aliases": [
+    "agent",
+    "agents",
+    "ai agent",
+    "ai agents",
+    "react pattern",
+    "tool calling",
+    "function calling",
+    "mcp"
+   ],
+   "resources": [
+    {
+     "type": "docs",
+     "title": "OpenAI Agents SDK documentation",
+     "url": "https://openai.github.io/openai-agents-python/"
+    },
+    {
+     "type": "course",
+     "title": "Hugging Face Agents Course",
+     "url": "https://huggingface.co/learn/agents-course"
+    },
+    {
+     "type": "article",
+     "title": "Anthropic: Building effective agents",
+     "url": "https://www.anthropic.com/engineering/building-effective-agents"
+    }
+   ]
+  },
+  {
+   "topic": "Vector databases",
+   "aliases": [
+    "vector database",
+    "vector databases",
+    "vector db",
+    "qdrant",
+    "pinecone",
+    "chroma",
+    "faiss"
+   ],
+   "resources": [
+    {
+     "type": "docs",
+     "title": "Qdrant documentation",
+     "url": "https://qdrant.tech/documentation/"
+    },
+    {
+     "type": "repo",
+     "title": "pgvector (Postgres vector search)",
+     "url": "https://github.com/pgvector/pgvector"
+    },
+    {
+     "type": "docs",
+     "title": "Chroma documentation",
+     "url": "https://docs.trychroma.com/"
+    },
+    {
+     "type": "article",
+     "title": "Pinecone: What is a vector database",
+     "url": "https://www.pinecone.io/learn/vector-database/"
+    }
+   ]
+  },
+  {
+   "topic": "MLOps",
+   "aliases": [
+    "mlops",
+    "model deployment",
+    "monitoring",
+    "evidently",
+    "model monitoring"
+   ],
+   "resources": [
+    {
+     "type": "roadmap",
+     "title": "MLOps Roadmap (roadmap.sh)",
+     "url": "https://roadmap.sh/mlops"
+    },
+    {
+     "type": "article",
+     "title": "ml-ops.org: MLOps principles",
+     "url": "https://ml-ops.org/"
+    },
+    {
+     "type": "docs",
+     "title": "Evidently documentation",
+     "url": "https://docs.evidentlyai.com/"
+    }
+   ]
+  },
+  {
+   "topic": "n8n",
+   "aliases": [
+    "n8n",
+    "low-code",
+    "low code"
+   ],
+   "resources": [
+    {
+     "type": "docs",
+     "title": "n8n: Try it out",
+     "url": "https://docs.n8n.io/try-it-out/"
+    },
+    {
+     "type": "docs",
+     "title": "n8n documentation",
+     "url": "https://docs.n8n.io/"
+    }
+   ]
+  },
+  {
+   "topic": "Postman",
+   "aliases": [
+    "postman"
+   ],
+   "resources": [
+    {
+     "type": "docs",
+     "title": "Postman: Getting started",
+     "url": "https://learning.postman.com/docs/getting-started/introduction/"
+    },
+    {
+     "type": "course",
+     "title": "Postman University",
+     "url": "https://university.postman.com/"
+    }
+   ]
+  },
+  {
+   "topic": "System design & microservices",
+   "aliases": [
+    "microservices",
+    "system design",
+    "architecture",
+    "scalability"
+   ],
+   "resources": [
+    {
+     "type": "roadmap",
+     "title": "System Design Roadmap (roadmap.sh)",
+     "url": "https://roadmap.sh/system-design"
+    },
+    {
+     "type": "repo",
+     "title": "System Design Primer",
+     "url": "https://github.com/donnemartin/system-design-primer"
+    },
+    {
+     "type": "article",
+     "title": "microservices.io patterns",
+     "url": "https://microservices.io/"
+    }
+   ]
+  },
+  {
+   "topic": "Agile & Scrum",
+   "aliases": [
+    "agile",
+    "scrum",
+    "kanban"
+   ],
+   "resources": [
+    {
+     "type": "article",
+     "title": "What is Scrum (Scrum.org)",
+     "url": "https://www.scrum.org/resources/what-is-scrum"
+    },
+    {
+     "type": "docs",
+     "title": "The Scrum Guide",
+     "url": "https://scrumguides.org/"
+    },
+    {
+     "type": "article",
+     "title": "Atlassian Agile Coach",
+     "url": "https://www.atlassian.com/agile"
+    }
+   ]
+  },
+  {
+   "topic": "Security basics",
+   "aliases": [
+    "authentication",
+    "authorization",
+    "jwt",
+    "oauth",
+    "security",
+    "owasp"
+   ],
+   "resources": [
+    {
+     "type": "article",
+     "title": "OWASP Top Ten",
+     "url": "https://owasp.org/www-project-top-ten/"
+    },
+    {
+     "type": "article",
+     "title": "JSON Web Tokens: Introduction",
+     "url": "https://jwt.io/introduction"
+    },
+    {
+     "type": "roadmap",
+     "title": "Cyber Security Roadmap (roadmap.sh)",
+     "url": "https://roadmap.sh/cyber-security"
+    }
+   ]
+  },
+  {
+   "topic": "Apache Airflow",
+   "aliases": [
+    "airflow"
+   ],
+   "resources": [
+    {
+     "type": "docs",
+     "title": "Airflow tutorial (official)",
+     "url": "https://airflow.apache.org/docs/apache-airflow/stable/tutorial/"
+    }
+   ]
+  },
+  {
+   "topic": "Apache Spark",
+   "aliases": [
+    "spark",
+    "pyspark"
+   ],
+   "resources": [
+    {
+     "type": "docs",
+     "title": "Spark Quick Start",
+     "url": "https://spark.apache.org/docs/latest/quick-start.html"
+    },
+    {
+     "type": "tutorial",
+     "title": "PySpark tutorial (Spark By Examples)",
+     "url": "https://sparkbyexamples.com/pyspark-tutorial/"
+    }
+   ]
+  },
+  {
+   "topic": "Java",
+   "aliases": [
+    "java"
+   ],
+   "resources": [
+    {
+     "type": "roadmap",
+     "title": "Java Roadmap (roadmap.sh)",
+     "url": "https://roadmap.sh/java"
+    },
+    {
+     "type": "docs",
+     "title": "Dev.java: Learn Java",
+     "url": "https://dev.java/learn/"
+    },
+    {
+     "type": "tutorial",
+     "title": "W3Schools Java",
+     "url": "https://www.w3schools.com/java/"
+    }
+   ]
+  },
+  {
+   "topic": "C++",
+   "aliases": [
+    "c++",
+    "cpp"
+   ],
+   "resources": [
+    {
+     "type": "roadmap",
+     "title": "C++ Roadmap (roadmap.sh)",
+     "url": "https://roadmap.sh/cpp"
+    },
+    {
+     "type": "tutorial",
+     "title": "LearnCpp.com",
+     "url": "https://www.learncpp.com/"
+    },
+    {
+     "type": "tutorial",
+     "title": "W3Schools C++",
+     "url": "https://www.w3schools.com/cpp/"
+    }
+   ]
+  },
+  {
+   "topic": "C# / .NET",
+   "aliases": [
+    "c#",
+    ".net",
+    "csharp"
+   ],
+   "resources": [
+    {
+     "type": "docs",
+     "title": "A tour of C# (Microsoft Learn)",
+     "url": "https://learn.microsoft.com/en-us/dotnet/csharp/tour-of-csharp/"
+    },
+    {
+     "type": "tutorial",
+     "title": "W3Schools C#",
+     "url": "https://www.w3schools.com/cs/"
+    }
+   ]
+  },
+  {
+   "topic": "Go",
+   "aliases": [
+    "golang",
+    "go language"
+   ],
+   "resources": [
+    {
+     "type": "docs",
+     "title": "A Tour of Go",
+     "url": "https://go.dev/tour/"
+    },
+    {
+     "type": "tutorial",
+     "title": "Go by Example",
+     "url": "https://gobyexample.com/"
+    },
+    {
+     "type": "roadmap",
+     "title": "Go Roadmap (roadmap.sh)",
+     "url": "https://roadmap.sh/golang"
+    }
+   ]
+  },
+  {
+   "topic": "Rust",
+   "aliases": [
+    "rust"
+   ],
+   "resources": [
+    {
+     "type": "docs",
+     "title": "The Rust Book",
+     "url": "https://doc.rust-lang.org/book/"
+    },
+    {
+     "type": "repo",
+     "title": "Rustlings exercises",
+     "url": "https://github.com/rust-lang/rustlings"
+    },
+    {
+     "type": "roadmap",
+     "title": "Rust Roadmap (roadmap.sh)",
+     "url": "https://roadmap.sh/rust"
+    }
+   ]
+  },
+  {
+   "topic": "Algorithms & data structures",
+   "aliases": [
+    "algorithms",
+    "data structures",
+    "leetcode",
+    "coding interview",
+    "big o",
+    "complexity"
+   ],
+   "resources": [
+    {
+     "type": "roadmap",
+     "title": "Data Structures & Algorithms Roadmap (roadmap.sh)",
+     "url": "https://roadmap.sh/datastructures-and-algorithms"
+    },
+    {
+     "type": "roadmap",
+     "title": "NeetCode Roadmap",
+     "url": "https://neetcode.io/roadmap"
+    },
+    {
+     "type": "tutorial",
+     "title": "W3Schools DSA",
+     "url": "https://www.w3schools.com/dsa/"
+    },
+    {
+     "type": "interactive",
+     "title": "LeetCode Explore",
+     "url": "https://leetcode.com/explore/"
+    }
+   ]
+  },
+  {
+   "topic": "Behavioral interview skills",
+   "aliases": [
+    "behavioral",
+    "behavioural",
+    "tell me about yourself",
+    "star method",
+    "teamwork",
+    "deadline",
+    "weakness",
+    "soft skills"
+   ],
+   "resources": [
+    {
+     "type": "article",
+     "title": "Tech Interview Handbook: Behavioral interview",
+     "url": "https://www.techinterviewhandbook.org/behavioral-interview/"
+    },
+    {
+     "type": "article",
+     "title": "STAR method (Wikipedia)",
+     "url": "https://en.wikipedia.org/wiki/Situation,_task,_action,_result"
+    },
+    {
+     "type": "repo",
+     "title": "Tech Interview Handbook",
+     "url": "https://github.com/yangshun/tech-interview-handbook"
+    }
+   ]
+  },
+  {
+   "topic": "English",
+   "aliases": [
+    "english",
+    "ielts",
+    "toefl"
+   ],
+   "resources": [
+    {
+     "type": "course",
+     "title": "British Council: LearnEnglish",
+     "url": "https://learnenglish.britishcouncil.org/"
+    },
+    {
+     "type": "course",
+     "title": "BBC Learning English",
+     "url": "https://www.bbc.co.uk/learningenglish/"
+    },
+    {
+     "type": "course",
+     "title": "Cambridge English: Learning English",
+     "url": "https://www.cambridgeenglish.org/learning-english/"
+    }
+   ]
+  }
+ ]
+}

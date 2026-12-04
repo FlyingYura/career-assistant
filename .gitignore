@@ -1,0 +1,17 @@
+# Secrets
+.env
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Node
+node_modules/
+dist/
+
+# Runtime data
+data/chroma/
+data/memory.db
+data/memory.db-*
+outputs/cover_letters/*.txt

@@ -1,0 +1,11 @@
+fastapi>=0.110
+uvicorn>=0.29
+python-multipart>=0.0.9
+requests>=2.31
+beautifulsoup4>=4.12
+pypdf>=4.0
+openai-agents>=0.2
+langchain-core>=0.3
+langchain-text-splitters>=0.3
+langchain-chroma>=0.1.4
+chromadb>=0.5

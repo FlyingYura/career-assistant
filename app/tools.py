@@ -1,0 +1,119 @@
+import logging
+import time
+
+from agents import RunContextWrapper, function_tool
+
+from . import actions
+from .state import AppState
+from .vacancy import VacancyError
+
+log = logging.getLogger("career.tools")
+
+
+def _traced(ctx: RunContextWrapper[AppState], name: str, args: dict, fn) -> str:
+    state = ctx.context
+    state.emit({"type": "tool_call", "name": name, "args": args})
+    started = time.time()
+    try:
+        output = fn()
+    except VacancyError as exc:
+        output = f"ERROR: {exc}"
+    except Exception as exc:
+        log.exception("tool %s failed", name)
+        output = f"ERROR: {type(exc).__name__}: {exc}"
+    state.emit({"type": "tool_output", "name": name, "output": output[:4000],
+                "seconds": round(time.time() - started, 1)})
+    return output
+
+
+@function_tool
+def read_vacancy(ctx: RunContextWrapper[AppState], source: str) -> str:
+    """Load a job vacancy and extract its requirements. Accepts a URL (LinkedIn, DOU, Djinni, Work.ua or any
+    public vacancy page) or the full vacancy text pasted by the user. Must be called before skill_gap_check.
+
+    Args:
+        source: The vacancy URL, or the complete vacancy text.
+    """
+    return _traced(ctx, "read_vacancy", {"source": source[:200]},
+                   lambda: actions.load_vacancy(ctx.context, source))
+
+
+@function_tool
+def skill_gap_check(ctx: RunContextWrapper[AppState]) -> str:
+    """Compare every requirement of the loaded vacancy with the candidate's REAL experience from the knowledge
+    base (resume and project notes). Returns a table with match / partial / missing, evidence and a score.
+    """
+    return _traced(ctx, "skill_gap_check", {}, lambda: actions.run_skill_gap(ctx.context))
+
+
+@function_tool
+def cover_letter_saver(ctx: RunContextWrapper[AppState], notes: str) -> str:
+    """Write a cover letter adapted to the loaded vacancy, using only verified facts about the candidate, run a
+    grounding check against fabricated skills, and save the letter to a file.
+
+    Args:
+        notes: Extra wishes from the user (tone, emphasis, length) or an empty string.
+    """
+    return _traced(ctx, "cover_letter_saver", {"notes": notes[:120]}, lambda: actions.write_letter(ctx.context, notes))
+
+
+@function_tool
+def interview_question(ctx: RunContextWrapper[AppState], topic: str) -> str:
+    """Pick the next mock-interview question from the interview question bank.
+
+    Args:
+        topic: Topic such as 'Python', 'RAG', 'SQL' or 'behavioral'. Use an empty string to focus on the
+            weakest skills of the current vacancy.
+    """
+    return _traced(ctx, "interview_question", {"topic": topic}, lambda: actions.ask_question(ctx.context, topic))
+
+
+@function_tool
+def evaluate_answer(ctx: RunContextWrapper[AppState], answer: str) -> str:
+    """Score the user's answer to the current interview question against the reference key points.
+
+    Args:
+        answer: The user's answer, copied exactly.
+    """
+    return _traced(ctx, "evaluate_answer", {"answer": answer[:120]}, lambda: actions.grade_answer(ctx.context, answer))
+
+
+@function_tool
+def search_knowledge_base(ctx: RunContextWrapper[AppState], query: str, scope: str) -> str:
+    """Semantic search (RAG) over the knowledge base. Use it to answer questions about the candidate's own
+    experience or about interview topics.
+
+    Args:
+        query: What to look for, e.g. 'experience with Docker' or 'difference between bagging and boosting'.
+        scope: 'candidate' for the resume and projects, 'interview' for the question bank, 'all' for both.
+    """
+    return _traced(ctx, "search_knowledge_base", {"query": query, "scope": scope},
+                   lambda: actions.kb_lookup(ctx.context, query, scope))
+
+
+@function_tool
+def import_github_projects(ctx: RunContextWrapper[AppState], username: str) -> str:
+    """Import the candidate's public GitHub repositories (descriptions and README files) into the knowledge base
+    so they count as evidence of experience. Use it when the user asks to pull projects from GitHub.
+
+    Args:
+        username: GitHub username or profile URL, or an empty string to use the GitHub link from the resume.
+    """
+    return _traced(ctx, "import_github_projects", {"username": username},
+                   lambda: actions.github_summary(ctx.context, username))
+
+
+@function_tool
+def learning_resources(ctx: RunContextWrapper[AppState], topics: str) -> str:
+    """Build a learning plan with real study links (roadmaps, official docs, W3Schools, courses, YouTube videos)
+    for skills the candidate is missing for the loaded vacancy and for weak mock-interview answers.
+
+    Args:
+        topics: Comma-separated topics the user wants to study, or an empty string to choose the topics
+            automatically from the skill gaps and weak interview answers.
+    """
+    return _traced(ctx, "learning_resources", {"topics": topics}, lambda: actions.make_learning_plan(ctx.context, topics))
+
+
+TOOLS = [read_vacancy, skill_gap_check, cover_letter_saver, interview_question, evaluate_answer,
+         search_knowledge_base, import_github_projects, learning_resources]

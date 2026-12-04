@@ -1,0 +1,213 @@
+import asyncio
+import json
+import queue
+import re
+from contextlib import asynccontextmanager
+from pathlib import Path
+
+from fastapi import FastAPI, File, Form, HTTPException, UploadFile
+from fastapi.responses import FileResponse, HTMLResponse, PlainTextResponse, StreamingResponse
+from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel
+
+from . import actions, config, github_import, llm, rag
+from .state import AppState
+from .vacancy import VacancyError
+
+STATES: dict[str, AppState] = {}
+
+
+def get_state(session_id: str) -> AppState:
+    sid = re.sub(r"[^A-Za-z0-9_-]", "", session_id)[:64] or "default"
+    if sid not in STATES:
+        STATES[sid] = AppState(session_id=sid)
+    return STATES[sid]
+
+
+@asynccontextmanager
+async def lifespan(_app):
+    try:
+        count = await asyncio.to_thread(rag.KB.build)
+        print(f"[kb] indexed {count} chunks, embeddings: {rag.KB.embedding_mode}")
+    except Exception as exc:
+        print(f"[kb] index build failed: {type(exc).__name__}: {exc}")
+    yield
+
+
+app = FastAPI(title="Career Copilot", lifespan=lifespan)
+
+
+class ChatRequest(BaseModel):
+    session_id: str
+    message: str
+
+
+class VacancyRequest(BaseModel):
+    session_id: str
+    source: str
+
+
+def sse(event: dict) -> str:
+    return "data: " + json.dumps(event, ensure_ascii=False) + "\n\n"
+
+
+def friendly_error(exc: Exception) -> str:
+    name = type(exc).__name__
+    if "Connection" in name or "Timeout" in name:
+        return (f"Cannot reach LM Studio at {config.LMSTUDIO_URL}. Start the local server "
+                "(Developer tab > Start Server) and make sure a model is loaded.")
+    return f"{name}: {exc}"
+
+
+DIST = config.ROOT / "frontend" / "dist"
+if (DIST / "assets").is_dir():
+    app.mount("/assets", StaticFiles(directory=DIST / "assets"), name="assets")
+
+HINT = ("<h2>Career Copilot API is running</h2><p>Open the interface with: <code>cd frontend</code>, "
+        "<code>npm install</code>, <code>npm run dev</code> (it opens http://localhost:5173).</p>")
+
+
+@app.get("/")
+async def index():
+    page = DIST / "index.html"
+    return FileResponse(page) if page.is_file() else HTMLResponse(HINT)
+
+
+@app.get("/api/status")
+async def status():
+    info = {"lmstudio": False, "model": "", "embedding": rag.KB.embedding_mode, "embedding_note": rag.KB.embedding_note,
+            "chunks": rag.KB.chunk_count, "error": ""}
+    try:
+        models = await asyncio.to_thread(llm.list_models)
+        info["lmstudio"] = True
+        info["model"] = llm.pick_text_model(models)
+    except Exception as exc:
+        info["error"] = friendly_error(exc)
+    return info
+
+
+@app.get("/api/state")
+async def state_snapshot(session_id: str):
+    return get_state(session_id).public()
+
+
+@app.post("/api/chat")
+async def chat(req: ChatRequest):
+    state = get_state(req.session_id)
+    message = req.message.strip()[:20000]
+    if not message:
+        raise HTTPException(400, "Empty message")
+    if state.busy.locked():
+        raise HTTPException(409, "The assistant is still working on the previous message.")
+
+    events: queue.Queue = queue.Queue()
+
+    async def stream():
+        with state.busy:
+            state.emit = events.put
+            from . import agent
+            task = asyncio.create_task(agent.run_chat(state, message))
+            try:
+                while not task.done():
+                    while not events.empty():
+                        yield sse(events.get_nowait())
+                    await asyncio.sleep(0.1)
+                while not events.empty():
+                    yield sse(events.get_nowait())
+                try:
+                    text = task.result()
+                    yield sse({"type": "final", "text": text, "state": state.public()})
+                except Exception as exc:
+                    yield sse({"type": "error", "message": friendly_error(exc), "state": state.public()})
+            finally:
+                state.emit = lambda _e: None
+
+    return StreamingResponse(stream(), media_type="text/event-stream",
+                             headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
+
+
+@app.post("/api/vacancy")
+async def load_vacancy(req: VacancyRequest):
+    state = get_state(req.session_id)
+    try:
+        await asyncio.to_thread(actions.load_vacancy, state, req.source)
+    except VacancyError as exc:
+        raise HTTPException(400, str(exc))
+    except Exception as exc:
+        raise HTTPException(500, friendly_error(exc))
+    return state.public()
+
+
+@app.get("/api/letters/{filename}")
+async def letter_text(filename: str):
+    path = config.OUTPUT_DIR / Path(filename).name
+    if not path.is_file():
+        raise HTTPException(404, "Letter not found")
+    return PlainTextResponse(path.read_text(encoding="utf-8"))
+
+
+@app.get("/api/letters/{filename}/download")
+async def letter_download(filename: str):
+    path = config.OUTPUT_DIR / Path(filename).name
+    if not path.is_file():
+        raise HTTPException(404, "Letter not found")
+    return FileResponse(path, filename=path.name, media_type="text/plain")
+
+
+def kb_listing() -> dict:
+    return {"files": rag.KB.files(), "chunks": rag.KB.chunk_count, "embedding": rag.KB.embedding_mode,
+            "embedding_note": rag.KB.embedding_note}
+
+
+@app.get("/api/kb")
+async def kb_info():
+    return kb_listing()
+
+
+@app.post("/api/kb/upload")
+async def kb_upload(kb: str = Form(...), file: UploadFile = File(...)):
+    if kb not in rag.KB_FOLDERS:
+        raise HTTPException(400, "kb must be 'candidate' or 'interview'")
+    name = Path(file.filename or "").name
+    if Path(name).suffix.lower() not in (".md", ".txt", ".pdf"):
+        raise HTTPException(400, "Only .md, .txt and .pdf files are supported")
+    data = await file.read()
+    if len(data) > 5_000_000:
+        raise HTTPException(400, "File is larger than 5 MB")
+    (config.KB_DIR / kb / name).write_bytes(data)
+    await asyncio.to_thread(rag.KB.build)
+    return kb_listing()
+
+
+@app.delete("/api/kb/{kb}/{filename}")
+async def kb_delete(kb: str, filename: str):
+    if kb not in rag.KB_FOLDERS:
+        raise HTTPException(400, "Unknown knowledge base")
+    path = config.KB_DIR / kb / Path(filename).name
+    if not path.is_file():
+        raise HTTPException(404, "File not found")
+    path.unlink()
+    await asyncio.to_thread(rag.KB.build)
+    return kb_listing()
+
+
+class GithubRequest(BaseModel):
+    username: str = ""
+    max_repos: int = 15
+
+
+@app.post("/api/github/import")
+async def github_import_endpoint(req: GithubRequest):
+    try:
+        result = await asyncio.to_thread(actions.import_github, req.username, req.max_repos)
+    except github_import.GitHubError as exc:
+        raise HTTPException(400, str(exc))
+    except Exception as exc:
+        raise HTTPException(500, friendly_error(exc))
+    return {**kb_listing(), "result": result}
+
+
+@app.post("/api/kb/reindex")
+async def kb_reindex():
+    await asyncio.to_thread(rag.KB.build, True)
+    return kb_listing()

@@ -1,0 +1,57 @@
+async function failure(res) {
+  let detail = ''
+  try {
+    detail = (await res.json()).detail
+  } catch {
+  }
+  return new Error(detail || `HTTP ${res.status}`)
+}
+
+async function request(path, options) {
+  const res = await fetch(path, options)
+  if (!res.ok) throw await failure(res)
+  return res
+}
+
+const json = (body) => ({
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify(body),
+})
+
+export const getStatus = async () => (await request('/api/status')).json()
+export const getState = async (sessionId) => (await request(`/api/state?session_id=${encodeURIComponent(sessionId)}`)).json()
+export const getKb = async () => (await request('/api/kb')).json()
+export const reindexKb = async () => (await request('/api/kb/reindex', { method: 'POST' })).json()
+export const deleteKbFile = async (kb, name) =>
+  (await request(`/api/kb/${kb}/${encodeURIComponent(name)}`, { method: 'DELETE' })).json()
+export const uploadKbFile = async (kb, file) => {
+  const form = new FormData()
+  form.append('kb', kb)
+  form.append('file', file)
+  return (await request('/api/kb/upload', { method: 'POST', body: form })).json()
+}
+export const importGithub = async (username) =>
+  (await request('/api/github/import', json({ username, max_repos: 15 }))).json()
+export const loadVacancy = async (sessionId, source) =>
+  (await request('/api/vacancy', json({ session_id: sessionId, source }))).json()
+export const getLetter = async (filename) => (await request(`/api/letters/${encodeURIComponent(filename)}`)).text()
+export const letterDownloadUrl = (filename) => `/api/letters/${encodeURIComponent(filename)}/download`
+
+export async function streamChat(sessionId, message, onEvent) {
+  const res = await request('/api/chat', json({ session_id: sessionId, message }))
+  const reader = res.body.getReader()
+  const decoder = new TextDecoder()
+  let buffer = ''
+  for (;;) {
+    const { value, done } = await reader.read()
+    if (done) break
+    buffer += decoder.decode(value, { stream: true })
+    let index
+    while ((index = buffer.indexOf('\n\n')) >= 0) {
+      const raw = buffer.slice(0, index)
+      buffer = buffer.slice(index + 2)
+      if (raw.startsWith('data: ')) onEvent(JSON.parse(raw.slice(6)))
+    }
+  }
+}
