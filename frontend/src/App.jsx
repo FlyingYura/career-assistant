@@ -1,131 +1,562 @@
-import { useCallback, useEffect, useState } from 'react'
-import * as api from './api'
-import Chat from './components/Chat.jsx'
-import LetterDialog from './components/LetterDialog.jsx'
-import Sidebar from './components/Sidebar.jsx'
+import { Language, locale, useText } from "./i18n";
+import { useCallback, useEffect, useState } from "react";
+import * as api from "./api";
+import Chat from "./components/Chat.jsx";
+import {
+  NavLink,
+  Routes,
+  Route,
+  useNavigate,
+  useLocation,
+} from "react-router-dom";
+import { useQuery } from "@tanstack/react-query";
+import {
+  Terminal,
+  Plus,
+  Sun,
+  Moon,
+  X,
+  Menu,
+  Settings,
+  ArrowUpRight,
+  LoaderCircle,
+} from "lucide-react";
+import { Dashboard, Applications, Vacancies } from "./Board";
+import { Documents, Interview, Learning, Library } from "./Tools";
+const pages = [
+  "Overview",
+  "Vacancies",
+  "Applications",
+  "Documents",
+  "Interview",
+  "Learning",
+  "Library",
+];
+const route = (p) => (p === "Overview" ? "/" : "/" + p.toLowerCase());
 
-const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36)
+const uid = () =>
+  Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
 
 const WELCOME = {
-  id: 'welcome',
-  role: 'bot',
-  status: 'done',
+  id: "welcome",
+  role: "bot",
+  status: "done",
   steps: [],
-  text:
-    "**Hi! I'm Career Copilot.** I answer only from your real documents, so I never invent experience.\n\n" +
-    '1. Paste a vacancy link (LinkedIn, DOU, Djinni, Work.ua) or the vacancy text.\n' +
-    '2. Ask me to check your skill gap, write a cover letter, or run a mock interview.\n\n' +
-    'If a site blocks automatic reading, copy the vacancy text and paste it instead.',
-}
-const EMPTY_STATE = { vacancy: null, gap_report: null, letters: [], interview: { asked: 0, scores: [], current_question: null } }
+  text: "**Career Copilot**\n\nAsk about your active vacancy, practice an interview, or explore your project evidence.",
+};
+const EMPTY_STATE = {
+  jobs: [],
+  practice: {},
+  projects: [],
+  history: [],
+  language: "English",
+  vacancy: null,
+  gap_report: null,
+  letters: [],
+  interview: { asked: 0, scores: [], current_question: null },
+};
 
 function initialSession() {
-  let id = localStorage.getItem('cc_session')
+  let id = localStorage.getItem("cc_session");
   if (!id) {
-    id = 's' + uid()
-    localStorage.setItem('cc_session', id)
+    id = "s" + uid();
+    localStorage.setItem("cc_session", id);
   }
-  return id
+  return id;
 }
 
 export default function App() {
-  const [sessionId, setSessionId] = useState(initialSession)
-  const [messages, setMessages] = useState([WELCOME])
-  const [appState, setAppState] = useState(EMPTY_STATE)
-  const [status, setStatus] = useState(null)
-  const [kb, setKb] = useState(null)
-  const [busy, setBusy] = useState(false)
-  const [letter, setLetter] = useState(null)
-
-  const refreshStatus = useCallback(() => api.getStatus().then(setStatus).catch(() => setStatus(null)), [])
-  const refreshKb = useCallback(() => api.getKb().then(setKb).catch(() => setKb(null)), [])
-
+  const [sessionId] = useState(initialSession);
+  const [messages, setMessages] = useState([WELCOME]);
+  const [appState, setAppState] = useState(EMPTY_STATE);
+  const t = useText(appState.language);
   useEffect(() => {
-    refreshStatus()
-    refreshKb()
-    const timer = setInterval(refreshStatus, 30000)
-    return () => clearInterval(timer)
-  }, [refreshStatus, refreshKb])
-
+    document.documentElement.lang = locale(appState.language);
+  }, [appState.language]);
+  const [status, setStatus] = useState(null);
+  const [kb, setKb] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const [panel, open] = useState("");
+  const [source, setSource] = useState("");
+  const [error, fail] = useState("");
+  const [light, theme] = useState(localStorage.theme === "light");
+  const [menu, toggle] = useState(false);
+  const navigate = useNavigate();
+  const location = useLocation();
+  const job = appState.jobs.find((j) => j.id === appState.active);
+  const initial = useQuery({
+    queryKey: ["workspace", sessionId],
+    queryFn: () => api.getState(sessionId),
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
+  });
   useEffect(() => {
-    api.getState(sessionId).then(setAppState).catch(() => {})
-  }, [sessionId])
-
-  const send = useCallback(async (raw) => {
-    const text = raw.trim()
-    if (!text || busy) return
-    const botId = uid()
-    setMessages((m) => [
-      ...m,
-      { id: uid(), role: 'user', text },
-      { id: botId, role: 'bot', text: '', steps: [], progress: 'Thinking...', status: 'working' },
-    ])
-    setBusy(true)
-    const patch = (fn) => setMessages((m) => m.map((x) => (x.id === botId ? fn(x) : x)))
-
-    try {
-      await api.streamChat(sessionId, text, (ev) => {
-        if (ev.type === 'tool_call') {
-          patch((x) => ({ ...x, steps: [...x.steps, { id: uid(), name: ev.name, args: ev.args, done: false }] }))
-        } else if (ev.type === 'progress') {
-          patch((x) => ({ ...x, progress: ev.text }))
-        } else if (ev.type === 'tool_output') {
-          patch((x) => {
-            const steps = [...x.steps]
-            for (let i = steps.length - 1; i >= 0; i--) {
-              if (!steps[i].done && steps[i].name === ev.name) {
-                steps[i] = { ...steps[i], done: true, output: ev.output, seconds: ev.seconds }
-                break
-              }
-            }
-            return { ...x, steps, progress: 'Thinking...' }
-          })
-        } else if (ev.type === 'final') {
-          patch((x) => ({ ...x, text: ev.text || '(no answer)', status: 'done', progress: '' }))
-          setAppState(ev.state)
-        } else if (ev.type === 'error') {
-          patch((x) => ({ ...x, text: ev.message, status: 'error', progress: '' }))
-          if (ev.state) setAppState(ev.state)
-        }
-      })
-    } catch (e) {
-      patch((x) => ({ ...x, text: e.message, status: 'error', progress: '' }))
-    } finally {
-      patch((x) => (x.status === 'working' ? { ...x, status: 'error', text: x.text || 'The connection closed before an answer arrived.', progress: '' } : x))
-      setBusy(false)
-      refreshStatus()
+    if (initial.data) {
+      setAppState(initial.data);
+      setMessages([
+        WELCOME,
+        ...initial.data.transcript.map((m) => ({
+          ...m,
+          id: uid(),
+          steps: [],
+          status: "done",
+        })),
+      ]);
     }
-  }, [busy, sessionId, refreshStatus])
+  }, [initial.data]);
+  useEffect(() => {
+    toggle(false);
+    window.scrollTo(0, 0);
+  }, [location]);
+  useEffect(() => {
+    const handler = (e) => {
+      if (e.key === "Escape") {
+        open("");
+        toggle(false);
+      }
+    };
+    window.addEventListener("keydown", handler);
+    return () => window.removeEventListener("keydown", handler);
+  }, []);
 
-  const loadVacancy = async (source) => {
-    const state = await api.loadVacancy(sessionId, source)
-    setAppState(state)
-    setMessages((m) => [
-      ...m,
-      { id: uid(), role: 'bot', status: 'done', steps: [],
-        text: `Vacancy loaded: **${state.vacancy.title}**. Ask me to run the skill gap check, or press "Check my match".` },
-    ])
+  const refreshStatus = useCallback(
+    () =>
+      api
+        .getStatus()
+        .then(setStatus)
+        .catch(() => setStatus(null)),
+    [],
+  );
+  const refreshKb = useCallback(
+    () =>
+      api
+        .getKb()
+        .then(setKb)
+        .catch(() => setKb(null)),
+    [],
+  );
+
+  useEffect(() => {
+    refreshStatus();
+    refreshKb();
+    const timer = setInterval(refreshStatus, 30000);
+    return () => clearInterval(timer);
+  }, [refreshStatus, refreshKb]);
+
+  const send = useCallback(
+    async (raw) => {
+      const text = raw.trim();
+      if (!text || busy) return;
+      const botId = uid();
+      setMessages((m) => [
+        ...m,
+        { id: uid(), role: "user", text },
+        {
+          id: botId,
+          role: "bot",
+          text: "",
+          steps: [],
+          progress: "Thinking...",
+          status: "working",
+        },
+      ]);
+      setBusy(true);
+      const patch = (fn) =>
+        setMessages((m) => m.map((x) => (x.id === botId ? fn(x) : x)));
+
+      try {
+        await api.streamChat(sessionId, text, (ev) => {
+          if (ev.type === "tool_call") {
+            patch((x) => ({
+              ...x,
+              steps: [
+                ...x.steps,
+                { id: uid(), name: ev.name, args: ev.args, done: false },
+              ],
+            }));
+          } else if (ev.type === "progress") {
+            patch((x) => ({ ...x, progress: ev.text }));
+          } else if (ev.type === "tool_output") {
+            patch((x) => {
+              const steps = [...x.steps];
+              for (let i = steps.length - 1; i >= 0; i--) {
+                if (!steps[i].done && steps[i].name === ev.name) {
+                  steps[i] = {
+                    ...steps[i],
+                    done: true,
+                    output: ev.output,
+                    seconds: ev.seconds,
+                  };
+                  break;
+                }
+              }
+              return { ...x, steps, progress: "Thinking..." };
+            });
+          } else if (ev.type === "final") {
+            patch((x) => ({
+              ...x,
+              text: ev.text || "(no answer)",
+              status: "done",
+              progress: "",
+            }));
+            setAppState(ev.state);
+          } else if (ev.type === "error") {
+            patch((x) => ({
+              ...x,
+              text: ev.message,
+              status: "error",
+              progress: "",
+            }));
+            if (ev.state) setAppState(ev.state);
+          }
+        });
+      } catch (e) {
+        patch((x) => ({
+          ...x,
+          text: e.message,
+          status: "error",
+          progress: "",
+        }));
+      } finally {
+        patch((x) =>
+          x.status === "working"
+            ? {
+                ...x,
+                status: "error",
+                text:
+                  x.text || "The connection closed before an answer arrived.",
+                progress: "",
+              }
+            : x,
+        );
+        setBusy(false);
+        refreshStatus();
+        refreshKb();
+      }
+    },
+    [busy, sessionId, refreshStatus],
+  );
+
+  async function perform(fn) {
+    if (busy) return false;
+    setBusy(true);
+    fail("");
+    try {
+      await fn();
+      return true;
+    } catch (e) {
+      fail(e.message);
+      return false;
+    } finally {
+      setBusy(false);
+    }
   }
-
-  const newChat = () => {
-    const id = 's' + uid()
-    localStorage.setItem('cc_session', id)
-    setSessionId(id)
-    setMessages([WELCOME])
-    setAppState(EMPTY_STATE)
-  }
-
+  const run = (action, data = {}, to) =>
+    perform(async () => {
+      const state = await api.command({
+        session_id: sessionId,
+        action,
+        ...data,
+      });
+      setAppState(state);
+      if (["sync", "confirm"].includes(action)) refreshKb();
+      if (action === "reset") setMessages([WELCOME]);
+      if (to) {
+        open("");
+        navigate(to);
+      }
+    });
+  const add = () => open("vacancy");
+  const props = { state: appState, run, job, add };
+  const refresh = (fn) =>
+    perform(async () => {
+      setKb(await fn());
+      setAppState(await api.getState(sessionId));
+    });
+  const submit = (e) => {
+    e.preventDefault();
+    perform(async () => {
+      const result = await api.loadVacancy(sessionId, source);
+      setAppState(result);
+      if (result.failures?.length) {
+        setSource(result.failures.map((f) => f.source).join("\n---\n"));
+        fail(
+          result.loaded +
+            " ✓ · " +
+            result.failures
+              .map((f) => "#" + f.index + " " + f.error)
+              .join(" · "),
+        );
+        return;
+      }
+      setSource("");
+      open("");
+      navigate("/vacancies");
+    });
+  };
   return (
-    <div className="app">
-      <Sidebar
-        appState={appState}
-        kb={kb}
-        onLoadVacancy={loadVacancy}
-        onViewLetter={setLetter}
-        onKbChange={(next) => { setKb(next); refreshStatus() }}
-      />
-      <Chat messages={messages} busy={busy} status={status} onSend={send} onNewChat={newChat} />
-      <LetterDialog filename={letter} onClose={() => setLetter(null)} />
-    </div>
-  )
+    <Language.Provider value={appState.language}>
+      <div className={"shell " + (light ? "light" : "")}>
+        <header>
+          <div className="wrap bar">
+            <NavLink to="/" className="brand">
+              <i>
+                <b />
+                <b />
+                <b />
+              </i>
+              Career Copilot
+            </NavLink>
+            <nav className={menu ? "shown" : ""}>
+              {pages.map((p) => (
+                <NavLink key={p} to={route(p)}>
+                  {t(p)}
+                </NavLink>
+              ))}
+            </nav>
+            <div className="row tight">
+              <button
+                className="icon"
+                aria-label={t("Change theme")}
+                onClick={() => {
+                  localStorage.theme = light ? "dark" : "light";
+                  theme(!light);
+                }}
+              >
+                {light ? <Moon /> : <Sun />}
+              </button>
+              <button
+                className="icon"
+                aria-label={t("Settings")}
+                onClick={() => open("settings")}
+              >
+                <Settings />
+              </button>
+              <button
+                className="icon mobile"
+                aria-label={t("Menu")}
+                onClick={() => toggle(!menu)}
+              >
+                <Menu />
+              </button>
+              <button
+                className="assistant"
+                aria-label={t("Open assistant")}
+                onClick={() => open("chat")}
+              >
+                <Terminal /> <span>{t("Assistant")}</span>
+              </button>
+            </div>
+          </div>
+        </header>
+        <div className="wrap content" key={location.pathname}>
+          {location.pathname !== "/" && (
+            <div className="row spread context">
+              <span className="mono">
+                {t("WORKSPACE /")}{" "}
+                {t(
+                  pages.find((p) => route(p) === location.pathname) ||
+                    "Overview",
+                ).toUpperCase()}
+              </span>
+              <div className="row">
+                {job && (
+                  <select
+                    aria-label={t("Active vacancy")}
+                    value={job.id}
+                    onChange={(e) => run("select", { job: e.target.value })}
+                  >
+                    {appState.jobs.map((j) => (
+                      <option key={j.id} value={j.id}>
+                        {j.vacancy.title} · {j.vacancy.company || j.created}
+                      </option>
+                    ))}
+                  </select>
+                )}
+                <button className="primary" onClick={add}>
+                  <Plus />
+                  {t("Add vacancy")}
+                </button>
+              </div>
+            </div>
+          )}
+          <Routes>
+            <Route
+              path="/"
+              element={
+                <Dashboard
+                  {...props}
+                  light={light}
+                  assistant={() => open("chat")}
+                  status={status}
+                />
+              }
+            />
+            <Route path="/vacancies" element={<Vacancies {...props} />} />
+            <Route path="/applications" element={<Applications {...props} />} />
+            <Route path="/documents" element={<Documents {...props} />} />
+            <Route path="/interview" element={<Interview {...props} />} />
+            <Route path="/learning" element={<Learning {...props} />} />
+            <Route
+              path="/library"
+              element={
+                <Library
+                  {...props}
+                  kb={kb}
+                  refresh={refresh}
+                  perform={perform}
+                />
+              }
+            />
+            <Route
+              path="*"
+              element={<NavLink to="/">{t("Back to overview")}</NavLink>}
+            />
+          </Routes>
+        </div>
+        {panel && (
+          <div
+            className={"shade " + panel}
+            onMouseDown={(e) => {
+              if (e.currentTarget === e.target) open("");
+            }}
+          >
+            <section
+              className="dialog"
+              role="dialog"
+              aria-modal="true"
+              aria-label={panel}
+            >
+              <div className="row spread">
+                <h2>
+                  {panel === "vacancy"
+                    ? t("Add vacancy")
+                    : panel === "chat"
+                      ? t("Copilot terminal")
+                      : t("Settings")}
+                </h2>
+                <button
+                  className="icon"
+                  aria-label={t("Close")}
+                  onClick={() => open("")}
+                >
+                  <X />
+                </button>
+              </div>
+              {panel === "chat" && (
+                <>
+                  <p>{job?.vacancy.title || "No active vacancy"}</p>
+                  <Chat
+                    messages={messages}
+                    busy={busy}
+                    status={status}
+                    onSend={send}
+                    onNewChat={() => run("reset")}
+                  />
+                </>
+              )}
+              {panel === "vacancy" && (
+                <form onSubmit={submit}>
+                  <p>
+                    {t(
+                      "Paste one or more job URLs, or separate full descriptions (80+ characters each) with --- on its own line.",
+                    )}
+                  </p>
+                  <textarea
+                    autoFocus
+                    required
+                    rows={9}
+                    aria-label={t("Vacancy source")}
+                    value={source}
+                    onChange={(e) => setSource(e.target.value)}
+                    placeholder={t("https://… or paste a job description")}
+                  />
+                  <button className="primary" disabled={busy || !source.trim()}>
+                    {source.match(/https?:\/\//g)?.length > 1 ||
+                    /^---$/m.test(source)
+                      ? t("Load vacancies")
+                      : t("Load vacancy")}{" "}
+                    <ArrowUpRight />
+                  </button>
+                </form>
+              )}
+              {panel === "settings" && (
+                <>
+                  <label>
+                    {t("Interface language")}
+                    <select
+                      value={appState.language}
+                      onChange={(e) =>
+                        run("language", { text: e.target.value })
+                      }
+                    >
+                      {[
+                        "English",
+                        "Ukrainian",
+                        "German",
+                        "Spanish",
+                        "Polish",
+                      ].map((l) => (
+                        <option key={l} value={l}>
+                          {
+                            {
+                              English: "English",
+                              Ukrainian: "Українська",
+                              German: "Deutsch",
+                              Spanish: "Español",
+                              Polish: "Polski",
+                            }[l]
+                          }
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <p>
+                    {t(
+                      "The assistant and generated documents stay in English.",
+                    )}
+                  </p>
+                  <h3>{t("Local model")}</h3>
+                  <p>
+                    {status?.lmstudio
+                      ? status.model
+                      : status?.error || t("LM Studio unavailable")}
+                  </p>
+                  <p>
+                    {kb?.embedding} · {kb?.chunks || 0} {t("indexed chunks")}
+                  </p>
+                  <button
+                    onClick={() => {
+                      navigate("/library");
+                      open("");
+                    }}
+                  >
+                    {t("Manage knowledge base")}
+                  </button>
+                </>
+              )}
+            </section>
+          </div>
+        )}
+        {busy && (
+          <div className="working" role="status">
+            <LoaderCircle /> {t("Working…")}
+          </div>
+        )}
+        {(error || initial.error) && (
+          <div className="error" role="alert">
+            {error || t("Cannot reach the API. Start the backend and retry.")}
+            <button
+              onClick={() => {
+                fail("");
+                if (initial.error) initial.refetch();
+              }}
+            >
+              {error ? t("Dismiss") : t("Retry")}
+            </button>
+          </div>
+        )}
+      </div>
+    </Language.Provider>
+  );
 }

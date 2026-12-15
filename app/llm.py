@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import re
+from time import monotonic
 
 from . import config
 
@@ -12,18 +13,26 @@ class LLMError(RuntimeError):
 
 _client = None
 _text_model = None
+_retry_after = 0.0
 
 
 def client():
     global _client
     if _client is None:
         from openai import OpenAI
-        _client = OpenAI(base_url=config.LMSTUDIO_URL, api_key=config.LMSTUDIO_KEY, timeout=600)
+        _client = OpenAI(base_url=config.LMSTUDIO_URL, api_key=config.LMSTUDIO_KEY, timeout=600, max_retries=0)
     return _client
 
 
 def list_models() -> list[str]:
-    return [m.id for m in client().models.list().data]
+    global _retry_after
+    if monotonic() < _retry_after:
+        raise ConnectionError("LM Studio unavailable")
+    try:
+        return [m.id for m in client().with_options(timeout=5).models.list().data]
+    except Exception:
+        _retry_after = monotonic() + 8
+        raise
 
 
 EMBED_HINTS = ("embed", "nomic", "bge-", "e5-", "gte-", "minilm")

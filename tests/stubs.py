@@ -1,15 +1,7 @@
-import importlib.util
 import math
 import re
 import sys
 import types
-
-
-def _missing(name):
-    try:
-        return importlib.util.find_spec(name) is None
-    except (ImportError, ValueError):
-        return True
 
 
 def _mod(name, **attrs):
@@ -107,13 +99,11 @@ class RunContextWrapper:
 
 
 def install():
-    if _missing("langchain_core"):
-        _mod("langchain_core")
-        _mod("langchain_core.documents", Document=Document)
-        _mod("langchain_core.embeddings", Embeddings=Embeddings)
-        _mod("langchain_text_splitters", MarkdownHeaderTextSplitter=MarkdownHeaderTextSplitter,
+    _mod("langchain_core")
+    _mod("langchain_core.documents", Document=Document)
+    _mod("langchain_core.embeddings", Embeddings=Embeddings)
+    _mod("langchain_text_splitters", MarkdownHeaderTextSplitter=MarkdownHeaderTextSplitter,
              RecursiveCharacterTextSplitter=RecursiveCharacterTextSplitter)
-        _mod("langchain_openai", OpenAIEmbeddings=OpenAIEmbeddings)
-        _mod("langchain_chroma", Chroma=Chroma)
-    if _missing("agents"):
-        _mod("agents", RunContextWrapper=RunContextWrapper, function_tool=lambda f: f)
+    _mod("langchain_openai", OpenAIEmbeddings=OpenAIEmbeddings)
+    _mod("langchain_chroma", Chroma=Chroma)
+    _mod("agents", RunContextWrapper=RunContextWrapper, function_tool=lambda f: f)

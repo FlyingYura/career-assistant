@@ -1,0 +1,506 @@
+{
+ "Overview": [
+  "Огляд",
+  "Übersicht",
+  "Resumen",
+  "Przegląd"
+ ],
+ "Vacancies": [
+  "Вакансії",
+  "Stellen",
+  "Vacantes",
+  "Oferty"
+ ],
+ "Applications": [
+  "Заявки",
+  "Bewerbungen",
+  "Solicitudes",
+  "Zgłoszenia"
+ ],
+ "Documents": [
+  "Документи",
+  "Dokumente",
+  "Documentos",
+  "Dokumenty"
+ ],
+ "Interview": [
+  "Співбесіда",
+  "Interview",
+  "Entrevista",
+  "Rozmowa"
+ ],
+ "Learning": [
+  "Навчання",
+  "Lernen",
+  "Aprendizaje",
+  "Nauka"
+ ],
+ "Library": [
+  "Бібліотека",
+  "Bibliothek",
+  "Biblioteca",
+  "Biblioteka"
+ ],
+ "Change theme": [
+  "Змінити тему",
+  "Design wechseln",
+  "Cambiar tema",
+  "Zmień motyw"
+ ],
+ "Settings": [
+  "Налаштування",
+  "Einstellungen",
+  "Ajustes",
+  "Ustawienia"
+ ],
+ "Menu": [
+  "Меню",
+  "Menü",
+  "Menú",
+  "Menu"
+ ],
+ "Open assistant": [
+  "Відкрити асистента",
+  "Assistent öffnen",
+  "Abrir asistente",
+  "Otwórz asystenta"
+ ],
+ "Assistant": [
+  "Асистент",
+  "Assistent",
+  "Asistente",
+  "Asystent"
+ ],
+ "WORKSPACE /": [
+  "ПРОСТІР /",
+  "BEREICH /",
+  "ESPACIO /",
+  "PANEL /"
+ ],
+ "Active vacancy": [
+  "Активна вакансія",
+  "Aktive Stelle",
+  "Vacante activa",
+  "Aktywna oferta"
+ ],
+ "Add vacancy": [
+  "Додати вакансію",
+  "Stelle hinzufügen",
+  "Añadir vacante",
+  "Dodaj ofertę"
+ ],
+ "Back to overview": [
+  "До огляду",
+  "Zur Übersicht",
+  "Volver al resumen",
+  "Do przeglądu"
+ ],
+ "Copilot terminal": [
+  "Термінал Copilot",
+  "Copilot-Terminal",
+  "Terminal de Copilot",
+  "Terminal Copilot"
+ ],
+ "Close": [
+  "Закрити",
+  "Schließen",
+  "Cerrar",
+  "Zamknij"
+ ],
+ "No active vacancy": [
+  "Немає активної вакансії",
+  "Keine aktive Stelle",
+  "Sin vacante activa",
+  "Brak aktywnej oferty"
+ ],
+ "Paste one or more job URLs, or separate full descriptions (80+ characters each) with --- on its own line.": [
+  "Вставте одне чи кілька посилань або розділіть повні описи (від 80 символів кожен) рядком з ---",
+  "Mehrere Stellenlinks einfügen oder Beschreibungen (je mindestens 80 Zeichen) durch eine eigene Zeile mit --- trennen.",
+  "Pega uno o varios enlaces o separa las descripciones (mínimo 80 caracteres cada una) con --- en una línea aparte.",
+  "Wklej linki lub oddziel pełne opisy (po minimum 80 znaków) linią z ---."
+ ],
+ "Vacancy source": [
+  "Джерело вакансії",
+  "Stellenquelle",
+  "Fuente de la vacante",
+  "Źródło oferty"
+ ],
+ "https://… or paste a job description": [
+  "https://… або вставте опис вакансії",
+  "https://… oder Beschreibung einfügen",
+  "https://… o pega la descripción",
+  "https://… lub wklej opis"
+ ],
+ "Load vacancy": [
+  "Завантажити вакансію",
+  "Stelle laden",
+  "Cargar vacante",
+  "Wczytaj ofertę"
+ ],
+ "Load vacancies": [
+  "Завантажити вакансії",
+  "Stellen laden",
+  "Cargar vacantes",
+  "Wczytaj oferty"
+ ],
+ "Interface language": [
+  "Мова інтерфейсу",
+  "Sprache der Oberfläche",
+  "Idioma de la interfaz",
+  "Język interfejsu"
+ ],
+ "The assistant and generated documents stay in English.": [
+  "Асистент і створені документи залишаються англійською.",
+  "Assistent und erstellte Dokumente bleiben auf Englisch.",
+  "El asistente y los documentos generados siguen en inglés.",
+  "Asystent i tworzone dokumenty pozostają w języku angielskim."
+ ],
+ "Local model": [
+  "Локальна модель",
+  "Lokales Modell",
+  "Modelo local",
+  "Model lokalny"
+ ],
+ "LM Studio unavailable": [
+  "LM Studio недоступна",
+  "LM Studio nicht verfügbar",
+  "LM Studio no disponible",
+  "LM Studio niedostępne"
+ ],
+ "indexed chunks": [
+  "проіндексованих фрагментів",
+  "indizierte Abschnitte",
+  "fragmentos indexados",
+  "zindeksowanych fragmentów"
+ ],
+ "Manage knowledge base": [
+  "Керувати базою знань",
+  "Wissensbasis verwalten",
+  "Gestionar base de conocimientos",
+  "Zarządzaj bazą wiedzy"
+ ],
+ "Working…": [
+  "Обробка…",
+  "Wird verarbeitet…",
+  "Procesando…",
+  "Przetwarzanie…"
+ ],
+ "Cannot reach the API. Start the backend and retry.": [
+  "API недоступний. Запустіть сервер і повторіть спробу.",
+  "API nicht erreichbar. Backend starten und erneut versuchen.",
+  "No se puede acceder a la API. Inicia el servidor y reintenta.",
+  "API niedostępne. Uruchom serwer i spróbuj ponownie."
+ ],
+ "Dismiss": [
+  "Закрити",
+  "Schließen",
+  "Cerrar",
+  "Zamknij"
+ ],
+ "Retry": [
+  "Повторити",
+  "Erneut versuchen",
+  "Reintentar",
+  "Ponów"
+ ],
+ "No vacancies yet": [
+  "Вакансій поки немає",
+  "Noch keine Stellen",
+  "Sin vacantes todavía",
+  "Brak ofert"
+ ],
+ "Save a role to track its progress and check your match.": [
+  "Збережіть вакансію, щоб відстежувати її статус і перевірити відповідність.",
+  "Speichere eine Stelle, um Fortschritt und Eignung zu prüfen.",
+  "Guarda una vacante para seguir su progreso y comprobar tu perfil.",
+  "Zapisz ofertę, by śledzić postępy i sprawdzić dopasowanie."
+ ],
+ "PERSONAL WORKSPACE": [
+  "ОСОБИСТИЙ ПРОСТІР",
+  "MEIN ARBEITSBEREICH",
+  "ESPACIO PERSONAL",
+  "MÓJ PANEL"
+ ],
+ "Career dashboard": [
+  "Панель кар’єри",
+  "Karriereportal",
+  "Panel de carrera",
+  "Panel kariery"
+ ],
+ "Track applications, check your fit, and prepare for interviews.": [
+  "Відстежуйте заявки, перевіряйте відповідність вимогам і готуйтеся до співбесід.",
+  "Verfolge Bewerbungen, prüfe deine Eignung und übe Interviews.",
+  "Gestiona solicitudes, compara tu perfil y prepara entrevistas.",
+  "Śledź zgłoszenia, sprawdzaj dopasowanie i ćwicz rozmowy."
+ ],
+ "Ask Copilot": [
+  "Запитати Copilot",
+  "Copilot fragen",
+  "Preguntar a Copilot",
+  "Zapytaj Copilot"
+ ],
+ "Saved roles": [
+  "Збережено",
+  "Gespeichert",
+  "Guardadas",
+  "Zapisane"
+ ],
+ "Saved": [
+  "Збережено",
+  "Gespeichert",
+  "Guardado",
+  "Zapisano"
+ ],
+ "Applied": [
+  "Подано",
+  "Beworben",
+  "Enviadas",
+  "Wysłane"
+ ],
+ "Interviews": [
+  "Співбесіди",
+  "Interviews",
+  "Entrevistas",
+  "Rozmowy"
+ ],
+ "Offers": [
+  "Пропозиції",
+  "Angebote",
+  "Ofertas",
+  "Propozycje"
+ ],
+ "Offer": [
+  "Пропозиція",
+  "Angebot",
+  "Oferta",
+  "Propozycja"
+ ],
+ "Closed": [
+  "Закрито",
+  "Geschlossen",
+  "Cerrada",
+  "Zamknięte"
+ ],
+ "Follow up ·": [
+  "Нагадування ·",
+  "Nachfassen ·",
+  "Seguimiento ·",
+  "Przypomnienie ·"
+ ],
+ "Recent applications": [
+  "Останні заявки",
+  "Letzte Bewerbungen",
+  "Solicitudes recientes",
+  "Ostatnie zgłoszenia"
+ ],
+ "View all": [
+  "Усі",
+  "Alle ansehen",
+  "Ver todo",
+  "Pokaż wszystkie"
+ ],
+ "Skill gaps": [
+  "Прогалини в навичках",
+  "Kompetenzlücken",
+  "Habilidades pendientes",
+  "Brakujące umiejętności"
+ ],
+ "roles": [
+  "вакансій",
+  "Stellen",
+  "vacantes",
+  "ofert"
+ ],
+ "No recorded gaps": [
+  "Прогалин не виявлено",
+  "Keine Lücken erfasst",
+  "Sin carencias",
+  "Brak luk"
+ ],
+ "Waiting for a match check": [
+  "Очікуємо перевірки",
+  "Noch kein Abgleich",
+  "Pendiente de análisis",
+  "Oczekiwanie na ocenę"
+ ],
+ "Missing and partial skills across checked roles appear here.": [
+  "Тут будуть відсутні й частково підтверджені навички з перевірених вакансій.",
+  "Hier erscheinen fehlende oder teilweise belegte Fähigkeiten.",
+  "Aquí verás las habilidades que faltan o que cumples parcialmente.",
+  "Tu pojawią się brakujące i częściowo potwierdzone umiejętności."
+ ],
+ "Check a role": [
+  "Перевірити вакансію",
+  "Stelle prüfen",
+  "Analizar vacante",
+  "Sprawdź ofertę"
+ ],
+ "CC / WORKSPACE": [
+  "CC / ПРОСТІР",
+  "CC / BEREICH",
+  "CC / ESPACIO",
+  "CC / PANEL"
+ ],
+ "LM STUDIO CONNECTED": [
+  "LM STUDIO ПІДКЛЮЧЕНО",
+  "LM STUDIO VERBUNDEN",
+  "LM STUDIO CONECTADO",
+  "LM STUDIO POŁĄCZONE"
+ ],
+ "LOCAL MODE": [
+  "ЛОКАЛЬНИЙ РЕЖИМ",
+  "LOKALER MODUS",
+  "MODO LOCAL",
+  "TRYB LOKALNY"
+ ],
+ "requirements": [
+  "вимог",
+  "Anforderungen",
+  "requisitos",
+  "wymagań"
+ ],
+ "Original description": [
+  "Оригінальний опис",
+  "Originalbeschreibung",
+  "Descripción original",
+  "Oryginalny opis"
+ ],
+ "Open source": [
+  "Відкрити джерело",
+  "Quelle öffnen",
+  "Abrir fuente",
+  "Otwórz źródło"
+ ],
+ "Recheck": [
+  "Перевірити знову",
+  "Erneut prüfen",
+  "Volver a analizar",
+  "Sprawdź ponownie"
+ ],
+ "Check match": [
+  "Перевірити відповідність",
+  "Eignung prüfen",
+  "Comprobar perfil",
+  "Sprawdź dopasowanie"
+ ],
+ "Learning plan": [
+  "План навчання",
+  "Lernplan",
+  "Plan de aprendizaje",
+  "Plan nauki"
+ ],
+ "No requirements extracted. Check LM Studio and try loading the full description.": [
+  "Вимог не знайдено. Перевірте LM Studio й додайте повний опис.",
+  "Keine Anforderungen gefunden. Prüfe LM Studio und lade die vollständige Beschreibung.",
+  "No se detectaron requisitos. Revisa LM Studio y carga la descripción completa.",
+  "Nie znaleziono wymagań. Sprawdź LM Studio i wczytaj pełny opis."
+ ],
+ "Compare fit": [
+  "Порівняти відповідність",
+  "Eignung vergleichen",
+  "Comparar perfiles",
+  "Porównaj dopasowanie"
+ ],
+ "Ranked by match score. Required skills carry twice the weight of optional skills.": [
+  "За рівнем відповідності. Обов’язкові навички важать удвічі більше за бажані.",
+  "Nach Eignung sortiert. Pflichtkenntnisse zählen doppelt.",
+  "Orden por afinidad. Las habilidades obligatorias cuentan el doble.",
+  "Według dopasowania. Wymagane umiejętności liczą się podwójnie."
+ ],
+ "Check a vacancy to start your comparison.": [
+  "Перевірте вакансію для порівняння.",
+  "Prüfe eine Stelle für den Vergleich.",
+  "Analiza una vacante para comparar.",
+  "Sprawdź ofertę, by rozpocząć porównanie."
+ ],
+ "Required gaps ·": [
+  "Бракує обов’язкових ·",
+  "Fehlende Kenntnisse ·",
+  "Requisitos pendientes ·",
+  "Brakujące wymagania ·"
+ ],
+ "None": [
+  "Немає",
+  "Keine",
+  "Ninguno",
+  "Brak"
+ ],
+ "Application date": [
+  "Дата подання",
+  "Bewerbungsdatum",
+  "Fecha de solicitud",
+  "Data zgłoszenia"
+ ],
+ "Follow-up reminder": [
+  "Дата нагадування",
+  "Erinnerung",
+  "Recordatorio",
+  "Przypomnienie"
+ ],
+ "Notes": [
+  "Нотатки",
+  "Notizen",
+  "Notas",
+  "Notatki"
+ ],
+ "Save notes": [
+  "Зберегти нотатки",
+  "Notizen speichern",
+  "Guardar notas",
+  "Zapisz notatki"
+ ],
+ "Stage for": [
+  "Етап для",
+  "Phase für",
+  "Etapa de",
+  "Etap dla"
+ ],
+ "Stage distribution": [
+  "Розподіл за етапами",
+  "Verteilung nach Phase",
+  "Distribución por etapa",
+  "Podział na etapy"
+ ],
+ "Loading chart…": [
+  "Завантаження…",
+  "Diagramm lädt…",
+  "Cargando gráfico…",
+  "Ładowanie wykresu…"
+ ],
+ "match": [
+  "збіг",
+  "passend",
+  "cumple",
+  "zgodność"
+ ],
+ "partial": [
+  "частково",
+  "teilweise",
+  "parcial",
+  "częściowo"
+ ],
+ "missing": [
+  "відсутнє",
+  "fehlend",
+  "falta",
+  "brak"
+ ],
+ "unverified": [
+  "не підтверджено",
+  "ungeprüft",
+  "sin verificar",
+  "niepotwierdzone"
+ ],
+ "must": [
+  "обов’язково",
+  "Pflicht",
+  "obligatorio",
+  "wymagane"
+ ],
+ "nice": [
+  "бажано",
+  "optional",
+  "opcional",
+  "opcjonalne"
+ ]
+}

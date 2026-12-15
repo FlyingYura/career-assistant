@@ -1,0 +1,16 @@
+services:
+  copilot:
+    build: .
+    ports:
+      - "127.0.0.1:8000:8000"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      LMSTUDIO_URL: ${DOCKER_LMSTUDIO_URL:-http://host.docker.internal:1234/v1}
+      TEXT_MODEL: ${TEXT_MODEL:-qwen2.5-7b-instruct}
+      GITHUB_TOKEN: ${GITHUB_TOKEN:-}
+      YOUTUBE_API_KEY: ${YOUTUBE_API_KEY:-}
+    volumes:
+      - ./knowledge_base:/workspace/knowledge_base
+      - ./data:/workspace/data
+      - ./outputs:/workspace/outputs

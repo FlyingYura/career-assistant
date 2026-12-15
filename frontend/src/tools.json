@@ -1,0 +1,494 @@
+{
+ "Accept": [
+  "Прийняти",
+  "Annehmen",
+  "Aceptar",
+  "Akceptuj"
+ ],
+ "Reject": [
+  "Відхилити",
+  "Ablehnen",
+  "Rechazar",
+  "Odrzuć"
+ ],
+ "Tailor résumé": [
+  "Адаптувати резюме",
+  "Lebenslauf anpassen",
+  "Adaptar currículum",
+  "Dostosuj CV"
+ ],
+ "Save version": [
+  "Зберегти версію",
+  "Version speichern",
+  "Guardar versión",
+  "Zapisz wersję"
+ ],
+ "Evidence changed. Review your saved résumé before exporting.": [
+  "Дані змінилися. Перевірте резюме перед експортом.",
+  "Quellen geändert. Prüfe den Lebenslauf vor dem Export.",
+  "Los datos cambiaron. Revisa el currículum antes de exportar.",
+  "Dane zmieniono. Sprawdź CV przed eksportem."
+ ],
+ "Review each suggestion before editing the final version. Changing a decision rebuilds the draft from your original. Without a model, exact quotes are offered.": [
+  "Перевірте пропозиції до ручного редагування. Зміна рішення відновить чернетку з оригіналу. Без моделі використовуються цитати.",
+  "Prüfe die Vorschläge vor der Bearbeitung. Jede Entscheidung erstellt den Entwurf erneut aus dem Original. Ohne Modell werden Zitate verwendet.",
+  "Revisa las sugerencias antes de editar. Cada cambio reconstruye el borrador desde el original. Sin modelo se usan citas.",
+  "Sprawdź sugestie przed edycją. Zmiana decyzji odtwarza szkic z oryginału. Bez modelu używane są cytaty."
+ ],
+ "ORIGINAL": [
+  "ОРИГІНАЛ",
+  "ORIGINAL",
+  "ORIGINAL",
+  "ORYGINAŁ"
+ ],
+ "Supporting evidence": [
+  "Підтвердження",
+  "Nachweis",
+  "Evidencia",
+  "Potwierdzenie"
+ ],
+ "SUGGESTION": [
+  "ПРОПОЗИЦІЯ",
+  "VORSCHLAG",
+  "SUGERENCIA",
+  "SUGESTIA"
+ ],
+ "Final version": [
+  "Остаточна версія",
+  "Endfassung",
+  "Versión final",
+  "Wersja końcowa"
+ ],
+ "Evidence changed · review again": [
+  "Дані змінилися · перевірте знову",
+  "Quellen geändert · erneut prüfen",
+  "Datos modificados · revisar",
+  "Zmieniono dane · sprawdź ponownie"
+ ],
+ "Saved letter": [
+  "Збережений лист",
+  "Gespeichertes Anschreiben",
+  "Carta guardada",
+  "Zapisany list"
+ ],
+ "Review required": [
+  "Потрібна перевірка",
+  "Prüfung erforderlich",
+  "Revisión necesaria",
+  "Wymaga sprawdzenia"
+ ],
+ "Review flagged wording": [
+  "Перевірити позначені фрази",
+  "Markierte Stellen prüfen",
+  "Revisar frases marcadas",
+  "Sprawdź zaznaczone fragmenty"
+ ],
+ "Check and save": [
+  "Перевірити й зберегти",
+  "Prüfen und speichern",
+  "Revisar y guardar",
+  "Sprawdź i zapisz"
+ ],
+ "Add a vacancy first": [
+  "Спочатку додайте вакансію",
+  "Zuerst Stelle hinzufügen",
+  "Añade una vacante primero",
+  "Najpierw dodaj ofertę"
+ ],
+ "Based on your": [
+  "Використовуються",
+  "Grundlage sind deine",
+  "Se usan tus",
+  "Podstawą są"
+ ],
+ "candidate files": [
+  "документи кандидата",
+  "Unterlagen",
+  "documentos",
+  "dokumenty kandydata"
+ ],
+ "and the active role. Check every claim before sharing.": [
+  "і активна вакансія. Перевірте всі твердження перед надсиланням.",
+  "und die aktive Stelle. Prüfe alle Angaben vor dem Versand.",
+  "y la vacante activa. Verifica todo antes de compartir.",
+  "i aktywna oferta. Sprawdź treść przed wysłaniem."
+ ],
+ "Résumé": [
+  "Резюме",
+  "Lebenslauf",
+  "Currículum",
+  "CV"
+ ],
+ "Cover letters": [
+  "Супровідні листи",
+  "Anschreiben",
+  "Cartas de presentación",
+  "Listy motywacyjne"
+ ],
+ "Generate letter": [
+  "Створити лист",
+  "Anschreiben erstellen",
+  "Generar carta",
+  "Utwórz list"
+ ],
+ "Confirm my contribution": [
+  "Підтвердити мій внесок",
+  "Meinen Beitrag bestätigen",
+  "Confirmar mi contribución",
+  "Potwierdź mój wkład"
+ ],
+ "Describe only work you performed. Saving adds your statement to candidate evidence and resets match scores.": [
+  "Опишіть лише власну роботу. Збереження додасть її до доказів та скине оцінки відповідності.",
+  "Beschreibe nur eigene Arbeit. Speichern ergänzt deine Nachweise und setzt die Bewertungen zurück.",
+  "Describe solo tu trabajo. Al guardar se añade la evidencia y se reinician las puntuaciones.",
+  "Opisz tylko własną pracę. Zapis doda potwierdzenie i wyzeruje oceny."
+ ],
+ "What did you build, and how did you test it?": [
+  "Що ви створили і як це перевірили?",
+  "Was hast du entwickelt und getestet?",
+  "¿Qué construiste y cómo lo probaste?",
+  "Co udało się stworzyć i jak to przetestowano?"
+ ],
+ "Save evidence": [
+  "Зберегти підтвердження",
+  "Nachweis speichern",
+  "Guardar evidencia",
+  "Zapisz potwierdzenie"
+ ],
+ "Study a resource": [
+  "Опрацювати матеріал",
+  "Material durcharbeiten",
+  "Estudiar un recurso",
+  "Przejrzyj materiały"
+ ],
+ "Build a working": [
+  "Створити приклад",
+  "Beispiel erstellen",
+  "Crear ejemplo",
+  "Zbuduj przykład"
+ ],
+ "Test a failure case": [
+  "Перевірити помилковий сценарій",
+  "Fehlerfall testen",
+  "Probar un caso de fallo",
+  "Przetestuj błąd"
+ ],
+ "Paste your solution and test results for feedback": [
+  "Вставте рішення і результати тестів",
+  "Lösung und Testergebnisse einfügen",
+  "Pega tu solución y los resultados",
+  "Wklej rozwiązanie i wyniki testów"
+ ],
+ "Evaluate solution": [
+  "Оцінити рішення",
+  "Lösung bewerten",
+  "Evaluar solución",
+  "Oceń rozwiązanie"
+ ],
+ "Follow-up interview": [
+  "Повторна співбесіда",
+  "Folgegespräch",
+  "Entrevista de seguimiento",
+  "Kolejna rozmowa"
+ ],
+ "Learning roadmap": [
+  "План навчання",
+  "Lernpfad",
+  "Ruta de aprendizaje",
+  "Ścieżka nauki"
+ ],
+ "Build a plan from skill gaps and weak interview answers, or choose a topic.": [
+  "Створіть план за прогалинами в навичках та слабкими відповідями або виберіть тему.",
+  "Nutze fehlende Kenntnisse und schwache Antworten oder wähle ein Thema.",
+  "Crea un plan según tus carencias y respuestas o elige un tema.",
+  "Utwórz plan na podstawie braków i słabszych odpowiedzi lub wybierz temat."
+ ],
+ "Optional topic": [
+  "Тема за бажанням",
+  "Optionales Thema",
+  "Tema opcional",
+  "Temat opcjonalny"
+ ],
+ "Build plan": [
+  "Створити план",
+  "Plan erstellen",
+  "Crear plan",
+  "Utwórz plan"
+ ],
+ "Microphone unavailable": [
+  "Мікрофон недоступний",
+  "Mikrofon nicht verfügbar",
+  "Micrófono no disponible",
+  "Mikrofon niedostępny"
+ ],
+ "Mock interview": [
+  "Пробна співбесіда",
+  "Probeinterview",
+  "Simulación de entrevista",
+  "Próbna rozmowa"
+ ],
+ "Topic or automatic": [
+  "Тема або автовибір",
+  "Thema oder automatisch",
+  "Tema o automático",
+  "Temat lub automatycznie"
+ ],
+ "Skip question": [
+  "Пропустити питання",
+  "Frage überspringen",
+  "Omitir pregunta",
+  "Pomiń pytanie"
+ ],
+ "Start interview": [
+  "Почати співбесіду",
+  "Interview starten",
+  "Iniciar entrevista",
+  "Rozpocznij rozmowę"
+ ],
+ "Read aloud": [
+  "Прочитати вголос",
+  "Vorlesen",
+  "Leer en voz alta",
+  "Przeczytaj"
+ ],
+ "Stop dictation": [
+  "Зупинити запис",
+  "Diktat stoppen",
+  "Detener dictado",
+  "Zatrzymaj dyktowanie"
+ ],
+ "Dictate": [
+  "Диктувати",
+  "Diktieren",
+  "Dictar",
+  "Dyktuj"
+ ],
+ "Browser dictation may send audio to your browser provider.": [
+  "Диктування англійською. Браузер може передавати аудіо постачальнику.",
+  "Englisches Diktat. Audiodaten können an den Browseranbieter gehen.",
+  "Dictado en inglés. El navegador puede enviar audio al proveedor.",
+  "Dyktowanie po angielsku. Przeglądarka może przesyłać dźwięk do dostawcy."
+ ],
+ "Dictation is unavailable in this browser.": [
+  "Цей браузер не підтримує диктування.",
+  "Diktieren ist in diesem Browser nicht verfügbar.",
+  "Este navegador no permite dictar.",
+  "Ta przeglądarka nie obsługuje dyktowania."
+ ],
+ "Listening…": [
+  "Слухаю…",
+  "Höre zu…",
+  "Escuchando…",
+  "Słucham…"
+ ],
+ "Your answer": [
+  "Ваша відповідь",
+  "Deine Antwort",
+  "Tu respuesta",
+  "Twoja odpowiedź"
+ ],
+ "Score answer": [
+  "Оцінити відповідь",
+  "Antwort bewerten",
+  "Evaluar respuesta",
+  "Oceń odpowiedź"
+ ],
+ "Interview history": [
+  "Історія співбесід",
+  "Interviewverlauf",
+  "Historial de entrevistas",
+  "Historia rozmów"
+ ],
+ "Scored answers and feedback will appear here.": [
+  "Тут з’являться оцінки та відгуки.",
+  "Hier erscheinen Bewertungen und Feedback.",
+  "Aquí aparecerán las respuestas y comentarios.",
+  "Tu pojawią się oceny i uwagi."
+ ],
+ "Knowledge base": [
+  "База знань",
+  "Wissensbasis",
+  "Base de conocimientos",
+  "Baza wiedzy"
+ ],
+ "Delete": [
+  "Видалити",
+  "Löschen",
+  "Eliminar",
+  "Usuń"
+ ],
+ "from the knowledge base?": [
+  "з бази знань?",
+  "aus der Wissensbasis?",
+  "de la base de conocimientos?",
+  "z bazy wiedzy?"
+ ],
+ "Add file": [
+  "Додати файл",
+  "Datei hinzufügen",
+  "Añadir archivo",
+  "Dodaj plik"
+ ],
+ "Rebuild index": [
+  "Перебудувати індекс",
+  "Index neu erstellen",
+  "Reconstruir índice",
+  "Przebuduj indeks"
+ ],
+ "GitHub projects": [
+  "Проєкти GitHub",
+  "GitHub-Projekte",
+  "Proyectos GitHub",
+  "Projekty GitHub"
+ ],
+ "Inspect public repositories. Sync replaces the previous import. Confirm personal contributions separately.": [
+  "Переглядайте публічні репозиторії. Синхронізація замінює попередній імпорт. Підтвердьте власний внесок окремо.",
+  "Prüfe öffentliche Repositories. Die Synchronisierung ersetzt den letzten Import. Bestätige eigene Beiträge separat.",
+  "Explora repositorios públicos. La sincronización reemplaza la importación anterior. Confirma tus contribuciones por separado.",
+  "Przeglądaj publiczne repozytoria. Synchronizacja zastępuje poprzedni import. Potwierdź wkład osobno."
+ ],
+ "GitHub username": [
+  "Ім’я користувача GitHub",
+  "GitHub-Benutzername",
+  "Usuario de GitHub",
+  "Nazwa użytkownika GitHub"
+ ],
+ "Find repos": [
+  "Знайти репозиторії",
+  "Repos suchen",
+  "Buscar repositorios",
+  "Znajdź repozytoria"
+ ],
+ "Select up to 15 projects ·": [
+  "Виберіть до 15 проєктів ·",
+  "Bis zu 15 Projekte auswählen ·",
+  "Elige hasta 15 proyectos ·",
+  "Wybierz do 15 projektów ·"
+ ],
+ "available": [
+  "доступно",
+  "verfügbar",
+  "disponibles",
+  "dostępnych"
+ ],
+ "Sync selected": [
+  "Синхронізувати вибрані",
+  "Auswahl synchronisieren",
+  "Sincronizar selección",
+  "Synchronizuj wybrane"
+ ],
+ "Repository": [
+  "Репозиторій",
+  "Repository",
+  "Repositorio",
+  "Repozytorium"
+ ],
+ "Practice project question": [
+  "Питання про проєкт",
+  "Projektfrage üben",
+  "Practicar pregunta",
+  "Ćwicz pytanie o projekt"
+ ],
+ "DRAG TO ROTATE": [
+  "ТЯГНІТЬ ДЛЯ ОБЕРТАННЯ",
+  "ZUM DREHEN ZIEHEN",
+  "ARRASTRA PARA GIRAR",
+  "PRZECIĄGNIJ, ABY OBRÓCIĆ"
+ ],
+ "Reset rotation": [
+  "Скинути обертання",
+  "Drehung zurücksetzen",
+  "Restablecer giro",
+  "Resetuj obrót"
+ ],
+ "Play motion": [
+  "Запустити анімацію",
+  "Animation starten",
+  "Iniciar animación",
+  "Włącz animację"
+ ],
+ "Pause motion": [
+  "Зупинити анімацію",
+  "Animation pausieren",
+  "Pausar animación",
+  "Wstrzymaj animację"
+ ],
+ "Document preview": [
+  "Попередній перегляд",
+  "Dokumentvorschau",
+  "Vista previa",
+  "Podgląd dokumentu"
+ ],
+ "Print / PDF": [
+  "Друк / PDF",
+  "Drucken / PDF",
+  "Imprimir / PDF",
+  "Drukuj / PDF"
+ ],
+ "Check my match": [
+  "Перевірити відповідність",
+  "Eignung prüfen",
+  "Comprobar perfil",
+  "Sprawdź dopasowanie"
+ ],
+ "Write cover letter": [
+  "Написати лист",
+  "Anschreiben verfassen",
+  "Redactar carta",
+  "Napisz list"
+ ],
+ "My strengths": [
+  "Мої сильні сторони",
+  "Meine Stärken",
+  "Mis fortalezas",
+  "Moje atuty"
+ ],
+ "Action": [
+  "Дія",
+  "Aktion",
+  "Acción",
+  "Działanie"
+ ],
+ "LM Studio offline": [
+  "LM Studio офлайн",
+  "LM Studio offline",
+  "LM Studio sin conexión",
+  "LM Studio offline"
+ ],
+ "backend not reachable": [
+  "сервер недоступний",
+  "Server nicht erreichbar",
+  "servidor no disponible",
+  "serwer niedostępny"
+ ],
+ "New chat": [
+  "Новий чат",
+  "Neuer Chat",
+  "Nuevo chat",
+  "Nowa rozmowa"
+ ],
+ "Ask anything, or paste a vacancy link...": [
+  "Поставте запитання або вставте посилання...",
+  "Frage stellen oder Stellenlink einfügen...",
+  "Pregunta o pega un enlace...",
+  "Zadaj pytanie lub wklej link..."
+ ],
+ "Send": [
+  "Надіслати",
+  "Senden",
+  "Enviar",
+  "Wyślij"
+ ],
+ "candidate": [
+  "Кандидат",
+  "Bewerber",
+  "Candidato",
+  "Kandydat"
+ ],
+ "interview": [
+  "Співбесіда",
+  "Interview",
+  "Entrevista",
+  "Rozmowa"
+ ]
+}

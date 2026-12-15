@@ -1,21 +1,9 @@
-import ReactMarkdown from 'react-markdown'
-import remarkGfm from 'remark-gfm'
-
-const components = {
-  table: ({ node, ...props }) => (
-    <div className="tablewrap">
-      <table {...props} />
-    </div>
-  ),
-  a: ({ node, ...props }) => <a {...props} target="_blank" rel="noopener noreferrer" />,
-}
-
+import { lazy, Suspense } from "react";
+const Render = lazy(() => import("./Render.jsx"));
 export default function Markdown({ children }) {
   return (
-    <div className="bubble">
-      <ReactMarkdown remarkPlugins={[remarkGfm]} components={components}>
-        {children || ''}
-      </ReactMarkdown>
-    </div>
-  )
+    <Suspense fallback={<div className="bubble">{children}</div>}>
+      <Render>{children}</Render>
+    </Suspense>
+  );
 }

@@ -25,6 +25,29 @@ JSONLD_HTML = """<html><head><script type="application/ld+json">
 </script></head><body>x</body></html>""" % ("<p>filler text for length. </p>" * 20)
 
 
+def setUpModule():
+    import shutil
+    global sandbox, original
+    sandbox = tempfile.TemporaryDirectory()
+    original = config.KB_DIR, config.DATA_DIR, llm.list_models, config.CANDIDATE_NAME
+    config.KB_DIR = Path(sandbox.name) / "kb"
+    config.DATA_DIR = Path(sandbox.name)
+    config.CANDIDATE_NAME = ""
+    shutil.copytree(ROOT / "examples/candidate", config.KB_DIR / "candidate")
+    shutil.copytree(ROOT / "knowledge_base/interview", config.KB_DIR / "interview")
+    llm.list_models = lambda: []
+
+
+def tearDownModule():
+    config.KB_DIR, config.DATA_DIR, llm.list_models, config.CANDIDATE_NAME = original
+    sandbox.cleanup()
+    sys.modules.pop("agents", None)
+    sys.modules.pop("app.tools", None)
+    import app
+    if hasattr(app, "tools"):
+        del app.tools
+
+
 class FakeLLM:
     def __init__(self):
         self.json_replies, self.chat_replies, self.calls = [], [], []
@@ -184,8 +207,8 @@ class GithubTests(Base):
         super().tearDown()
 
     def test_username_parsing(self):
-        for value in ("flyingyura", "@flyingyura", "https://github.com/flyingyura", "github.com/flyingyura/repo"):
-            self.assertEqual(github_import.parse_username(value), "flyingyura")
+        for value in ("example-dev", "@example-dev", "https://github.com/example-dev", "github.com/example-dev/repo"):
+            self.assertEqual(github_import.parse_username(value), "example-dev")
         with self.assertRaises(github_import.GitHubError):
             github_import.parse_username("not a user!!")
 
@@ -266,13 +289,13 @@ class AnalysisTests(Base):
         report = {"items": [
             {"skill": "Python", "kind": "must", "verdict": "match", "evidence": "Programming languages: Python"},
             {"skill": "Kubernetes", "kind": "must", "verdict": "missing", "evidence": ""}]}
-        bad = "Dear Hiring Team,\nI have 5 years of experience with Kubernetes and Python.\nYurii Prokopiv"
-        good = "Dear Hiring Team,\nI build Python services and I am a final-year student.\nYurii Prokopiv"
+        bad = "Dear Hiring Team,\nI have 5 years of experience with Kubernetes and Python.\nAlex Example"
+        good = "Dear Hiring Team,\nI build Python services and I am a final-year student.\nAlex Example"
         self.fake.chat_replies = [bad, good]
         letter, problems = analysis.write_cover_letter({"title": "Dev", "company": "Acme"}, report, search_stub)
         self.assertEqual(problems, [])
         self.assertNotIn("Kubernetes", letter)
-        self.assertIn("prokopivyura@gmail.com", letter)
+        self.assertIn("alex@example.com", letter)
         self.assertEqual(len(self.fake.calls), 2)
         self.assertTrue(analysis.grounding_violations(bad, report))
 
@@ -310,7 +333,7 @@ class ToolsSmokeTests(Base):
         self.assertIn("Kubernetes", [r["skill"] for r in state.vacancy["requirements"]])
 
         self.assertTrue(tools.skill_gap_check(ctx).startswith("**Match score"))
-        self.fake.chat_replies = ["Dear Hiring Team,\nI work with Python and Docker.\nYurii Prokopiv"]
+        self.fake.chat_replies = ["Dear Hiring Team,\nI work with Python and Docker.\nAlex Example"]
         out = tools.cover_letter_saver(ctx, "")
         self.assertIn("Cover letter saved", out)
         self.assertEqual(len(list(Path(self.tmp.name).glob("*.txt"))), 1)

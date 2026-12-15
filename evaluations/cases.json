@@ -1,0 +1,36 @@
+[
+  {
+    "vacancy": "Python developer\nRequired: Python and Docker. Kubernetes preferred.",
+    "skills": {
+      "Python": "match",
+      "Docker": "match",
+      "Kubernetes": "missing"
+    },
+    "query": "Docker",
+    "source": "resume.md",
+    "message": "Check my match for this vacancy",
+    "tool": "skill_gap_check"
+  },
+  {
+    "vacancy": "Backend developer\nUse PostgreSQL and Redis in production.",
+    "skills": {
+      "PostgreSQL": "match",
+      "Redis": "missing"
+    },
+    "query": "PostgreSQL",
+    "source": "resume.md",
+    "message": "Give me a Python interview question",
+    "tool": "interview_question"
+  },
+  {
+    "vacancy": "Data developer\n3+ years of Python.\nAWS experience required.",
+    "skills": {
+      "Python": "partial",
+      "AWS": "missing"
+    },
+    "query": "searching books",
+    "source": "github_projects.md",
+    "message": "Search my candidate documents for Python",
+    "tool": "search_knowledge_base"
+  }
+]

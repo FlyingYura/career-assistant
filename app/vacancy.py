@@ -242,10 +242,45 @@ def fetch_vacancy(url: str) -> dict:
             "text": parsed["text"][:MAX_CHARS]}
 
 
+def split_sources(source: str) -> list[str]:
+    """Keep description paragraphs together, including embedded application links."""
+    parts = re.split(r"(?m)^[ \t]*(?:-{3,}|={3,}|\*{3,})[ \t]*\r?$", source.strip())
+    result = []
+    for part in parts:
+        if not part.strip():
+            continue
+        urls = [m.group().rstrip(".,;") for m in URL_RE.finditer(part)]
+        residue = URL_RE.sub("", part)
+        if urls and not re.sub(r"[\s,;•\-\d.()\[\]]", "", residue):
+            result.extend(urls)
+            continue
+        # Repeated explicit headers or standalone role titles after a blank line.
+        headers = list(re.finditer(r"(?im)^(?:job title|job position|vacancy|position|role|вакансія|посада)\s*(?:#?\d+)?\s*[:–-]", part))
+        if len(headers) > 1:
+            cuts = [h.start() for h in headers[1:]]
+        else:
+            cuts = []
+            for gap in re.finditer(r"\n\s*\n", part):
+                title = part[gap.end():].split("\n", 1)[0].strip()
+                if len(title) <= 95 and re.search(
+                    r"(?i)\b(engineer|developer|designer|scientist|analyst|specialist|manager|architect|розробник|інженер)\b(?:\s+(?:at|@|[-–|])\s+.+)?$", title
+                ):
+                    cuts.append(gap.end())
+        start = 0
+        for end in cuts + [len(part)]:
+            if end < len(part) and min(len(part[start:end].strip()), len(part[end:].strip())) < 80:
+                continue
+            result.append(part[start:end].strip())
+            start = end
+    if not result:
+        raise VacancyError("Paste a job URL or description.")
+    return result
+
+
 def load_vacancy(source: str) -> dict:
     source = (source or "").strip()
     url = find_url(source)
-    if url and len(source) <= len(url) + 200:
+    if url and (len(source) < 80 or len(source) <= len(url) + 45):
         return fetch_vacancy(url)
     text = clean_text(source)
     if len(text) < 80:

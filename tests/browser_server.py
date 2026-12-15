@@ -1,0 +1,49 @@
+"""Run the built UI against real FastAPI, Chroma and SQLite with synthetic inputs."""
+import sys
+import shutil
+import tempfile
+from pathlib import Path
+
+import uvicorn
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from app import config, llm, learning
+
+sandbox = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
+config.DATA_DIR = config.OUTPUT_DIR = Path(sandbox.name)
+config.KB_DIR = config.DATA_DIR / "kb"
+config.CANDIDATE_NAME = ""
+shutil.copytree(config.ROOT / "examples/candidate", config.KB_DIR / "candidate")
+shutil.copytree(config.ROOT / "knowledge_base/interview", config.KB_DIR / "interview")
+
+
+def offline(*args, **kwargs):
+    raise ConnectionError("Offline test")
+
+
+def scripted(system, *args, **kwargs):
+    if system == analysis.EVAL_SYSTEM:
+        return {"score": 7, "tip": "Include a failure case."}
+    return offline()
+
+
+from app import analysis, vacancy
+(config.KB_DIR / "candidate/github_projects.md").write_text(
+    "# GitHub projects\n## BookIndex\nRepository: https://github.com/example/BookIndex. Main language: Python.\n"
+    "Description: A searchable catalogue of books with a Python API and a PostgreSQL database.\n",
+    encoding="utf8")
+
+
+def fake_job(url):
+    if "broken" in url:
+        raise vacancy.VacancyError("Unavailable")
+    title = url.rsplit("/", 1)[-1]
+    return dict(title=title, url=url, source_type="web", company="Example",
+                text=title + "\nWe seek a developer with Python, PostgreSQL and Docker experience for a small product team.")
+
+
+vacancy.fetch_vacancy = fake_job
+llm.list_models = offline
+llm.chat_json = scripted
+llm.chat = lambda *a, **kw: "Dear Hiring Team, I have 12 years of Kubernetes experience."
+uvicorn.run("app.server:app", host="127.0.0.1", port=8317, log_level="warning")

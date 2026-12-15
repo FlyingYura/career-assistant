@@ -4,6 +4,7 @@ import random
 import re
 from datetime import datetime
 
+from .evidence import duration, uncertain
 from . import config, github_import, llm
 from . import vacancy as vac
 
@@ -143,9 +144,11 @@ def extract_requirements(text: str, hints: dict | None = None) -> dict:
         if extra >= 3 and info["extraction"] == "llm":
             break
         if not any(_pattern(a).search(covered) for a in aliases_for(canon)):
-            info["requirements"].append({"skill": canon, "kind": "nice", "text": f"{canon} (mentioned in the vacancy)"})
+            line = next((ln for ln in re.split(r"\n|(?<=\.) +", text) if canon in scan_keywords(ln)), canon)
+            optional = info["extraction"] == "llm" or re.search(r"optional|preferred|nice to have|bonus", line, re.I)
+            info["requirements"].append({"skill": canon, "kind": "nice" if optional else "must", "text": line[:140]})
             extra += 1
-    info["title"] = info["title"] or "Untitled vacancy"
+    info["title"] = info["title"] or text.splitlines()[0][:90] or "Untitled vacancy"
     return info
 
 
@@ -268,8 +271,7 @@ def _supported(evidence: str, context: str) -> bool:
     ev = _tokens(evidence)
     if not ev:
         return False
-    ctx = set(_tokens(context))
-    return sum(t in ctx for t in ev) / len(ev) >= 0.75
+    return " ".join(ev) in " ".join(_tokens(context))
 
 
 def _short_source(chunk: dict) -> str:
@@ -294,7 +296,7 @@ def literal_evidence(aliases: list[str], chunks: list[dict]):
         pattern = _pattern(alias)
         for chunk in ordered:
             for line in _lines(chunk["text"]):
-                if not line.startswith("#") and pattern.search(line):
+                if not line.startswith("#") and pattern.search(line) and not uncertain(line, chunk):
                     return line[:240], chunk
     return None
 
@@ -324,8 +326,8 @@ def _years_needed(req: dict):
     return int(m.group(1)) if m else None
 
 
-def _candidate_years() -> int:
-    return max([int(n) for n in re.findall(r"(\d+)\+?\s*years?", candidate_text(), re.I)] or [0])
+def _candidate_years(skill):
+    return duration(_resume_text() + "\n" + candidate_text(), SKILLS.get(skill, [skill]))
 
 
 def check_requirement(req: dict, search_fn, all_chunks_fn=None) -> dict:
@@ -350,7 +352,7 @@ def check_requirement(req: dict, search_fn, all_chunks_fn=None) -> dict:
             result.update(verdict="match",
                           evidence=f"{len(projects)} public repositories imported from GitHub: {shown}",
                           source="github_projects", method="github-import",
-                          reason="Imported GitHub projects prove hands-on project experience")
+                          reason="Imported repositories document a public portfolio. Verify individual contributions separately.")
             return _apply_years(result, req)
 
     named = scan_keywords(req["skill"])
@@ -373,6 +375,13 @@ def check_requirement(req: dict, search_fn, all_chunks_fn=None) -> dict:
                           reason="Named explicitly in your documents")
             return _apply_years(result, req)
 
+    for chunk in pool:
+        for line in _lines(chunk["text"]):
+            if uncertain(line, chunk) and any(_pattern(a).search(line) for a in aliases_for(req["skill"])):
+                result.update(verdict="unverified", evidence=line[:240], source=_short_source(chunk),
+                              method="mention", reason="Confirm a personal contribution or completed work")
+                return result
+    retrieved = [c for c in retrieved if c.get("source") != github_import.OUTPUT_NAME]
     if not retrieved:
         result["reason"] = "No candidate documents are indexed"
         return result
@@ -388,8 +397,8 @@ def check_requirement(req: dict, search_fn, all_chunks_fn=None) -> dict:
     verdict = str(data.get("verdict", "missing")).lower()
     evidence = str(data.get("evidence", "")).strip()
     reason = str(data.get("reason", "")).strip()[:120]
-    if verdict in ("match", "partial") and evidence and _supported(evidence, context):
-        best = max(retrieved, key=lambda c: sum(t in set(_tokens(c["text"])) for t in _tokens(evidence)))
+    if verdict in ("match", "partial") and evidence and not uncertain(evidence, {}) and any(_supported(evidence, c["text"]) for c in retrieved):
+        best = next(c for c in retrieved if _supported(evidence, c["text"]))
         result.update(verdict=verdict, evidence=evidence[:240], source=_short_source(best),
                       method="semantic", reason=reason)
         return _apply_years(result, req)
@@ -399,7 +408,7 @@ def check_requirement(req: dict, search_fn, all_chunks_fn=None) -> dict:
 
 def _apply_years(result: dict, req: dict) -> dict:
     needed = _years_needed(req)
-    if needed and result["verdict"] == "match" and _candidate_years() < needed:
+    if needed and result["verdict"] == "match" and min(_candidate_years(s) for s in (scan_keywords(req["skill"]) or [req["skill"]])) < needed:
         result["verdict"] = "partial"
         result["reason"] = f"The skill is in your documents, but {needed}+ years of experience is not documented"
     return result
@@ -413,26 +422,29 @@ def skill_gap(requirements: list[dict], search_fn, emit=noop, all_chunks_fn=None
         item["id"] = i
         items.append(item)
     total = sum(WEIGHT[i["kind"]] for i in items) or 1
-    earned = sum(WEIGHT[i["kind"]] * POINTS[i["verdict"]] for i in items)
+    earned = sum(WEIGHT[i["kind"]] * POINTS.get(i["verdict"], 0) for i in items)
     counts = {v: sum(1 for i in items if i["verdict"] == v) for v in POINTS}
+    pending = sum(i["verdict"] == "unverified" for i in items)
+    if pending:
+        counts["unverified"] = pending
     return {"score": int(round(100 * earned / total)), "counts": counts, "items": items}
 
 
-ICON = {"match": "Match", "partial": "Partial", "missing": "Missing"}
+ICON = {"unverified": "Unverified", "match": "Match", "partial": "Partial", "missing": "Missing"}
 
 
 def report_markdown(report: dict, vacancy: dict) -> str:
     head = f"**Match score: {report['score']}%** for {vacancy['title']}" \
            + (f" at {vacancy['company']}" if vacancy.get("company") else "")
     c = report["counts"]
-    lines = [head, f"{c['match']} matched, {c['partial']} partial, {c['missing']} missing.", "",
+    lines = [head, f"{c['match']} matched, {c['partial']} partial, {c['missing']} missing, {c.get('unverified', 0)} unverified.", "",
              "| # | Requirement | Type | Status | Evidence from your documents |", "|---|---|---|---|---|"]
     for it in report["items"]:
         ev = (it["evidence"][:110] + ("..." if len(it["evidence"]) > 110 else "")) if it["evidence"] else "-"
         src = f" ({it['source']})" if it["source"] else ""
         lines.append(f"| {it['id']} | {it['skill']} | {it['kind']} | {ICON[it['verdict']]} | {ev}{src} |")
     strengths = [i["skill"] for i in report["items"] if i["verdict"] == "match" and i["kind"] == "must"]
-    gaps = [i["skill"] for i in report["items"] if i["verdict"] == "missing" and i["kind"] == "must"]
+    gaps = [i["skill"] for i in report["items"] if i["verdict"] in ("missing", "unverified") and i["kind"] == "must"]
     lines.append("")
     if strengths:
         lines.append("Strengths to emphasise: " + ", ".join(strengths) + ".")
@@ -446,7 +458,7 @@ def report_markdown(report: dict, vacancy: dict) -> str:
 def candidate_text() -> str:
     folder = config.KB_DIR / "candidate"
     parts = [p.read_text(encoding="utf-8", errors="ignore") for p in sorted(folder.glob("*"))
-             if p.suffix.lower() in (".md", ".txt")]
+             if p.suffix.lower() in (".md", ".txt") and p.name != github_import.OUTPUT_NAME]
     return "\n".join(parts)
 
 
@@ -454,8 +466,13 @@ def _resume_text() -> str:
     folder = config.KB_DIR / "candidate"
     files = [p for p in sorted(folder.glob("*")) if p.suffix.lower() in (".md", ".txt") and p.name != "github_projects.md"]
     preferred = [p for p in files if any(k in p.stem.lower() for k in ("resume", "cv"))]
-    chosen = (preferred or files)[:1]
-    return chosen[0].read_text(encoding="utf-8", errors="ignore") if chosen else ""
+    if preferred:
+        return preferred[0].read_text(encoding="utf-8", errors="ignore")
+    pdf = next((p for p in sorted(folder.glob("*")) if p.suffix.lower() == ".pdf"), None)
+    if pdf:
+        from .rag import _read_pdf
+        return _read_pdf(pdf)
+    return files[0].read_text(encoding="utf-8", errors="ignore") if files else ""
 
 
 def candidate_profile() -> dict:
@@ -473,37 +490,46 @@ def candidate_profile() -> dict:
 def grounding_violations(letter: str, report: dict) -> list[str]:
     problems = []
     for item in report["items"]:
-        if item["verdict"] != "missing":
+        if item["verdict"] not in ("missing", "unverified"):
             continue
         skill = item["skill"]
-        if len(skill) > 30 or any(ch.isdigit() for ch in skill):
-            continue
         if any(_pattern(a).search(letter) for a in aliases_for(skill) if len(a) >= 2):
             problems.append(f"mentions {skill}, which is not supported by your documents")
-    known = candidate_text().lower()
+    known = _resume_text().lower()
+    for skill in scan_keywords(letter):
+        if not literal_evidence(aliases_for(skill), [{"text": known}]) and not any(
+            i["verdict"] in ("match", "partial") and skill in scan_keywords(i.get("evidence", ""))
+            for i in report["items"]
+        ):
+            problems.append(f"Check unsupported skill {skill}")
+    for number in re.findall(r"\b\d+(?:\.\d+)?%", letter):
+        if number not in known:
+            problems.append(f"Check undocumented metric {number}")
     for m in re.finditer(r"\b(\d+)\+?\s*years?\b", letter, re.I):
-        if m.group(0).lower() not in known:
+        if m.group(0).lower() not in known or any(_candidate_years(s) < int(m[1]) for s in scan_keywords(letter[m.end():m.end()+55].split(".")[0])):
             problems.append(f"claims '{m.group(0)}' that is not in your documents")
     return problems
 
 
 LETTER_SYSTEM = (
-    "You write concise, honest cover letters in English for the candidate described below.\n"
+    "Write a concise, honest cover letter in the requested language (default English).\n"
     "STRICT RULES:\n"
     "- Use ONLY the facts in CANDIDATE FACTS. Never invent employers, job titles, years of experience, degrees, "
     "tools, metrics or achievements.\n"
-    "- Never claim any skill listed under NOT IN EXPERIENCE. At most one short sentence may say the candidate is "
-    "eager to learn them, without claiming experience.\n"
-    "- 180-250 words, 3 short paragraphs: motivation for this role, the strongest matching evidence, closing.\n"
-    "- Start with 'Dear Hiring Team,' and end with the candidate's name. Output only the letter."
+    "- Omit every name in NOT IN EXPERIENCE entirely, even in statements about future learning or gaps.\n"
+    "- Only mention technologies explicitly listed in CANDIDATE FACTS. Omit all experience durations.\n"
+    "- Use three short paragraphs. If evidence is sparse, keep it brief. Omit unsupported details.\n"
+    "- Start with 'Dear Hiring Team,' or its translation and end with the candidate's name. Output only the letter."
 )
 
 
 def write_cover_letter(vacancy: dict, report: dict, search_fn, notes: str = "") -> tuple[str, list[str]]:
     profile = candidate_profile()
-    facts = [f"- {i['skill']}: {i['evidence']}" for i in report["items"] if i["verdict"] in ("match", "partial")]
-    missing = [i["skill"] for i in report["items"] if i["verdict"] == "missing"]
-    summary = "\n".join(c["text"] for c in search_fn("professional profile summary education", kb="candidate", k=2))
+    facts = [f"- {i['evidence']}" for i in report["items"]
+             if i["verdict"] in ("match", "partial") and i.get("method") != "github-import"]
+    missing = [i["skill"] for i in report["items"] if i["verdict"] in ("missing", "unverified")]
+    summary = "\n".join(line for c in search_fn("professional profile summary education", kb="candidate", k=2)
+                        for line in _lines(c["text"]) if not uncertain(line, c))
     user = (f"VACANCY: {vacancy['title']}" + (f" at {vacancy['company']}" if vacancy.get("company") else "") + "\n"
             f"CANDIDATE NAME: {profile['name']}\n\nCANDIDATE FACTS:\n{summary}\n" + "\n".join(facts)
             + "\n\nNOT IN EXPERIENCE: " + (", ".join(missing) or "nothing listed")
@@ -512,7 +538,7 @@ def write_cover_letter(vacancy: dict, report: dict, search_fn, notes: str = "") 
     problems = grounding_violations(letter, report)
     if problems:
         retry = user + "\n\nYour previous draft had problems: " + "; ".join(problems) + \
-            ". Rewrite the letter and remove every unsupported claim."
+            ". Write a shorter letter. Omit the listed names altogether. Do not discuss gaps or plans to learn."
         letter = llm.chat(LETTER_SYSTEM, retry, temperature=0.2, max_tokens=700)
         problems = grounding_violations(letter, report)
     if profile["contact"] and profile["contact"].split(" | ")[0] not in letter:
@@ -522,7 +548,7 @@ def write_cover_letter(vacancy: dict, report: dict, search_fn, notes: str = "") 
 
 def save_letter(letter: str, vacancy: dict) -> tuple[str, str]:
     slug = re.sub(r"[^a-z0-9]+", "-", f"{vacancy.get('company', '')} {vacancy['title']}".lower()).strip("-")[:60]
-    name = f"{datetime.now():%Y%m%d-%H%M%S}_{slug or 'vacancy'}.txt"
+    name = f"{datetime.now():%Y%m%d-%H%M%S_%f}_{slug or 'vacancy'}.txt"
     path = config.OUTPUT_DIR / name
     path.write_text(letter.strip() + "\n", encoding="utf-8")
     return name, str(path)

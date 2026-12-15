@@ -85,7 +85,7 @@ def collect_topics(gap_report: dict | None, weak: list[dict], requested: list[st
         table = {("missing", "must"): (100, "Missing must-have in this vacancy"), ("partial", "must"): (70, "Only partially covered must-have"),
                  ("missing", "nice"): (40, "Missing nice-to-have"), ("partial", "nice"): (20, "Partially covered nice-to-have")}
         for it in gap_report["items"]:
-            key = (it["verdict"], it["kind"])
+            key = ("missing" if it["verdict"] == "unverified" else it["verdict"], it["kind"])
             if key in table:
                 add(it["skill"], table[key][1], table[key][0])
     return sorted(merged.values(), key=lambda t: -t["priority"])

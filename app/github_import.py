@@ -126,7 +126,7 @@ def import_profile(source: str, max_repos: int = 15, include_forks: bool = False
     username = parse_username(source) if (source or "").strip() else username_from_resume()
     progress(f"Listing public repositories of {username}...")
     repos = _api_json(f"/users/{username}/repos", {"per_page": 100, "sort": "pushed", "type": "owner"})
-    candidates = [r for r in repos if include_forks or not r.get("fork")]
+    candidates = [r for r in repos if not r.get("private") and (include_forks or not r.get("fork"))]
     candidates.sort(key=lambda r: r.get("pushed_at") or "", reverse=True)
     candidates = candidates[:max(1, min(max_repos, 40))]
 

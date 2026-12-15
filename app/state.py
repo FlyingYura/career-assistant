@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import threading
+from uuid import uuid4
+from datetime import date
 from dataclasses import dataclass, field
 from typing import Callable, Optional
 
@@ -20,10 +22,51 @@ class AppState:
     scores: list = field(default_factory=list)
     weak_topics: list = field(default_factory=list)
     learning_plan: Optional[list] = None
+    jobs: dict = field(default_factory=dict)
+    active: str = ""
+    version: str = ""
+    projects: list = field(default_factory=list)
+    practice: dict = field(default_factory=dict)
+    history: list = field(default_factory=list)
+    transcript: list = field(default_factory=list)
+    chat_id: str = ""
+    language: str = "English"
     emit: Callable[[dict], None] = field(default=_noop)
     busy: threading.Lock = field(default_factory=threading.Lock)
 
+    def snapshot(self):
+        if self.active:
+            self.jobs[self.active].update(vacancy=self.vacancy, report=self.gap_report,
+                                          plan=self.learning_plan, question=self.current_question)
+
+    def select(self, key):
+        self.snapshot()
+        job = self.jobs[key]
+        self.active = key
+        self.vacancy, self.gap_report = job["vacancy"], job.get("report")
+        self.learning_plan, self.current_question = job.get("plan"), job.get("question")
+
+    def add(self, vacancy):
+        key = uuid4().hex
+        self.jobs[key] = dict(id=key, vacancy=vacancy, stage="Saved", notes="", reminder="",
+                              applied="", created=date.today().isoformat())
+        self.select(key)
+
+    def invalidate(self, version):
+        if version != self.version:
+            self.version = version
+            self.gap_report = self.learning_plan = None
+            for job in self.jobs.values():
+                job.update(report=None, plan=None)
+                job.pop("suggestions", None)
+                job.pop("original", None)
+                if job.get("resume"):
+                    job["stale"] = True
+            for letter in self.letters:
+                letter["stale"] = True
+
     def public(self) -> dict:
+        self.snapshot()
         vacancy = None
         if self.vacancy:
             vacancy = {k: self.vacancy.get(k) for k in
@@ -31,6 +74,9 @@ class AppState:
             vacancy["requirements"] = self.vacancy.get("requirements", [])
             vacancy["chars"] = len(self.vacancy.get("text", ""))
         return {
+            "jobs": [{k: v for k, v in job.items() if k != "question"} for job in self.jobs.values()],
+            "projects": self.projects, "active": self.active, "practice": self.practice, "history": self.history,
+            "transcript": self.transcript, "language": self.language,
             "vacancy": vacancy,
             "gap_report": self.gap_report,
             "letters": self.letters,

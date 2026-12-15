@@ -15,3 +15,9 @@ data/chroma/
 data/memory.db
 data/memory.db-*
 outputs/cover_letters/*.txt
+
+knowledge_base/candidate/
+data/
+outputs/
+frontend/test-results/
+frontend/playwright-report/

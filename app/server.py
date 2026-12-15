@@ -1,6 +1,8 @@
 import asyncio
 import json
 import queue
+import logging
+from time import monotonic
 import re
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -11,6 +13,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 from . import actions, config, github_import, llm, rag
+from . import storage, workflow, projects
 from .state import AppState
 from .vacancy import VacancyError
 
@@ -20,7 +23,8 @@ STATES: dict[str, AppState] = {}
 def get_state(session_id: str) -> AppState:
     sid = re.sub(r"[^A-Za-z0-9_-]", "", session_id)[:64] or "default"
     if sid not in STATES:
-        STATES[sid] = AppState(session_id=sid)
+        STATES[sid] = storage.restore(sid)
+    STATES[sid].invalidate(getattr(rag.KB, "version", ""))
     return STATES[sid]
 
 
@@ -35,6 +39,42 @@ async def lifespan(_app):
 
 
 app = FastAPI(title="Career Copilot", lifespan=lifespan)
+
+
+@app.middleware("http")
+async def measure(request, call_next):
+    start = monotonic()
+    response = await call_next(request)
+    logging.getLogger("uvicorn.error").info(json.dumps(dict(
+        route=getattr(request.scope.get("route"), "path", ""), status=response.status_code,
+        ms=round((monotonic()-start)*1000))))
+    return response
+
+
+@app.get("/api/projects")
+def project_list(username: str):
+    try:
+        user, repos = projects.listing(username)
+        return dict(user=user, repos=[r["name"] for r in repos])
+    except github_import.GitHubError as exc:
+        raise HTTPException(400, str(exc))
+
+
+@app.post("/api/workspace")
+def workspace(cmd: workflow.Command):
+    state = get_state(cmd.session_id)
+    if not state.busy.acquire(False):
+        raise HTTPException(409, "The workspace is busy.")
+    try:
+        workflow.execute(state, cmd)
+        storage.save(state)
+        return state.public()
+    except (ValueError, github_import.GitHubError) as exc:
+        raise HTTPException(400, str(exc))
+    except Exception as exc:
+        raise HTTPException(500, friendly_error(exc))
+    finally:
+        state.busy.release()
 
 
 class ChatRequest(BaseModel):
@@ -97,13 +137,13 @@ async def chat(req: ChatRequest):
     message = req.message.strip()[:20000]
     if not message:
         raise HTTPException(400, "Empty message")
-    if state.busy.locked():
+    if not state.busy.acquire(False):
         raise HTTPException(409, "The assistant is still working on the previous message.")
 
     events: queue.Queue = queue.Queue()
 
     async def stream():
-        with state.busy:
+        try:
             state.emit = events.put
             from . import agent
             task = asyncio.create_task(agent.run_chat(state, message))
@@ -116,11 +156,19 @@ async def chat(req: ChatRequest):
                     yield sse(events.get_nowait())
                 try:
                     text = task.result()
+                    state.transcript.extend([dict(role="user", text=message), dict(role="bot", text=text)])
+                    storage.save(state)
                     yield sse({"type": "final", "text": text, "state": state.public()})
                 except Exception as exc:
+                    storage.save(state)
                     yield sse({"type": "error", "message": friendly_error(exc), "state": state.public()})
             finally:
                 state.emit = lambda _e: None
+                if not task.done():
+                    task.cancel()
+                    await asyncio.gather(task, return_exceptions=True)
+        finally:
+            state.busy.release()
 
     return StreamingResponse(stream(), media_type="text/event-stream",
                              headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
@@ -130,12 +178,18 @@ async def chat(req: ChatRequest):
 async def load_vacancy(req: VacancyRequest):
     state = get_state(req.session_id)
     try:
-        await asyncio.to_thread(actions.load_vacancy, state, req.source)
+        if not state.busy.acquire(False):
+            raise VacancyError("The workspace is busy.")
+        try:
+            loaded, failures = await asyncio.to_thread(actions.load_batch, state, req.source)
+            storage.save(state)
+        finally:
+            state.busy.release()
     except VacancyError as exc:
         raise HTTPException(400, str(exc))
     except Exception as exc:
         raise HTTPException(500, friendly_error(exc))
-    return state.public()
+    return {**state.public(), "loaded": len(loaded), "failures": failures}
 
 
 @app.get("/api/letters/{filename}")
@@ -155,7 +209,7 @@ async def letter_download(filename: str):
 
 
 def kb_listing() -> dict:
-    return {"files": rag.KB.files(), "chunks": rag.KB.chunk_count, "embedding": rag.KB.embedding_mode,
+    return {"version": getattr(rag.KB, "version", ""), "files": rag.KB.files(), "chunks": rag.KB.chunk_count, "embedding": rag.KB.embedding_mode,
             "embedding_note": rag.KB.embedding_note}
 
 

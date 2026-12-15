@@ -16,12 +16,26 @@ def candidate_chunks() -> list[dict]:
     return rag.KB.all_chunks("candidate")
 
 
+def load_batch(state, source):
+    from .vacancy import split_sources, VacancyError
+    summaries, failures = [], []
+    for index, part in enumerate(split_sources(source), 1):
+        try:
+            data = analysis.load_and_extract(part, state.emit)
+            summary = analysis.vacancy_summary(data)
+        except (VacancyError, ValueError) as exc:
+            failures.append(dict(index=index, source=part, error=str(exc)))
+            continue
+        state.add(data)
+        summaries.append(summary)
+    if not summaries:
+        raise VacancyError(" ".join(f"#{f['index']} {f['error']}" for f in failures))
+    return summaries, failures
+
+
 def load_vacancy(state, source: str) -> str:
-    data = analysis.load_and_extract(source, state.emit)
-    state.vacancy = data
-    state.gap_report = None
-    state.learning_plan = None
-    return analysis.vacancy_summary(data)
+    summaries, failures = load_batch(state, source)
+    return "\n\n".join(summaries + [f"#{f['index']} {f['error']}" for f in failures])
 
 
 def run_skill_gap(state) -> str:
@@ -39,16 +53,18 @@ def write_letter(state, notes: str) -> str:
         run_skill_gap(state)
     state.emit({"type": "progress", "text": "Writing the cover letter from verified facts..."})
     letter, problems = analysis.write_cover_letter(state.vacancy, state.gap_report, search, notes)
-    name, path = analysis.save_letter(letter, state.vacancy)
-    state.letters.append({"filename": name, "title": state.vacancy["title"],
-                          "company": state.vacancy.get("company", ""), "warnings": problems})
-    out = f"Cover letter saved to {path}\n\n{letter}"
+    return store_letter(state, letter, problems)
+
+
+def store_letter(state, letter, problems):
+    entry = {"title": state.vacancy["title"], "job": state.active, "text": letter,
+             "company": state.vacancy.get("company", ""), "warnings": problems}
     if problems:
-        out += ("\n\nGrounding warnings (check the wording before sending): " + "; ".join(problems)
-                + ". Mentioning a missing skill is fine only as willingness to learn.")
-    else:
-        out += "\n\nGrounding check passed: no unsupported skills or years of experience were claimed."
-    return out
+        state.letters.append(entry)
+        return "Draft needs review before saving: " + "; ".join(problems) + "\n\n" + letter
+    name, path = analysis.save_letter(letter, state.vacancy)
+    state.letters.append({**entry, "filename": name})
+    return f"Cover letter saved to {path}\n\n{letter}"
 
 
 def ask_question(state, topic: str) -> str:
@@ -75,6 +91,8 @@ def grade_answer(state, answer: str) -> str:
         state.weak_topics.append({"category": qa.get("category", ""), "question": qa["question"], "score": evaluation["score"]})
         hint = learning.quick_links(qa.get("category", ""), qa["question"])
         text += "\n\n" + (hint or "Ask for a learning plan to get study materials.")
+    state.history.append(dict(job=state.active, question=qa["question"], answer=answer, feedback=text,
+                              topic=qa.get("topic"), score=evaluation["score"]))
     state.current_question = None
     return text
 
@@ -103,7 +121,8 @@ def import_github(username: str, max_repos: int = 15, progress=None) -> dict:
 
 def github_summary(state, username: str) -> str:
     result = import_github(username, progress=lambda text: state.emit({"type": "progress", "text": text}))
-    state.gap_report = None
+    from . import rag
+    state.invalidate(rag.KB.version)
     names = ", ".join(i["name"] for i in result["imported"])
     out = (f"Imported {len(result['imported'])} repositories from github.com/{result['username']}: {names}. "
            f"Knowledge base re-indexed ({result['chunks']} chunks). Skill-gap checks will now use these projects as evidence.")

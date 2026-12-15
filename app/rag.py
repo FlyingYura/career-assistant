@@ -126,7 +126,7 @@ class KnowledgeBase:
             model = llm.pick_embedding_model(llm.list_models())
             if model:
                 emb = LMStudioEmbeddings(model)
-                emb.embed_query("probe")
+                emb.dimension = len(emb.embed_query("probe"))
                 self.embedding_note = ""
                 return emb, f"LM Studio: {model}"
             self.embedding_note = "No embedding model found in LM Studio. Load nomic-embed-text-v1.5 for better retrieval."
@@ -138,7 +138,7 @@ class KnowledgeBase:
     def build(self, force: bool = False) -> int:
         chunks = split_documents(load_documents())
         embeddings, mode = self._embeddings()
-        signature = hashlib.sha1(("|".join(c.page_content for c in chunks) + mode
+        signature = hashlib.sha1(("|".join(str(c.metadata) + c.page_content for c in chunks) + mode + str(getattr(embeddings, "dimension", ""))
                                   + f"{config.CHUNK_SIZE}/{config.CHUNK_OVERLAP}").encode("utf-8")).hexdigest()[:10]
 
         def open_store():
@@ -153,6 +153,7 @@ class KnowledgeBase:
             store, exists = open_store(), False
         if not exists and chunks:
             store.add_documents(chunks)
+        self.version = signature
         self.store, self.embedding_mode, self.chunk_count, self._chunks = store, mode, len(chunks), chunks
         return len(chunks)
 

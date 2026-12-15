@@ -1,0 +1,98 @@
+.preview[open] {
+  margin-bottom: 24px;
+}
+.paper {
+  color: #182d3a;
+  background: #fff;
+  font:
+    11pt/1.32 Calibri,
+    Arial,
+    sans-serif;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+.preview .paper {
+  max-width: 210mm;
+  margin: 20px auto;
+  padding: clamp(16px, 5vw, 19mm);
+  box-shadow: 0 10px 50px #0002;
+}
+.paper > div {
+  margin: 0 0 3.5pt;
+  orphans: 2;
+  widows: 2;
+}
+.paper .name,
+.paper .section,
+.paper .project,
+.paper .link,
+.paper .salutation {
+  break-after: avoid;
+}
+.paper .name {
+  font-size: 23pt;
+  font-weight: bold;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+}
+.paper .section {
+  font-size: 11.5pt;
+  color: #116660;
+  text-transform: uppercase;
+  font-weight: bold;
+  letter-spacing: 0.065em;
+  border-bottom: 1px solid #bcd6d4;
+  padding-bottom: 2pt;
+  margin: 10pt 0 6pt;
+}
+.paper .project {
+  font-weight: bold;
+  font-size: 11.5pt;
+  margin: 6pt 0 1pt;
+}
+.paper .link a {
+  color: #116660;
+  display: inline;
+  word-break: break-word;
+}
+.paper .contact,
+.paper .link {
+  font-size: 9.5pt;
+  color: #435967;
+  break-inside: avoid;
+}
+.paper .bullet {
+  padding-left: 14pt;
+  position: relative;
+  break-inside: avoid;
+}
+.paper .bullet::before {
+  content: "•";
+  position: absolute;
+  left: 2pt;
+  color: #116660;
+}
+.letter > div {
+  margin: 0 0 10pt;
+}
+.letter .salutation {
+  font-weight: bold;
+}
+@page {
+  size: A4;
+  margin: 17mm 19mm;
+}
+@media print {
+  html,
+  body {
+    background: white !important;
+    padding: 0;
+    margin: 0;
+  }
+  #print {
+    display: block;
+  }
+  .paper {
+    print-color-adjust: exact;
+  }
+}
