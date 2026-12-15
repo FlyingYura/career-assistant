@@ -85,8 +85,41 @@ class WorkspaceTests(unittest.TestCase):
             (config.KB_DIR / "candidate/resume.md").write_text("# Example Candidate")
             job = self.state.jobs[self.state.active]
             workflow.tailor(self.state, job)
-            self.assertEqual(job["suggestions"][0]["skill"], "demo")
+            self.assertEqual(job["suggestions"][0]["skill"], "Demo")
             self.assertTrue(job["suggestions"][0]["selected"])
+
+    def test_cached_project_qualifiers(self):
+        facts = ["Stored conversation history in SQLite."]
+        points = ["Used temporary storage for SQLite.", "Stored conversation history in SQLite."]
+        self.assertEqual(projects.checked_bullets(points, facts), facts)
+
+    def test_resume_project_style(self):
+        self.assertEqual(projects.display_name("career-assistant"), "Career assistant")
+        self.assertEqual(projects.display_name("nlp_sentiment-analysis"), "NLP sentiment analysis")
+        raw = """# Portfolio
+## career-assistant
+Repository: https://github.com/example/career-assistant. Main language: Python.
+README:
+A local application for comparing vacancy requirements against a resume.
+**Features**
+- Built a FastAPI backend to process vacancy descriptions.
+- Implemented keyword matching for programming skills.
+- Stored application notes and interview results in SQLite.
+- Tested application tracking with a browser automation suite.
+**Installation**
+Run the development server locally with Python.
+"""
+        (config.KB_DIR / "candidate/github_projects.md").write_text(raw, encoding="utf8")
+        fake = [dict(id=0, bullets=["Claimed a 200% improvement in response times.",
+                                    "Added unsupported Kubernetes components to the app.",
+                                    "See https://example.org for the source code."])]
+        with patch.object(projects.llm, "chat_json", return_value=fake):
+            item, = projects.portfolio(self.state, [{"skill":"FastAPI"}])
+        self.assertTrue(item["text"].startswith("### Career assistant\n- Developed a local application"))
+        self.assertEqual(item["text"].count("\n- "), 5)
+        for excluded in ["http", "Technologies:", "development server", "Kubernetes", "200%"]:
+            self.assertNotIn(excluded, item["text"])
+        self.assertIn("github.com",item["source"])
 
     def test_real_agent_tool(self):
         import asyncio

@@ -2,7 +2,7 @@ import { useText } from "./i18n";
 import { useEffect, useRef, useState } from "react";
 import { Pause, Play, RotateCcw } from "lucide-react";
 
-// Each point stays on a strand of a twisting toroidal surface.
+// A single half twist joins (u + 2π, v) to (u, -v). The edge closes after two laps.
 const vertex = `
 attribute vec3 seed;
 uniform vec2 size;
@@ -15,13 +15,12 @@ void main(){
  float v=seed.y;
  float r=seed.z;
  vec3 p;
- float a=u*1.5+.5*sin(u*3.+time*.35)+time*.22;
- vec2 section=turn(a)*vec2(.61*cos(v),.205*sin(v));
- float radius=1.03+section.x+.12*cos(3.*u+time*.4);
- p=vec3(radius*cos(u), radius*sin(u),section.y+.39*sin(3.*u+time*.4));
- p.xy=turn(time*.055)*p.xy;
- p.yz=turn(.88+angle.y+.12*sin(time*.27))*p.yz;
- p.xz=turn(angle.x+.15*sin(time*.32))*p.xz;
+ float twist=.5*u+.65+.17*time;
+ float width=.53*v;
+ float radius=1.12+width*cos(twist);
+ p=vec3(radius*cos(u),radius*sin(u),width*sin(twist));
+ p.yz=turn(.97+angle.y+.09*sin(time*.32))*p.yz;
+ p.xz=turn(angle.x+.12*sin(time*.28))*p.xz;
  p.xy=turn(.36)*p.xy;
  float near=clamp(.55+p.z*.32,0.,1.);
  float z=3.9/(4.3-p.z*.57);
@@ -30,14 +29,16 @@ void main(){
    p.xy+=vec2(sin(time*.12+seed.x),cos(time*.09+seed.y))*.03+angle*.04;
    z=1.23;
  }
- float brightness=.23+.77*near;
- vec3 base=mix(vec3(.02,.46,.53),vec3(.53,1.,.94),near*near);
- float glint=smoothstep(.94,1.,sin(v*9.+u*4.-time*.8));
- base+=glint*.21;
+ float rim=smoothstep(.945,1.,abs(v));
+ float strand=pow(.5+.5*cos(v*44.),5.);
+ float glint=pow(.5+.5*cos(2.*u-time*.9+v*cos(.5*u)*3.),9.);
+ float brightness=.13+.48*near+.15*strand+.19*glint+.42*rim;
+ vec3 base=mix(vec3(.015,.36,.44),vec3(.45,.98,.91),near);
+ base+=glint*.17+rim*.26;
  ink=vec4(mix(base,vec3(.008,.29,.32),light),brightness*(.25+.65*abs(r)));
  if(r<0.) ink.a=pow(abs(r),3.)*.76;
- gl_PointSize=scale*(r<0.? .8+abs(r)*1.1 : (.78+near*.95+glint*.45)*(.74+.52*r));
- gl_Position=vec4(p.xy*z*vec2(size.y/size.x,1.)*.665,0.,1.);
+ gl_PointSize=scale*(r<0.? .8+abs(r)*1.1 : (.76+near*.85+glint*.4+rim*.45)*(.74+.52*r));
+ gl_Position=vec4(p.xy*z*vec2(size.y/size.x,1.)*.70,0.,1.);
 }`;
 const fragment = `
 precision mediump float;
@@ -81,7 +82,7 @@ export default function Orbit({ light }: { light: boolean }) {
       for (let i = 0; i < 640; i++)
         points.push(
           ((i + rand() * 0.25) * Math.PI) / 320,
-          (j * Math.PI) / 52,
+          (2 * j) / 103 - 1,
           rand(),
         );
     for (let i = 0; i < 3200; i++)
@@ -161,7 +162,7 @@ export default function Orbit({ light }: { light: boolean }) {
     <div className="orbit">
       <canvas
         ref={canvas}
-        aria-label="Interactive particle sculpture, drag to rotate"
+        aria-label="Interactive Möbius strip, drag to rotate"
       />
       <div className="scene-control">
         <span>{t("DRAG TO ROTATE")}</span>

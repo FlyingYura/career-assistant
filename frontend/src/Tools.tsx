@@ -42,6 +42,27 @@ function groupProjects(text: string, entries: string[]) {
   return rest.filter(Boolean).join("\n\n");
 }
 
+function hasProject(text: string | undefined, title: string) {
+  return (
+    text?.split("\n").some(
+      (line) =>
+        line
+          .replace(/^(?:###\s+|##\s+Relevant project:\s*)/i, "")
+          .trim()
+          .toLowerCase() === title.toLowerCase(),
+    ) ?? false
+  );
+}
+
+function removeProject(text: string, title: string) {
+  const lines = text.split("\n");
+  const start = lines.findIndex((line) => line.trim() === "### " + title);
+  if (start === -1) return text;
+  const end = lines.findIndex((line, i) => i > start && /^#{1,3}\s/.test(line));
+  lines.splice(start, (end === -1 ? lines.length : end) - start);
+  return groupProjects(lines.join("\n"), []);
+}
+
 function Resume({ job, run }: { job: Job; run: Props["run"] }) {
   const t = useText();
 
@@ -55,7 +76,7 @@ function Resume({ job, run }: { job: Job; run: Props["run"] }) {
       suggestions.flatMap((s, i) =>
         s.project &&
         (job.draft_saved && job.resume
-          ? job.resume.includes(s.source)
+          ? hasProject(job.resume, s.skill)
           : ++count <= 3)
           ? [[i, "Accept"]]
           : [],
@@ -69,7 +90,7 @@ function Resume({ job, run }: { job: Job; run: Props["run"] }) {
     suggestions.forEach((s, k) => {
       if (next[k] !== "Accept") return;
       if (s.project) {
-        if (!doc.includes(s.source)) projects.push(s.text);
+        if (!hasProject(doc, s.skill)) projects.push(s.text);
         return;
       }
       if (s.original)
@@ -93,9 +114,8 @@ function Resume({ job, run }: { job: Job; run: Props["run"] }) {
     const item = suggestions[i];
     if (item.project) {
       set((previous) => {
-        if (value === "Reject")
-          return groupProjects(previous.replace(item.text, ""), []);
-        if (previous.includes(item.source)) return previous;
+        if (value === "Reject") return removeProject(previous, item.skill);
+        if (hasProject(previous, item.skill)) return previous;
         return groupProjects(previous, [item.text]);
       });
     } else set(compose(next));
@@ -130,9 +150,9 @@ function Resume({ job, run }: { job: Job; run: Props["run"] }) {
               <label key={s.source} className="check" title={s.evidence}>
                 <input
                   type="checkbox"
-                  disabled={!!job.original?.includes(s.source)}
+                  disabled={hasProject(job.original, s.skill)}
                   checked={
-                    !!job.original?.includes(s.source) ||
+                    hasProject(job.original, s.skill) ||
                     choices[s.i] === "Accept"
                   }
                   onChange={(e) =>

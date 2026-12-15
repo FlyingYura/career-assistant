@@ -49,16 +49,20 @@ test("save, compare, track and restore a vacancy", async ({ page }) => {
   ).toHaveCount(1);
   await expect(paper).not.toContainText("GitHub projects");
   await expect(paper).toContainText("City Map");
-  await expect(paper).toContainText("A searchable catalogue");
+  await expect(paper).toContainText("Developed a searchable catalogue");
   await expect(paper).toContainText("author and title filters");
   await expect(paper).not.toContainText("development server");
   await page.getByRole("checkbox", { name: "BookIndex" }).uncheck();
   await expect(page.locator(".paper")).not.toContainText("BookIndex");
   await page.getByRole("checkbox", { name: "BookIndex" }).check();
-  await expect(page.locator(".paper .link a")).toHaveAttribute(
-    "href",
-    "https://github.com/example/BookIndex",
-  );
+  await expect(paper).not.toContainText("github.com");
+  await expect(paper).not.toContainText("Technologies:");
+  await page.getByText("Save version").click();
+  await expect(
+    page.getByRole("button", { name: "Saved", exact: true }),
+  ).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole("checkbox", { name: "BookIndex" })).toBeChecked();
   await page.evaluate(
     () =>
       (window.print = () =>

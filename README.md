@@ -36,11 +36,11 @@ Career Copilot is a single-user job search workspace. Start with a résumé and 
 
 1. **Library** — Upload a résumé as Markdown, plain text or PDF. You can try the [sample résumé](examples/candidate/resume.md) first. Select up to 15 public GitHub repositories to inspect their READMEs, dependencies and source files.
 2. **Vacancies** — Paste one job link per line, or separate full descriptions with `---` on its own line. Run **Check match** on each role to build a comparison. If a job board blocks the request, paste the full description.
-3. **Documents** — Choose **Tailor résumé**, select relevant projects and review the suggested edits. Preview the result, download an editable DOCX or choose **Print / PDF**. Cover letters with unresolved warnings stay in review.
+3. **Documents** — Choose **Tailor résumé**, select relevant projects and review the suggested edits. Copilot turns README details into action bullets under readable project titles. Confirm that the work described is yours. The first run may take longer while the local model drafts and caches project entries. Preview the result, download an editable DOCX or choose **Print / PDF**. Cover letters with unresolved warnings stay in review.
 4. **Interview** — Practice a question about the role or one of your projects. Type or dictate an answer, then review the score and feedback.
 5. **Learning** — Turn missing skills and weak interview answers into a study plan. Try a practical task and submit your solution for feedback. Copilot reads the submission without running it.
 
-The assistant drawer is available on every page. **Settings** switches the interface between English, Ukrainian, German, Spanish and Polish. The assistant, dictation and generated documents use English.
+Drag the particle Möbius strip on the dashboard to rotate it, or pause its motion. The assistant drawer is available on every page. **Settings** switches the interface between English, Ukrainian, German, Spanish and Polish. The assistant, dictation and generated documents use English.
 
 ## Quick start
 
