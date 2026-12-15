@@ -43,6 +43,15 @@ test("save, compare, track and restore a vacancy", async ({ page }) => {
   await expect(page.getByText("Accept").first()).toBeVisible();
   await page.getByText("Accept").first().click();
   await expect(page.locator(".paper")).toContainText("BookIndex");
+  const paper = page.locator(".paper");
+  await expect(
+    paper.locator(".section", { hasText: "Relevant projects" }),
+  ).toHaveCount(1);
+  await expect(paper).not.toContainText("GitHub projects");
+  await expect(paper).toContainText("City Map");
+  await expect(paper).toContainText("A searchable catalogue");
+  await expect(paper).toContainText("author and title filters");
+  await expect(paper).not.toContainText("development server");
   await page.getByRole("checkbox", { name: "BookIndex" }).uncheck();
   await expect(page.locator(".paper")).not.toContainText("BookIndex");
   await page.getByRole("checkbox", { name: "BookIndex" }).check();
@@ -167,13 +176,14 @@ test("interface uses the chosen language after reload", async ({ page }) => {
   await page.waitForTimeout(600);
   await page.screenshot({ path: "test-results/uk.png" });
 });
-test("interim speech replaces previous versions and finalizes once", async ({
+test("dictation survives pauses and browser restarts until manually stopped", async ({
   page,
 }) => {
   await page.addInitScript(() => {
     window.SpeechRecognition = class {
       start() {
         window.mic = this;
+        window.starts = (window.starts || 0) + 1;
       }
       stop() {
         this.onend();
@@ -200,5 +210,26 @@ test("interim speech replaces previous versions and finalizes once", async ({
   await expect(page.getByPlaceholder("Your answer")).toHaveValue(
     "First. The steps of RAG",
   );
+  await expect(page.getByText("Stop dictation")).toBeVisible();
+  await page.evaluate(() => {
+    const mic = window.mic;
+    if (!mic.continuous) throw Error("Continuous mode required");
+    mic.onspeechend?.();
+    mic.onend();
+  });
+  await page.waitForFunction(() => window.starts === 2);
+  await page.evaluate(() => {
+    const results = ["Next sentence.", "Another thought."].map((transcript) =>
+      Object.assign([{ transcript }], { isFinal: true }),
+    );
+    window.mic.onresult({ results });
+    window.mic.onresult({ results });
+  });
+  await expect(page.getByPlaceholder("Your answer")).toHaveValue(
+    "First. The steps of RAG Next sentence. Another thought.",
+  );
+  await page.getByText("Stop dictation").click();
   await expect(page.getByText("Dictate", { exact: true })).toBeVisible();
+  await page.waitForTimeout(500);
+  expect(await page.evaluate(() => window.starts)).toBe(2);
 });

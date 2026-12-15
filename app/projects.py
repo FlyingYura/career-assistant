@@ -100,6 +100,41 @@ def sync(source, selected):
     return [{k: v for k, v in e.items() if k != "readme"} for e in entries]
 
 
+def readme_highlights(readme, skills):
+    """Keep the overview and one relevant feature, using repository wording."""
+    candidates = []
+    skip = False
+    for line in readme.splitlines():
+        line = line.strip()
+        heading = re.fullmatch(r"\*\*(.+?)\*\*|#{1,6}\s+(.+)", line)
+        if heading:
+            label = heading[1] or heading[2]
+            skip = bool(re.search(r"install|setup|getting started|quick start|usage|requirements|"
+                                  r"license|contribut|roadmap|future|todo|credits|running locally|how to run", label, re.I))
+            continue
+        if skip or line.startswith(("|", "!", "$", "http")):
+            continue
+        line = re.sub(r"^(?:[-*+•]|\d+\.)\s+", "", line).replace("**", "").replace(chr(96), "")
+        for sentence in re.split(r"(?<=[.!?])\s+", line):
+            sentence = sentence.strip()
+            if len(sentence) < 24 or re.search(
+                r"https?://|^\s*(?:pip |npm |git |docker |python |from |import |cd |clone |run |install )|"
+                r"\b(?:planned|will add|coming soon|future work|my|I|we|our)\b", sentence, re.I
+            ):
+                continue
+            if len(sentence) > 235:
+                sentence = sentence[:232].rsplit(" ", 1)[0].rstrip(",:;") + "…"
+            if sentence not in candidates:
+                candidates.append(sentence)
+    if not candidates:
+        return []
+    overview, *features = candidates
+    features = [s for s in features if len(overview) + len(s) <= 365]
+    if not features:
+        return [overview]
+    return [overview, max(features, key=lambda s: sum(k in s.lower() for k in skills))]
+
+
 def portfolio(state, requirements):
     """Use the currently indexed import, including older README-only imports."""
     path = config.KB_DIR / "candidate" / gh.OUTPUT_NAME
@@ -119,19 +154,21 @@ def portfolio(state, requirements):
         project = selected.get(url, {})
         desc = re.search(r"(?m)^Description: (.+)", body)
         description = project.get("description") or (desc[1] if desc else "")
-        if not description:
-            description = next((l.strip("* ") for l in body.partition("README:")[2].splitlines()
-                                if 32 <= len(l) <= 260 and not l.startswith(("#", "http", "|", "-"))), "")
+        highlights = readme_highlights(body.partition("README:")[2], skills)
         language = re.search(r"Main language: ([\w+#.-]+)", body)
         stack = [project.get("language") or (language[1].rstrip(".") if language else "")]
         stack += [s["label"] for s in project.get("signals", []) if s["kind"] != "dependency"]
         stack = list(dict.fromkeys(filter(None, stack)))[:5]
-        description = " ".join(description.split())[:240]
-        lines = [f"### {name.strip()}", url]
-        if description:
-            lines.append(description)
+        if not highlights and description:
+            highlights = [" ".join(description.split())[:240]]
+        lines = [f"### {name.strip()}"]
+        lines.extend(f"- {point}" for point in highlights)
         if stack:
-            lines.append("Repository stack: " + ", ".join(stack))
+            lines.append("Technologies: " + ", ".join(stack))
+        if not stack and not highlights:
+            continue
+        lines.append(url)
+        description = " ".join(highlights) or lines[1]
         score = sum(k in " ".join(lines).lower() for k in skills)
         ranked.append((score, dict(selected=bool(project), skill=name.strip(), source=url, evidence=description or url,
                                    text="\n".join(lines), original="", project=True)))

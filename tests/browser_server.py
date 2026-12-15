@@ -28,9 +28,13 @@ def scripted(system, *args, **kwargs):
 
 
 from app import analysis, vacancy
+with (config.KB_DIR / "candidate/resume.md").open("a", encoding="utf8") as profile:
+    profile.write("\n## Relevant project: City Map\n- Displays local landmarks.\n")
 (config.KB_DIR / "candidate/github_projects.md").write_text(
     "# GitHub projects\n## BookIndex\nRepository: https://github.com/example/BookIndex. Main language: Python.\n"
-    "Description: A searchable catalogue of books with a Python API and a PostgreSQL database.\n",
+    "Description: Book database.\nREADME:\nA searchable catalogue of books with a Python API.\n"
+    "**Features**\n- PostgreSQL full-text search supports author and title filters.\n"
+    "**Installation**\nRun the development server with the following command.\n",
     encoding="utf8")
 
 

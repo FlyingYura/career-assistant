@@ -7,6 +7,41 @@ import * as api from "./api";
 import { Props, Job, Workspace } from "./model";
 
 import { Export, Preview } from "./Export";
+// Normalize both one-heading-per-project résumés and grouped project sections.
+function groupProjects(text: string, entries: string[]) {
+  const parts = text.split(/(?=^##[ \t]+)/m);
+  const projects: string[] = [];
+  const rest: string[] = [];
+  let at = -1;
+  for (const part of parts) {
+    const heading = part.match(
+      /^##[ \t]+(?:(?:relevant|selected|personal|github) )?projects?[ \t]*([:–-][^\n]*)?$/im,
+    );
+    if (!heading) {
+      rest.push(part.trim());
+      continue;
+    }
+    if (at < 0) at = rest.length;
+    const title = heading[1]?.slice(1).trim();
+    const body = part.slice(heading[0].length).trim();
+    if (title || body)
+      projects.push([title && "### " + title, body].filter(Boolean).join("\n"));
+  }
+  if (at < 0) {
+    at = rest.findIndex((p) =>
+      /^## (?:soft skills|languages|interests|references)\b/i.test(p),
+    );
+    if (at < 0) at = rest.length;
+  }
+  if (projects.length || entries.length)
+    rest.splice(
+      at,
+      0,
+      ["## Relevant projects", ...projects, ...entries].join("\n\n"),
+    );
+  return rest.filter(Boolean).join("\n\n");
+}
+
 function Resume({ job, run }: { job: Job; run: Props["run"] }) {
   const t = useText();
 
@@ -44,16 +79,7 @@ function Resume({ job, run }: { job: Job; run: Props["run"] }) {
           .join("\n");
       else if (!doc.includes(s.text)) extra.add(s.text);
     });
-    const sections = [...extra];
-    if (projects.length) sections.push("## GitHub projects", ...projects);
-    const split = doc.search(
-      /^## (?:soft skills|languages|interests|references)\b/im,
-    );
-    const at = split < 0 ? doc.length : split;
-    return [doc.slice(0, at), ...sections, doc.slice(at)]
-      .filter(Boolean)
-      .map((x) => x.trim())
-      .join("\n\n");
+    return groupProjects([doc, ...extra].join("\n\n"), projects);
   }
   const [choices, choose] = useState<Record<number, string>>(defaults);
   const [text, set] = useState(() =>
@@ -67,19 +93,10 @@ function Resume({ job, run }: { job: Job; run: Props["run"] }) {
     const item = suggestions[i];
     if (item.project) {
       set((previous) => {
-        const header = "## GitHub projects";
-        if (value === "Reject") {
-          const cleaned = previous
-            .replace(item.text, "")
-            .replace(/\n{3,}/g, "\n\n");
-          return cleaned
-            .replace(/^## GitHub projects\s*(?=^## |(?![\s\S]))/m, "")
-            .trim();
-        }
+        if (value === "Reject")
+          return groupProjects(previous.replace(item.text, ""), []);
         if (previous.includes(item.source)) return previous;
-        if (previous.includes(header))
-          return previous.replace(header, () => header + "\n\n" + item.text);
-        return previous.trimEnd() + "\n\n" + header + "\n\n" + item.text;
+        return groupProjects(previous, [item.text]);
       });
     } else set(compose(next));
   }
@@ -102,7 +119,7 @@ function Resume({ job, run }: { job: Job; run: Props["run"] }) {
       {portfolio.length > 0 && (
         <section className="panel picks">
           <h2>
-            {t("GitHub projects")}{" "}
+            {t("Relevant projects")}{" "}
             <small>
               {portfolio.filter((s) => choices[s.i] === "Accept").length}/
               {portfolio.length}
@@ -452,76 +469,107 @@ export function Interview({ state, run }: Props) {
     [answer, set] = useState(""),
     [voice, msg] = useState("");
   const q = state.interview.current_question;
-  const mic = useRef<any>(null);
+  const mic = useRef<{ stop: () => void; abort: () => void } | null>(null);
+  const [listening, listen] = useState(false);
   useEffect(() => {
     set("");
     listen(false);
     msg("");
     return () => {
-      const old = mic.current;
+      mic.current?.abort();
       mic.current = null;
-      old?.abort();
       window.speechSynthesis?.cancel();
     };
-  }, [q]);
+  }, [q, state.active]);
   const Speech =
     (window as any).SpeechRecognition ||
     (window as any).webkitSpeechRecognition;
-  const [listening, listen] = useState(false);
   function record() {
     if (mic.current) {
-      mic.current.finishUtterance();
+      mic.current.stop();
       return;
     }
-    const r = new Speech();
-    mic.current = r;
-    r.lang = "en-US";
-    r.continuous = false;
-    r.interimResults = true;
-    const prefix = answer.trimEnd();
-    let timer: ReturnType<typeof setTimeout>;
-    function finish(error = "") {
-      clearTimeout(timer);
-      if (mic.current !== r) return;
+    window.speechSynthesis?.cancel();
+    let current: any = null,
+      enabled = true,
+      base = answer.trimEnd(),
+      latest = base;
+    let restart: ReturnType<typeof setTimeout>,
+      timeout: ReturnType<typeof setTimeout>;
+    function dispose() {
+      enabled = false;
+      clearTimeout(restart);
+      clearTimeout(timeout);
+      const old = current;
+      current = null;
       mic.current = null;
+      old?.abort();
+    }
+    function finish(error = "") {
+      dispose();
       listen(false);
       msg(error);
     }
-    let stopping = false;
-    function stop() {
-      if (mic.current === r && !stopping) {
-        stopping = true;
-        clearTimeout(timer);
-        timer = setTimeout(() => finish(), 1500);
-        r.stop();
+    function start() {
+      if (!enabled) return;
+      const r = (current = new Speech());
+      r.lang = "en-US";
+      r.continuous = true;
+      r.interimResults = true;
+      r.onresult = (event: any) => {
+        if (current !== r || !event.results.length) return;
+        // Each update replaces the current recognition session, including its interim tail.
+        const words = Array.from(event.results, (result: any) =>
+          result[0].transcript.trim(),
+        );
+        latest = [base, ...words].filter(Boolean).join(" ");
+        set(latest);
+      };
+      r.onerror = (e: any) => {
+        if (current !== r || e.error === "no-speech") return;
+        finish(
+          e.error === "aborted"
+            ? ""
+            : t("Microphone unavailable") + " · " + e.error,
+        );
+      };
+      r.onend = () => {
+        if (current !== r) return;
+        current = null;
+        if (!enabled) {
+          finish();
+          return;
+        }
+        // Browsers may end a continuous session after silence or a time limit.
+        base = latest;
+        restart = setTimeout(start, 250);
+      };
+      try {
+        r.start();
+      } catch {
+        finish(t("Microphone unavailable"));
       }
     }
-    r.onresult = (event: any) => {
-      if (mic.current !== r) return;
-      // Each event contains the entire current utterance, including revised interim words.
-      const segments = Array.from(event.results, (result: any) =>
-        result[0].transcript.trim(),
-      );
-      set([prefix, ...segments].filter(Boolean).join(" "));
-      if (stopping) return;
-      clearTimeout(timer);
-      if (event.results[event.results.length - 1]?.isFinal) stop();
-      else timer = setTimeout(stop, 1500);
+    mic.current = {
+      abort: dispose,
+      stop() {
+        enabled = false;
+        clearTimeout(restart);
+        if (!current) {
+          finish();
+          return;
+        }
+        timeout = setTimeout(() => finish(), 1000);
+        try {
+          current.stop();
+        } catch {
+          finish();
+        }
+      },
     };
-    r.finishUtterance = stop;
-    r.onspeechend = stop;
-    r.onerror = (e: any) =>
-      finish(
-        e.error === "aborted" ? "" : "Microphone unavailable · " + e.error,
-      );
-    r.onend = () => finish();
     listen(true);
     msg("");
-    try {
-      r.start();
-    } catch {
-      finish(t("Microphone unavailable"));
-    }
+    start();
   }
   return (
     <>
@@ -536,6 +584,7 @@ export function Interview({ state, run }: Props) {
             />
             <button
               className="primary"
+              disabled={listening}
               onClick={() => run("question", { topic })}
             >
               {q ? t("Skip question") : t("Start interview")}
@@ -558,7 +607,7 @@ export function Interview({ state, run }: Props) {
                   </button>
                 )}
                 {Speech && (
-                  <button onClick={record}>
+                  <button aria-pressed={listening} onClick={record}>
                     <Mic />
                     {listening ? t("Stop dictation") : t("Dictate")}
                   </button>
