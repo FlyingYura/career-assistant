@@ -7,12 +7,23 @@ from pathlib import Path
 import uvicorn
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from app import config, llm, learning
+from app import config, llm, learning, auth
+from fastapi import HTTPException
 
 sandbox = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
 config.DATA_DIR = config.OUTPUT_DIR = Path(sandbox.name)
 config.KB_DIR = config.DATA_DIR / "kb"
 config.CANDIDATE_NAME = ""
+config.OWNER_UID = "browser-fixture"
+
+
+def verify_fixture(token):
+    if token != "fixture-token":
+        raise HTTPException(401)
+    return "browser-fixture"
+
+
+auth.verify = verify_fixture
 shutil.copytree(config.ROOT / "examples/candidate", config.KB_DIR / "candidate")
 shutil.copytree(config.ROOT / "knowledge_base/interview", config.KB_DIR / "interview")
 
@@ -27,7 +38,7 @@ def scripted(system, *args, **kwargs):
     return offline()
 
 
-from app import analysis, vacancy
+from app import analysis, vacancy, job_search, github_import
 with (config.KB_DIR / "candidate/resume.md").open("a", encoding="utf8") as profile:
     profile.write("\n## Relevant project: City Map\n- Displays local landmarks.\n")
 (config.KB_DIR / "candidate/github_projects.md").write_text(
@@ -46,6 +57,28 @@ def fake_job(url):
                 text=title + "\nWe seek a developer with Python, PostgreSQL and Docker experience for a small product team.")
 
 
+def sample_feed(source, category, window):
+    remote = source == "DOU"
+    return [dict(source=source, title=category + " Engineer", company="Example",
+                 url="https://jobs.dou.ua/companies/example/vacancies/1/" if remote else "https://djinni.co/jobs/2-engineer/",
+                 location="Kyiv", remote=remote, salary="$2000–4000" if remote else "",
+                 ceiling=4000 if remote else None, date="2026-12-15", years=2 if remote else 5,
+                 description="Develop Python services for PostgreSQL and maintain automated tests.")]
+
+
+def github_fixture(path, params=None):
+    if path == "/user/12345":
+        return {"id": 12345, "login": "example-dev"}
+    if path == "/users/example-dev/repos":
+        return [{"name": "search-tool"}, {"name": "forked", "fork": True},
+                {"name": "private", "private": True}]
+    if path == "/users/other-dev/repos":
+        return [{"name": "other-project"}]
+    raise github_import.GitHubError("GitHub user not found.")
+
+
+github_import._api_json = github_fixture
+job_search.fetch = sample_feed
 vacancy.fetch_vacancy = fake_job
 llm.list_models = offline
 llm.chat_json = scripted

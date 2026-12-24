@@ -1,0 +1,126 @@
+{
+  "Discover": ["Пошук", "Entdecken", "Explorar", "Odkrywaj"],
+  "By category": [
+    "За категорією",
+    "Nach Kategorie",
+    "Por categoría",
+    "Według kategorii"
+  ],
+  "My portfolio": [
+    "Моє портфоліо",
+    "Mein Portfolio",
+    "Mi portafolio",
+    "Moje portfolio"
+  ],
+  "Filters": ["Фільтри", "Filter", "Filtros", "Filtry"],
+  "Reset filters": [
+    "Скинути фільтри",
+    "Zurücksetzen",
+    "Restablecer",
+    "Wyczyść filtry"
+  ],
+  "Category": ["Категорія", "Kategorie", "Categoría", "Kategoria"],
+  "Keywords or city": [
+    "Ключові слова або місто",
+    "Stichwörter oder Stadt",
+    "Palabras clave o ciudad",
+    "Słowa kluczowe lub miasto"
+  ],
+  "Source": ["Джерело", "Quelle", "Fuente", "Źródło"],
+  "My experience": [
+    "Мій досвід",
+    "Meine Erfahrung",
+    "Mi experiencia",
+    "Moje doświadczenie"
+  ],
+  "Any": ["Будь-який", "Alle", "Cualquiera", "Dowolne"],
+  "years": ["р.", "J.", "años", "lat"],
+  "Salary target": [
+    "Бажана зарплата",
+    "Wunschgehalt",
+    "Salario deseado",
+    "Oczekiwana pensja"
+  ],
+  "Monthly USD range reaches your target.": [
+    "Верхня межа зарплати в USD на місяць не нижча за бажану.",
+    "Die monatliche Obergrenze in USD erreicht dein Ziel.",
+    "El máximo mensual en USD alcanza tu objetivo.",
+    "Górna granica miesięczna w USD osiąga cel."
+  ],
+  "Remote only": [
+    "Лише віддалено",
+    "Nur remote",
+    "Solo remoto",
+    "Tylko zdalnie"
+  ],
+  "Include missing values": [
+    "Включати невказані дані",
+    "Fehlende Angaben zulassen",
+    "Incluir datos faltantes",
+    "Uwzględnij braki danych"
+  ],
+  "Searching…": ["Пошук…", "Suche…", "Buscando…", "Szukanie…"],
+  "Refresh": ["Оновити", "Aktualisieren", "Actualizar", "Odśwież"],
+  "Recent listings · refreshed every 5 minutes": [
+    "Останні вакансії · оновлення кожні 5 хвилин",
+    "Aktuelle Stellen · alle 5 Minuten aktualisiert",
+    "Ofertas recientes · se actualizan cada 5 minutos",
+    "Nowe oferty · odświeżanie co 5 minut"
+  ],
+  "Local skill matches": [
+    "Локальний збіг навичок",
+    "Lokaler Kompetenzabgleich",
+    "Coincidencias locales",
+    "Lokalne dopasowanie umiejętności"
+  ],
+  "Add a résumé or import GitHub projects to find matches.": [
+    "Додайте резюме або імпортуйте проєкти GitHub.",
+    "Lebenslauf hinzufügen oder GitHub-Projekte importieren.",
+    "Añade un CV o importa proyectos de GitHub.",
+    "Dodaj CV lub zaimportuj projekty GitHub."
+  ],
+  "Résumé": ["Резюме", "Lebenslauf", "CV", "CV"],
+  "Unavailable": [
+    "Недоступно",
+    "Nicht verfügbar",
+    "No disponible",
+    "Niedostępne"
+  ],
+  "Search failed. Please retry.": [
+    "Помилка пошуку. Спробуйте ще раз.",
+    "Suche fehlgeschlagen. Erneut versuchen.",
+    "Error de búsqueda. Inténtalo de nuevo.",
+    "Błąd wyszukiwania. Spróbuj ponownie."
+  ],
+  "No results. Try another category or reset filters.": [
+    "Нічого не знайдено. Змініть категорію або скиньте фільтри.",
+    "Keine Treffer. Kategorie ändern oder Filter zurücksetzen.",
+    "Sin resultados. Cambia de categoría o restablece los filtros.",
+    "Brak wyników. Zmień kategorię lub wyczyść filtry."
+  ],
+  "Salary undisclosed": [
+    "Зарплату не вказано",
+    "Gehalt unbekannt",
+    "Salario no indicado",
+    "Brak wynagrodzenia w ofercie"
+  ],
+  "Remote": ["Віддалено", "Remote", "Remoto", "Zdalnie"],
+  "Experience unspecified": [
+    "Досвід не вказано",
+    "Erfahrung unbekannt",
+    "Experiencia no indicada",
+    "Doświadczenie nieokreślone"
+  ],
+  "View saved": [
+    "Переглянути збережене",
+    "Gespeicherte Stelle",
+    "Ver guardada",
+    "Pokaż zapisaną"
+  ],
+  "Save vacancy": [
+    "Зберегти вакансію",
+    "Stelle speichern",
+    "Guardar oferta",
+    "Zapisz ofertę"
+  ]
+}

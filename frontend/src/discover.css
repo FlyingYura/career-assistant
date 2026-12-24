@@ -1,0 +1,103 @@
+.finder {
+  display: grid;
+  grid-template-columns: minmax(255px, 26%) minmax(0, 1fr);
+  gap: clamp(18px, 3vw, 48px);
+  align-items: start;
+  margin-top: 26px;
+}
+.finder .panel {
+  margin: 0 0 16px;
+  padding: 22px;
+}
+.finder .controls {
+  font-size: 14px;
+  position: sticky;
+  top: 95px;
+}
+.controls label {
+  margin: 18px 0 0;
+}
+.controls input:not([type="checkbox"]),
+.controls select {
+  width: 100%;
+  accent-color: var(--accent);
+}
+.controls input[type="range"] {
+  padding: 0;
+  cursor: pointer;
+}
+.controls b {
+  float: right;
+}
+.controls .check input {
+  flex: none;
+}
+.controls button {
+  font-size: 12px;
+  padding: 6px;
+  min-height: 32px;
+}
+.finder b,
+.listing .row span {
+  color: var(--accent);
+}
+.finder .feeds {
+  margin: 14px 0 20px;
+  font-size: 13px;
+}
+.feeds .unavailable {
+  color: var(--bad);
+}
+.listing {
+  transition: border-color 0.2s;
+  font-size: 14px;
+}
+.listing:hover {
+  border-color: var(--accent);
+}
+.listing h2 {
+  margin: 6px 0 8px;
+}
+.listing h2 a {
+  color: var(--text);
+}
+.listing h2 a:hover {
+  color: var(--accent);
+}
+.listing p {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.65;
+}
+.listing button {
+  margin-left: auto;
+}
+.listing .tag {
+  padding: 4px 8px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+}
+@media (max-width: 850px) {
+  .finder {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .finder .controls {
+    position: static;
+  }
+  .finder .panel {
+    padding: 16px;
+  }
+}
+@media (max-height: 800px) {
+  .finder .controls {
+    position: static;
+  }
+}
+@media (min-width: 1271px) and (max-width: 1450px) {
+  .shell .assistant span {
+    display: none;
+  }
+  .shell nav {
+    gap: 9px;
+  }
+}

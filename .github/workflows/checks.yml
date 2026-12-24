@@ -19,6 +19,8 @@ jobs:
       - run: pip install -r requirements.txt
       - run: python tests/test_offline.py
       - run: python tests/test_workspace.py
+      - run: python -m unittest discover -s tests -p test_search.py
+      - run: python -m unittest discover -s tests -p test_auth.py
       - run: python -m evaluations.run
       - run: npm ci && npm run build && npx playwright install --with-deps chromium && npm test
         working-directory: frontend

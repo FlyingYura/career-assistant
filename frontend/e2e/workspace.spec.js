@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./signed-in";
 test("interactive desktop and mobile dashboard", async ({ page }) => {
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));

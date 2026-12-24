@@ -4,7 +4,7 @@ from agents import Agent, ModelSettings, OpenAIChatCompletionsModel, Runner, SQL
 from agents.exceptions import MaxTurnsExceeded
 from openai import AsyncOpenAI
 
-from . import config, llm
+from . import config, llm, storage
 from .state import AppState
 from .tools import TOOLS
 
@@ -43,7 +43,7 @@ async def run_chat(state: AppState, message: str) -> str:
     global _agent
     if _agent is None:
         _agent = await asyncio.to_thread(build_agent)
-    session = SQLiteSession(state.chat_id or state.session_id, str(config.DATA_DIR / "memory.db"))
+    session = SQLiteSession(state.chat_id or state.session_id, str(storage.database_dir() / "memory.db"))
     vacancy = state.vacancy or {}
     prompt = (f"Always respond in English. Current vacancy is {vacancy.get('title', 'none')} "
               f"at {vacancy.get('company', '')}. Use the current vacancy for tools even if history differs.\n{message}")

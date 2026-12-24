@@ -80,7 +80,7 @@ def inspect(user, repo):
 
 def sync(source, selected):
     user, repos = listing(source)
-    path = config.DATA_DIR / CACHE
+    path = config.data_dir() / CACHE
     cache = json.loads(path.read_text("utf8")) if path.exists() else {}
     entries = []
     for repo in repos:
@@ -98,7 +98,7 @@ def sync(source, selected):
     for e in entries:
         md += "\n### " + e["name"] + " files\n" + "\n".join(
             f"{s['kind']} · {s['label']} · {s['url']}" for s in e["signals"]) + "\n"
-    (config.KB_DIR / "candidate" / gh.OUTPUT_NAME).write_text(md, encoding="utf8")
+    (config.kb_dir() / "candidate" / gh.OUTPUT_NAME).write_text(md, encoding="utf8")
     return [{k: v for k, v in e.items() if k != "readme"} for e in entries]
 
 
@@ -183,7 +183,7 @@ def refine_entries(entries):
         if len(entry["facts"]) < 3:
             continue
         key = json.dumps([PROJECT_PROMPT, config.TEXT_MODEL, entry["skill"], entry["facts"]])
-        path = config.DATA_DIR / "resume-projects" / (hashlib.sha256(key.encode()).hexdigest() + ".json")
+        path = config.data_dir() / "resume-projects" / (hashlib.sha256(key.encode()).hexdigest() + ".json")
         try:
             entry["bullets"] = json.loads(path.read_text("utf8"))
         except (OSError, ValueError):
@@ -236,7 +236,7 @@ def checked_bullets(points, facts):
 
 def portfolio(state, requirements):
     """Use the currently indexed import, including older README-only imports."""
-    path = config.KB_DIR / "candidate" / gh.OUTPUT_NAME
+    path = config.kb_dir() / "candidate" / gh.OUTPUT_NAME
     if not path.is_file():
         return []
     selected = {p["url"].rstrip("/"): p for p in state.projects}

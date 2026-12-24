@@ -1,4 +1,5 @@
 import { useText } from "./i18n";
+import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState, useRef } from "react";
 import { Link } from "react-router-dom";
 import { Mic, Volume2, Trash2, Upload, ArrowUpRight } from "lucide-react";
@@ -685,14 +686,30 @@ export function Interview({ state, run }: Props) {
 type LibraryProps = Props & {
   kb?: { files: Record<string, { name: string }[]> };
   refresh: (fn: () => Promise<unknown>) => void;
-  perform: (fn: () => Promise<void>) => void;
+  githubId?: string;
 };
-export function Library({ state, run, kb, refresh, perform }: LibraryProps) {
+export function Library({ state, run, kb, refresh, githubId }: LibraryProps) {
   const t = useText();
 
-  const [user, set] = useState(""),
-    [repos, list] = useState<string[]>(),
-    [selected, pick] = useState<string[]>([]);
+  const [draft, setDraft] = useState<string>();
+  const [lookup, setLookup] = useState<string | null>(null);
+  const [selected, pick] = useState<string[]>([]);
+  const linked = Boolean(githubId) && draft === undefined;
+  const query = useQuery<{ user: string; repos: string[] }>({
+    queryKey: ["public-repos", linked ? githubId : null, lookup],
+    queryFn: () => api.projects(lookup ?? "", linked ? githubId : undefined),
+    enabled: linked || lookup !== null,
+    staleTime: 300000,
+    refetchOnWindowFocus: false,
+    retry: false,
+  });
+  const repos = query.data?.repos;
+  const user = query.data?.user ?? draft ?? "";
+  function edit(value?: string) {
+    setDraft(value);
+    setLookup(null);
+    pick([]);
+  }
   return (
     <>
       <h1>{t("Library")}</h1>
@@ -750,29 +767,42 @@ export function Library({ state, run, kb, refresh, perform }: LibraryProps) {
               "Inspect public repositories. Sync replaces the previous import. Confirm personal contributions separately.",
             )}
           </p>
-          <div className="row">
+          <form
+            className="row"
+            onSubmit={(e) => {
+              e.preventDefault();
+              pick([]);
+              if (linked || lookup !== null) query.refetch();
+              else setLookup(user.trim());
+            }}
+          >
             <input
               placeholder={t("GitHub username")}
+              aria-label={t("GitHub username")}
               value={user}
-              onChange={(e) => {
-                set(e.target.value);
-                list(undefined);
-                pick([]);
-              }}
+              onChange={(e) => edit(e.target.value)}
             />
-            <button
-              onClick={() =>
-                perform(async () => {
-                  const data = await api.projects(user);
-                  set(data.user);
-                  list(data.repos);
-                  pick([]);
-                })
-              }
-            >
-              {t("Find repos")}
+            <button disabled={query.isFetching}>
+              {t(
+                query.isFetching
+                  ? "Searching…"
+                  : linked
+                    ? "Refresh"
+                    : "Find repos",
+              )}
             </button>
-          </div>
+            {githubId && !linked && (
+              <button type="button" onClick={() => edit()}>
+                {t("Use linked GitHub")}
+              </button>
+            )}
+          </form>
+          {linked && query.data && (
+            <small>
+              {t("GitHub linked")} · @{user}
+            </small>
+          )}
+          {query.error && <p role="alert">{query.error.message}</p>}
           {repos && (
             <>
               <p>
@@ -798,7 +828,7 @@ export function Library({ state, run, kb, refresh, perform }: LibraryProps) {
               ))}
               <button
                 className="primary"
-                disabled={!selected.length}
+                disabled={!selected.length || query.isFetching}
                 onClick={() => run("sync", { text: user, selected })}
               >
                 {t("Sync selected")}

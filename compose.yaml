@@ -6,6 +6,9 @@ services:
     extra_hosts:
       - "host.docker.internal:host-gateway"
     environment:
+      CHROMA_ROOT: /var/lib/copilot/chroma
+      DATABASE_ROOT: /var/lib/copilot/databases
+      FIREBASE_OWNER_UID: ${FIREBASE_OWNER_UID:-}
       LMSTUDIO_URL: ${DOCKER_LMSTUDIO_URL:-http://host.docker.internal:1234/v1}
       TEXT_MODEL: ${TEXT_MODEL:-qwen2.5-7b-instruct}
       GITHUB_TOKEN: ${GITHUB_TOKEN:-}
@@ -14,3 +17,9 @@ services:
       - ./knowledge_base:/workspace/knowledge_base
       - ./data:/workspace/data
       - ./outputs:/workspace/outputs
+      - indexes:/var/lib/copilot/chroma
+      - databases:/var/lib/copilot/databases
+
+volumes:
+  indexes:
+  databases:

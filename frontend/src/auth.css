@@ -1,0 +1,89 @@
+.access {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(350px, 420px);
+  align-items: center;
+  padding: 40px 9vw 40px 3vw;
+  gap: 5vw;
+  min-height: 100dvh;
+}
+.access section {
+  width: 100%;
+}
+.access-art {
+  position: relative;
+  height: min(75vh, 56vw);
+  isolation: isolate;
+}
+.access-art .orbit {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  mask-image: none;
+  opacity: 1;
+}
+.access-brand {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--accent);
+}
+.access h1 {
+  font-size: clamp(32px, 4vw, 54px);
+  margin: 24px 0;
+}
+.access fieldset {
+  border: none;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+.access fieldset > button,
+.access input,
+.access .primary {
+  width: 100%;
+  min-height: 48px;
+}
+.access fieldset > button {
+  margin-bottom: 10px;
+}
+.access .access-link {
+  color: var(--accent);
+  font-size: 13px;
+  background: none;
+  border: 0;
+  padding: 4px 0;
+}
+.access-divider {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 12px 0;
+  color: var(--muted);
+}
+.access-divider:before,
+.access-divider:after {
+  content: "";
+  height: 1px;
+  background: var(--line);
+  flex: 1;
+}
+.access [role="status"]:not(:empty) {
+  font-size: 14px;
+  color: var(--text);
+  background: var(--hover);
+  border-left: 3px solid var(--accent);
+  padding: 12px;
+  margin-bottom: 14px;
+}
+@media (max-width: 800px) {
+  .access {
+    display: flex;
+    justify-content: center;
+    padding: 32px 6vw;
+  }
+  .access section {
+    max-width: 430px;
+  }
+  .access-art {
+    display: none;
+  }
+}

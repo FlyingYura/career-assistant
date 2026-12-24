@@ -1,4 +1,9 @@
 {
+  "Choose GitHub projects": ["Вибрати проєкти GitHub", "GitHub-Projekte auswählen", "Elegir proyectos de GitHub", "Wybierz projekty GitHub"],
+  "Use linked GitHub": ["Мій GitHub", "Verknüpftes GitHub nutzen", "Usar GitHub vinculado", "Użyj połączonego GitHub"],
+  "Link GitHub": ["Прив’язати GitHub", "GitHub verknüpfen", "Vincular GitHub", "Połącz GitHub"],
+  "GitHub linked": ["GitHub прив’язано", "GitHub verknüpft", "GitHub vinculado", "Połączono GitHub"],
+  "Sign out": ["Вийти", "Abmelden", "Cerrar sesión", "Wyloguj się"],
  "Overview": [
   "Огляд",
   "Übersicht",

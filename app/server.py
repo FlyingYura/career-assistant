@@ -4,41 +4,71 @@ import queue
 import logging
 from time import monotonic
 import re
-from contextlib import asynccontextmanager
+import shutil
+from threading import Lock
 from pathlib import Path
 
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
-from fastapi.responses import FileResponse, HTMLResponse, PlainTextResponse, StreamingResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, PlainTextResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from . import actions, config, github_import, llm, rag
-from . import storage, workflow, projects
+from . import actions, auth, config, github_import, llm, rag
+from . import storage, workflow, projects, job_search
 from .state import AppState
 from .vacancy import VacancyError
 
-STATES: dict[str, AppState] = {}
+STATES: dict[tuple, AppState] = {}
+_init_lock = Lock()
 
 
 def get_state(session_id: str) -> AppState:
-    sid = re.sub(r"[^A-Za-z0-9_-]", "", session_id)[:64] or "default"
-    if sid not in STATES:
-        STATES[sid] = storage.restore(sid)
-    STATES[sid].invalidate(getattr(rag.KB, "version", ""))
-    return STATES[sid]
+    account = config.account.get()
+    sid = "main" if account else re.sub(r"[^A-Za-z0-9_-]", "", session_id)[:64] or "default"
+    key = (account, sid)
+    with _init_lock:
+        if key not in STATES:
+            STATES[key] = storage.restore(sid)
+    STATES[key].invalidate(getattr(rag.current(), "version", ""))
+    return STATES[key]
 
 
-@asynccontextmanager
-async def lifespan(_app):
+def prepare_workspace():
+    kb = rag.current()
+    with kb.init_lock:
+        if kb.store is None:
+            interview = config.kb_dir() / "interview"
+            if config.account.get() and not interview.exists():
+                # Seed only the bundled questions, never another account's uploaded files.
+                shutil.copytree(Path(__file__).parent / "interview_defaults", interview)
+            for folder in (config.kb_dir() / "candidate", interview, config.output_dir()):
+                folder.mkdir(parents=True, exist_ok=True)
+            kb.build()
+
+
+app = FastAPI(title="Career Copilot")
+
+
+@app.middleware("http")
+async def authenticate(request, call_next):
+    path = request.scope["path"]
+    if path == "/" or path.startswith("/assets/"):
+        return await call_next(request)
+    scheme, _, token = request.headers.get("authorization", "").partition(" ")
     try:
-        count = await asyncio.to_thread(rag.KB.build)
-        print(f"[kb] indexed {count} chunks, embeddings: {rag.KB.embedding_mode}")
-    except Exception as exc:
-        print(f"[kb] index build failed: {type(exc).__name__}: {exc}")
-    yield
-
-
-app = FastAPI(title="Career Copilot", lifespan=lifespan)
+        if scheme.lower() != "bearer" or not token:
+            raise HTTPException(401, "Please sign in.", headers={"WWW-Authenticate": "Bearer"})
+        uid = await asyncio.to_thread(auth.verify, token)
+    except HTTPException as exc:
+        return JSONResponse({"detail": exc.detail}, status_code=exc.status_code, headers=exc.headers)
+    context = config.account.set(auth.account_key(uid))
+    try:
+        await asyncio.to_thread(prepare_workspace)
+        response = await call_next(request)
+        response.headers["Cache-Control"] = "private, no-store"
+        return response
+    finally:
+        config.account.reset(context)
 
 
 @app.middleware("http")
@@ -51,9 +81,18 @@ async def measure(request, call_next):
     return response
 
 
+@app.post("/api/discover")
+def discover(query: job_search.Search):
+    if query.category not in job_search.CATEGORIES:
+        raise HTTPException(422, "Unknown category")
+    return job_search.discover(query)
+
+
 @app.get("/api/projects")
-def project_list(username: str):
+def project_list(username: str = "", github_id: str = ""):
     try:
+        if github_id:
+            username = github_import.login_from_id(github_id)
         user, repos = projects.listing(username)
         return dict(user=user, repos=[r["name"] for r in repos])
     except github_import.GitHubError as exc:
@@ -115,8 +154,8 @@ async def index():
 
 @app.get("/api/status")
 async def status():
-    info = {"lmstudio": False, "model": "", "embedding": rag.KB.embedding_mode, "embedding_note": rag.KB.embedding_note,
-            "chunks": rag.KB.chunk_count, "error": ""}
+    info = {"lmstudio": False, "model": "", "embedding": rag.current().embedding_mode, "embedding_note": rag.current().embedding_note,
+            "chunks": rag.current().chunk_count, "error": ""}
     try:
         models = await asyncio.to_thread(llm.list_models)
         info["lmstudio"] = True
@@ -194,7 +233,7 @@ async def load_vacancy(req: VacancyRequest):
 
 @app.get("/api/letters/{filename}")
 async def letter_text(filename: str):
-    path = config.OUTPUT_DIR / Path(filename).name
+    path = config.output_dir() / Path(filename).name
     if not path.is_file():
         raise HTTPException(404, "Letter not found")
     return PlainTextResponse(path.read_text(encoding="utf-8"))
@@ -202,15 +241,15 @@ async def letter_text(filename: str):
 
 @app.get("/api/letters/{filename}/download")
 async def letter_download(filename: str):
-    path = config.OUTPUT_DIR / Path(filename).name
+    path = config.output_dir() / Path(filename).name
     if not path.is_file():
         raise HTTPException(404, "Letter not found")
     return FileResponse(path, filename=path.name, media_type="text/plain")
 
 
 def kb_listing() -> dict:
-    return {"version": getattr(rag.KB, "version", ""), "files": rag.KB.files(), "chunks": rag.KB.chunk_count, "embedding": rag.KB.embedding_mode,
-            "embedding_note": rag.KB.embedding_note}
+    return {"version": getattr(rag.current(), "version", ""), "files": rag.current().files(), "chunks": rag.current().chunk_count, "embedding": rag.current().embedding_mode,
+            "embedding_note": rag.current().embedding_note}
 
 
 @app.get("/api/kb")
@@ -228,8 +267,8 @@ async def kb_upload(kb: str = Form(...), file: UploadFile = File(...)):
     data = await file.read()
     if len(data) > 5_000_000:
         raise HTTPException(400, "File is larger than 5 MB")
-    (config.KB_DIR / kb / name).write_bytes(data)
-    await asyncio.to_thread(rag.KB.build)
+    (config.kb_dir() / kb / name).write_bytes(data)
+    await asyncio.to_thread(rag.current().build)
     return kb_listing()
 
 
@@ -237,11 +276,11 @@ async def kb_upload(kb: str = Form(...), file: UploadFile = File(...)):
 async def kb_delete(kb: str, filename: str):
     if kb not in rag.KB_FOLDERS:
         raise HTTPException(400, "Unknown knowledge base")
-    path = config.KB_DIR / kb / Path(filename).name
+    path = config.kb_dir() / kb / Path(filename).name
     if not path.is_file():
         raise HTTPException(404, "File not found")
     path.unlink()
-    await asyncio.to_thread(rag.KB.build)
+    await asyncio.to_thread(rag.current().build)
     return kb_listing()
 
 
@@ -263,5 +302,5 @@ async def github_import_endpoint(req: GithubRequest):
 
 @app.post("/api/kb/reindex")
 async def kb_reindex():
-    await asyncio.to_thread(rag.KB.build, True)
+    await asyncio.to_thread(rag.current().build, True)
     return kb_listing()

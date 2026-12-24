@@ -1,4 +1,5 @@
 import os
+from contextvars import ContextVar
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -38,6 +39,33 @@ MAX_TURNS = int(os.getenv("MAX_TURNS", "14"))
 YOUTUBE_API_KEY = os.getenv("YOUTUBE_API_KEY", "")
 GITHUB_TOKEN = os.getenv("GITHUB_TOKEN", "")
 CANDIDATE_NAME = os.getenv("CANDIDATE_NAME", "")
+OWNER_UID = os.getenv("FIREBASE_OWNER_UID", "").strip()
+CHROMA_ROOT = os.getenv("CHROMA_ROOT", "")
+DATABASE_ROOT = os.getenv("DATABASE_ROOT", "")
+
+# Context follows FastAPI worker calls and asyncio.to_thread without changing
+# process-wide directories. Standalone CLI tools keep their local defaults.
+account: ContextVar[str | None] = ContextVar("account", default=None)
+
+
+def data_dir():
+    key = account.get()
+    return DATA_DIR / "users" / key if key else DATA_DIR
+
+
+def kb_dir():
+    return data_dir() / "knowledge_base" if account.get() else KB_DIR
+
+
+def chroma_dir():
+    # Keep SQLite-backed indexes on a native Docker filesystem on Windows.
+    if CHROMA_ROOT:
+        return Path(CHROMA_ROOT) / (account.get() or "legacy")
+    return data_dir() / "chroma"
+
+
+def output_dir():
+    return data_dir() / "letters" if account.get() else OUTPUT_DIR
 
 for _d in (DATA_DIR, OUTPUT_DIR, KB_DIR / "candidate", KB_DIR / "interview"):
     _d.mkdir(parents=True, exist_ok=True)

@@ -1,3 +1,6 @@
+import { signOut } from "firebase/auth";
+import { auth } from "./firebase";
+
 async function failure(res) {
   let detail = "";
   try {
@@ -7,7 +10,16 @@ async function failure(res) {
 }
 
 async function request(path, options) {
-  const res = await fetch(path, options);
+  const user = auth.currentUser;
+  if (!user) throw new Error("Please sign in.");
+  const headers = new Headers(options?.headers);
+  headers.set("Authorization", "Bearer " + (await user.getIdToken()));
+  if (user !== auth.currentUser) throw new Error("Account changed.");
+  const res = await fetch(path, { ...options, headers });
+  if (res.status === 401 && user === auth.currentUser) {
+    window.dispatchEvent(new Event("copilot:session-rejected"));
+    await signOut(auth);
+  }
   if (!res.ok) throw await failure(res);
   return res;
 }
@@ -19,6 +31,10 @@ const json = (body) => ({
 });
 
 export const getStatus = async () => (await request("/api/status")).json();
+export const discover = async (category, portfolio, signal) =>
+  (
+    await request("/api/discover", { ...json({ category, portfolio }), signal })
+  ).json();
 export const getState = async (sessionId) =>
   (
     await request(`/api/state?session_id=${encodeURIComponent(sessionId)}`)
@@ -50,8 +66,6 @@ export const loadVacancy = async (sessionId, source) =>
   ).json();
 export const getLetter = async (filename) =>
   (await request(`/api/letters/${encodeURIComponent(filename)}`)).text();
-export const letterDownloadUrl = (filename) =>
-  `/api/letters/${encodeURIComponent(filename)}/download`;
 
 export async function streamChat(sessionId, message, onEvent) {
   const res = await request(
@@ -76,7 +90,9 @@ export async function streamChat(sessionId, message, onEvent) {
 
 export const command = async (body) =>
   (await request("/api/workspace", json(body))).json();
-export const projects = async (username) =>
-  (
-    await request("/api/projects?username=" + encodeURIComponent(username))
-  ).json();
+export const projects = async (username, githubId) => {
+  const params = new URLSearchParams(
+    githubId ? { github_id: githubId } : { username },
+  );
+  return (await request("/api/projects?" + params)).json();
+};

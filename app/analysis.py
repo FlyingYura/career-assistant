@@ -302,7 +302,7 @@ def literal_evidence(aliases: list[str], chunks: list[dict]):
 
 
 def imported_project_names() -> list[str]:
-    path = config.KB_DIR / "candidate" / github_import.OUTPUT_NAME
+    path = config.kb_dir() / "candidate" / github_import.OUTPUT_NAME
     if not path.is_file():
         return []
     return re.findall(r"^##\s+(.+?)\s*$",
@@ -456,14 +456,14 @@ def report_markdown(report: dict, vacancy: dict) -> str:
 
 
 def candidate_text() -> str:
-    folder = config.KB_DIR / "candidate"
+    folder = config.kb_dir() / "candidate"
     parts = [p.read_text(encoding="utf-8", errors="ignore") for p in sorted(folder.glob("*"))
              if p.suffix.lower() in (".md", ".txt") and p.name != github_import.OUTPUT_NAME]
     return "\n".join(parts)
 
 
 def _resume_text() -> str:
-    folder = config.KB_DIR / "candidate"
+    folder = config.kb_dir() / "candidate"
     files = [p for p in sorted(folder.glob("*")) if p.suffix.lower() in (".md", ".txt") and p.name != "github_projects.md"]
     preferred = [p for p in files if any(k in p.stem.lower() for k in ("resume", "cv"))]
     if preferred:
@@ -477,7 +477,7 @@ def _resume_text() -> str:
 
 def candidate_profile() -> dict:
     text = _resume_text()
-    name = config.CANDIDATE_NAME
+    name = "" if config.account.get() else config.CANDIDATE_NAME
     if not name:
         m = re.search(r"^#\s+(.+?)\s*(?:-|\u2014|\u2013)\s*Resume", text, re.M | re.I) or re.search(r"^#\s+(.+)$", text, re.M)
         name = m.group(1).strip() if m else "The Candidate"
@@ -549,7 +549,7 @@ def write_cover_letter(vacancy: dict, report: dict, search_fn, notes: str = "") 
 def save_letter(letter: str, vacancy: dict) -> tuple[str, str]:
     slug = re.sub(r"[^a-z0-9]+", "-", f"{vacancy.get('company', '')} {vacancy['title']}".lower()).strip("-")[:60]
     name = f"{datetime.now():%Y%m%d-%H%M%S_%f}_{slug or 'vacancy'}.txt"
-    path = config.OUTPUT_DIR / name
+    path = config.output_dir() / name
     path.write_text(letter.strip() + "\n", encoding="utf-8")
     return name, str(path)
 

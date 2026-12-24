@@ -54,10 +54,12 @@ export function Dashboard({
   add,
   light,
   assistant,
+  chooseProjects,
   status,
 }: Props & {
   light: boolean;
   assistant: () => void;
+  chooseProjects?: () => void;
   status?: { lmstudio: boolean };
 }) {
   const t = useText();
@@ -91,6 +93,11 @@ export function Dashboard({
             <button onClick={assistant}>
               <Terminal /> {t("Ask Copilot")}
             </button>
+            {chooseProjects && !state.projects.length && (
+              <button onClick={chooseProjects}>
+                <Layers /> {t("Choose GitHub projects")}
+              </button>
+            )}
           </div>
         </div>
       </section>
@@ -218,7 +225,10 @@ export function Vacancies({ state, job, run, add }: Props) {
   const sorted = ranked(state.jobs);
   return (
     <>
-      <h1>{t("Vacancies")}</h1>
+      <div className="row spread">
+        <h1>{t("Vacancies")}</h1>
+        <Link to="/discover">{t("Discover")} ↗</Link>
+      </div>
       {(state.loaded || 0) > 1 && (
         <div className="row actions">
           <strong>

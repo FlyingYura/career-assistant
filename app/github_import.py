@@ -29,8 +29,18 @@ def parse_username(value: str) -> str:
     raise GitHubError("Could not understand that GitHub username or link.")
 
 
+def login_from_id(account_id: str) -> str:
+    """Resolve the durable provider ID to the current public GitHub login."""
+    if not re.fullmatch(r"[1-9][0-9]{0,19}", account_id):
+        raise GitHubError("Invalid GitHub account ID.")
+    profile = _api_json(f"/user/{account_id}")
+    if not isinstance(profile, dict) or str(profile.get("id")) != account_id:
+        raise GitHubError("Could not confirm the GitHub profile.")
+    return parse_username(profile.get("login", ""))
+
+
 def username_from_resume() -> str:
-    for path in sorted((config.KB_DIR / "candidate").glob("*")):
+    for path in sorted((config.kb_dir() / "candidate").glob("*")):
         if path.name == OUTPUT_NAME or path.suffix.lower() not in (".md", ".txt"):
             continue
         match = re.search(r"github\.com/([A-Za-z0-9-]+)", path.read_text(encoding="utf-8", errors="ignore"))
@@ -41,7 +51,7 @@ def username_from_resume() -> str:
 
 def _api_json(path: str, params: dict | None = None):
     headers = {**UA, "Accept": "application/vnd.github+json"}
-    if config.GITHUB_TOKEN:
+    if config.GITHUB_TOKEN and not config.account.get():
         headers["Authorization"] = f"Bearer {config.GITHUB_TOKEN}"
     try:
         response = requests.get(API + path, headers=headers, params=params, timeout=20)
@@ -144,7 +154,7 @@ def import_profile(source: str, max_repos: int = 15, include_forks: bool = False
     if not entries:
         raise GitHubError("No public repositories with a README or description were found.")
 
-    path = config.KB_DIR / "candidate" / OUTPUT_NAME
+    path = config.kb_dir() / "candidate" / OUTPUT_NAME
     path.write_text(build_markdown(username, entries), encoding="utf-8")
     return {"username": username, "file": OUTPUT_NAME,
             "imported": [{"name": e["name"], "language": e["language"], "has_readme": bool(e["readme"])} for e in entries],

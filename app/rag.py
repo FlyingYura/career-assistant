@@ -8,6 +8,7 @@ os.environ.setdefault("ANONYMIZED_TELEMETRY", "False")
 
 import requests
 from langchain_chroma import Chroma
+from threading import Lock
 from langchain_core.documents import Document
 from langchain_core.embeddings import Embeddings
 from langchain_text_splitters import MarkdownHeaderTextSplitter, RecursiveCharacterTextSplitter
@@ -73,7 +74,7 @@ def _read_pdf(path) -> str:
 def load_documents() -> list[Document]:
     docs = []
     for folder in KB_FOLDERS:
-        base = config.KB_DIR / folder
+        base = config.kb_dir() / folder
         for path in sorted(base.rglob("*")):
             if not path.is_file():
                 continue
@@ -115,6 +116,7 @@ def split_documents(docs: list[Document]) -> list[Document]:
 
 class KnowledgeBase:
     def __init__(self):
+        self.init_lock = Lock()
         self.store = None
         self.embedding_mode = "not built"
         self.embedding_note = ""
@@ -143,7 +145,7 @@ class KnowledgeBase:
 
         def open_store():
             return Chroma(collection_name=f"kb_{signature}", embedding_function=embeddings,
-                          persist_directory=str(config.DATA_DIR / "chroma"),
+                          persist_directory=str(config.chroma_dir()),
                           collection_metadata={"hnsw:space": "cosine"})
 
         store = open_store()
@@ -175,13 +177,21 @@ class KnowledgeBase:
     def files(self) -> dict:
         out = {}
         for folder in KB_FOLDERS:
-            base = config.KB_DIR / folder
+            base = config.kb_dir() / folder
             out[folder] = [{"name": p.name, "size": p.stat().st_size} for p in sorted(base.glob("*")) if p.is_file()]
         return out
 
 
 KB = KnowledgeBase()
+_accounts = {}
+
+
+def current() -> KnowledgeBase:
+    key = config.account.get()
+    if key is None:
+        return KB
+    return _accounts.setdefault(key, KnowledgeBase())
 
 
 def search(query: str, kb: str | None = None, k: int | None = None) -> list[dict]:
-    return KB.search(query, kb=kb, k=k)
+    return current().search(query, kb=kb, k=k)

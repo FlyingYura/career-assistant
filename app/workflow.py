@@ -118,16 +118,16 @@ def execute(state, cmd):
         job.update(resume=text, draft_saved=True, resume_version=state.version, stale=False)
     elif a == "sync":
         state.projects = projects.sync(text, cmd.selected)
-        rag.KB.build()
-        state.invalidate(rag.KB.version)
+        rag.current().build()
+        state.invalidate(rag.current().version)
     elif a == "confirm":
         if not text or not topic:
             raise ValueError("Describe your own work.")
-        path = config.KB_DIR / "candidate" / "confirmed.md"
+        path = config.kb_dir() / "candidate" / "confirmed.md"
         with path.open("a", encoding="utf8") as f:
             f.write(f"\n## {topic}\n{text}\n")
-        rag.KB.build()
-        state.invalidate(rag.KB.version)
+        rag.current().build()
+        state.invalidate(rag.current().version)
     elif a == "question":
         if text:
             state.current_question = dict(question=text, topic=topic, category=topic,

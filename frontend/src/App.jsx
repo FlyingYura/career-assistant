@@ -22,9 +22,11 @@ import {
   LoaderCircle,
 } from "lucide-react";
 import { Dashboard, Applications, Vacancies } from "./Board";
+import Discover from "./Discover";
 import { Documents, Interview, Learning, Library } from "./Tools";
 const pages = [
   "Overview",
+  "Discover",
   "Vacancies",
   "Applications",
   "Documents",
@@ -65,7 +67,12 @@ function initialSession() {
   return id;
 }
 
-export default function App() {
+function githubAccount(user) {
+  return user.providerData.find((p) => p.providerId === "github.com")?.uid;
+}
+
+export default function App({ user, logout, GithubLink }) {
+  const [githubId, setGithubId] = useState(() => githubAccount(user));
   const [sessionId] = useState(initialSession);
   const [messages, setMessages] = useState([WELCOME]);
   const [appState, setAppState] = useState(EMPTY_STATE);
@@ -388,7 +395,27 @@ export default function App() {
                   {...props}
                   light={light}
                   assistant={() => open("chat")}
+                  chooseProjects={
+                    githubId ? () => navigate("/library") : undefined
+                  }
                   status={status}
+                />
+              }
+            />
+            <Route
+              path="/discover"
+              element={
+                <Discover
+                  {...props}
+                  busy={busy}
+                  save={(url) =>
+                    perform(async () => {
+                      const result = await api.loadVacancy(sessionId, url);
+                      if (result.failures?.length)
+                        throw new Error(result.failures[0].error);
+                      setAppState(result);
+                    })
+                  }
                 />
               }
             />
@@ -404,7 +431,8 @@ export default function App() {
                   {...props}
                   kb={kb}
                   refresh={refresh}
-                  perform={perform}
+                  githubId={githubId}
+                  key={githubId}
                 />
               }
             />
@@ -482,6 +510,20 @@ export default function App() {
               )}
               {panel === "settings" && (
                 <>
+                  <div className="row spread">
+                    <strong>{user.email || user.displayName}</strong>
+                    <button onClick={logout}>{t("Sign out")}</button>
+                  </div>
+                  <small>Firebase UID · {user.uid}</small>
+                  <GithubLink
+                    user={user}
+                    t={t}
+                    onLinked={(linkedUser) => {
+                      setGithubId(githubAccount(linkedUser));
+                      open("");
+                      navigate("/library");
+                    }}
+                  />
                   <label>
                     {t("Interface language")}
                     <select

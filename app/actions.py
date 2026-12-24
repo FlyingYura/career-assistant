@@ -13,7 +13,7 @@ def search(*args, **kwargs):
 
 def candidate_chunks() -> list[dict]:
     from . import rag
-    return rag.KB.all_chunks("candidate")
+    return rag.current().all_chunks("candidate")
 
 
 def load_batch(state, source):
@@ -115,14 +115,14 @@ def import_github(username: str, max_repos: int = 15, progress=None) -> dict:
     result = github_import.import_profile(username, max_repos=max_repos, progress=progress)
     if progress:
         progress("Re-indexing the knowledge base...")
-    result["chunks"] = rag.KB.build()
+    result["chunks"] = rag.current().build()
     return result
 
 
 def github_summary(state, username: str) -> str:
     result = import_github(username, progress=lambda text: state.emit({"type": "progress", "text": text}))
     from . import rag
-    state.invalidate(rag.KB.version)
+    state.invalidate(rag.current().version)
     names = ", ".join(i["name"] for i in result["imported"])
     out = (f"Imported {len(result['imported'])} repositories from github.com/{result['username']}: {names}. "
            f"Knowledge base re-indexed ({result['chunks']} chunks). Skill-gap checks will now use these projects as evidence.")

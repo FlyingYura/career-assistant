@@ -17,7 +17,7 @@
 
 ## Tour
 
-Career Copilot is a single-user job search workspace. Start with a résumé and a few job descriptions. You can see which requirements your documents support, which skills come up across several roles, and where to spend your next study session.
+Career Copilot gives each Firebase account its own local job search workspace. Start with a résumé and a few job descriptions. You can see which requirements your documents support, which skills come up across several roles, and where to spend your next study session.
 
 | Compare vacancies | Track applications |
 | :--- | :--- |
@@ -35,12 +35,20 @@ Career Copilot is a single-user job search workspace. Start with a résumé and 
 ### Try a first application
 
 1. **Library** — Upload a résumé as Markdown, plain text or PDF. You can try the [sample résumé](examples/candidate/resume.md) first. Select up to 15 public GitHub repositories to inspect their READMEs, dependencies and source files.
-2. **Vacancies** — Paste one job link per line, or separate full descriptions with `---` on its own line. Run **Check match** on each role to build a comparison. If a job board blocks the request, paste the full description.
+2. **Discover** — Search recent DOU and Djinni listings by category or choose **My portfolio**. Click **Save vacancy** to import the full posting into **Vacancies**, then run **Check match** to compare roles. You can also paste one job URL per line or separate full descriptions with `---` on its own line.
 3. **Documents** — Choose **Tailor résumé**, select relevant projects and review the suggested edits. Copilot turns README details into action bullets under readable project titles. Confirm that the work described is yours. The first run may take longer while the local model drafts and caches project entries. Preview the result, download an editable DOCX or choose **Print / PDF**. Cover letters with unresolved warnings stay in review.
 4. **Interview** — Practice a question about the role or one of your projects. Type or dictate an answer, then review the score and feedback.
 5. **Learning** — Turn missing skills and weak interview answers into a study plan. Try a practical task and submit your solution for feedback. Copilot reads the submission without running it.
 
 Drag the particle Möbius strip on the dashboard to rotate it, or pause its motion. The assistant drawer is available on every page. **Settings** switches the interface between English, Ukrainian, German, Spanish and Polish. The assistant, dictation and generated documents use English.
+
+### Finding jobs
+
+**Discover** checks the latest DOU RSS entries and the first public Djinni results page for each selected category. It refreshes every five minutes while open. Follow a board link to see more listings or check whether a role is still open.
+
+**My portfolio** picks up to two categories from skills in your résumé and imported GitHub projects. Only category names go to the boards during search. Keyword filtering and ranking run locally without LM Studio. Matching job titles get extra weight. Skill tags show overlap, including technologies mentioned in project documentation. Use **Check match** to review the evidence.
+
+Set **My experience** to the years you have and **Salary target** to your desired monthly USD pay. The salary filter compares the highest published figure with your target. Experience can be estimated from posting text. Clear **Include missing values** to exclude listings with missing information for an active slider.
 
 ## Quick start
 
@@ -64,6 +72,18 @@ python run.py
 ```
 
 Open **[127.0.0.1:8000](http://127.0.0.1:8000)** after startup. FastAPI serves the built interface and API together. For later sessions, activate the environment and run `python run.py`.
+
+### Sign in
+
+Open **[localhost:8000](http://localhost:8000)** and use GitHub, Google or email and password. Use **Settings** to find your Firebase UID or sign out. Firebase handles sign-in and password reset. The API checks each ID token against Google's public signing keys. Internet access is required for sign-in and key refresh.
+
+For your own deployment, replace the public web configuration in [firebase.ts](frontend/src/firebase.ts) and the matching project ID in [auth.py](app/auth.py). Enable the desired providers in **Firebase Authentication → Sign-in method** and authorize your hostname under **Settings → Authorized domains**. For GitHub, use the callback shown by Firebase and enter the OAuth secret only in the Firebase console.
+
+**Returning from the single-user version** — New accounts start with an empty personal workspace and the bundled interview questions. To access the original local files, sign in, copy your UID from Settings and add `FIREBASE_OWNER_UID=your-uid` to the repository's local `.env`. Run `docker compose up -d` and refresh the same browser and address you used before authentication. This switches that account to the original storage and browser session. It does not merge data. Removing the setting and recreating the container restores access to the separate account workspace.
+
+If GitHub uses the same email as an existing account, sign in with the original method and choose **Settings → Link GitHub**. This keeps the same Firebase UID and workspace. Accounts with separate UIDs are never merged automatically.
+
+After GitHub sign-in or linking, open **Library** to see public repositories automatically. Copilot uses your GitHub account ID to find your current username, including after a rename. Select up to 15 projects and choose **Sync selected** to replace the previous import. You can still enter another public username or switch back with **Use linked GitHub**.
 
 ### Connect a local model
 
@@ -103,8 +123,9 @@ The matcher combines keyword aliases, CEFR comparisons and retrieved passages. D
 
 ### Where your data goes
 
-- Keep the app on localhost. It has no account authentication. The browser stores a workspace identifier, so use the same browser and origin when returning.
-- Candidate files live in `knowledge_base/candidate/`. SQLite stores workspace and chat history under `data/`. Chroma stores the search index there too. Generated letters go to `outputs/`.
+- Keep the app on localhost. Firebase authenticates users. Uploaded files, generated letters and project caches stay under `data/users/<account-key>/`. Docker uses the `databases` volume for SQLite workspaces and chat history and the `indexes` volume for Chroma. On first use Docker copies existing SQLite files from the host. Native runs continue using the original files, so later changes do not sync between modes.
+- Back up the `databases` volume along with your mounted folders. Avoid `docker compose down -v` because it deletes the active databases. Anyone with filesystem access to these files can read the data.
+- The optional legacy owner uses `knowledge_base/`, `data/` and `outputs/`. Only this account uses the machine's optional GitHub token and candidate name.
 - These folders are ignored by Git. Deleting a source does not erase copies in prior conversations, saved documents, caches or Git history.
 - Job links, GitHub imports and online resource searches contact external services. Browser dictation may send audio to the browser provider.
 
