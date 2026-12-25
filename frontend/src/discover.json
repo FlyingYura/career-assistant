@@ -1,4 +1,105 @@
 {
+  "Search": ["Пошук", "Suche", "Búsqueda", "Wyszukiwanie"],
+  "Position": ["Посада", "Stellenbezeichnung", "Puesto", "Stanowisko"],
+  "Keywords": [
+    "Ключові слова",
+    "Stichwörter",
+    "Palabras clave",
+    "Słowa kluczowe"
+  ],
+  "Company": ["Компанія", "Unternehmen", "Empresa", "Firma"],
+  "Exclude keywords": [
+    "Виключити слова",
+    "Wörter ausschließen",
+    "Excluir palabras",
+    "Wyklucz słowa"
+  ],
+  "City & work format": [
+    "Місто та формат",
+    "Stadt & Arbeitsort",
+    "Ciudad y modalidad",
+    "Miasto i tryb pracy"
+  ],
+  "City": ["Місто", "Stadt", "Ciudad", "Miasto"],
+  "Work format": ["Формат роботи", "Arbeitsort", "Modalidad", "Tryb pracy"],
+  "Hybrid": ["Гібрид", "Hybrid", "Híbrido", "Hybrydowo"],
+  "Office": ["Офіс", "Büro", "Oficina", "Biuro"],
+  "Salary & experience": [
+    "Зарплата та досвід",
+    "Gehalt & Erfahrung",
+    "Salario y experiencia",
+    "Pensja i doświadczenie"
+  ],
+  "Disclosed salary": [
+    "Вказано зарплату",
+    "Gehalt angegeben",
+    "Salario publicado",
+    "Podana pensja"
+  ],
+  "Job details": [
+    "Деталі вакансії",
+    "Stellendetails",
+    "Detalles del puesto",
+    "Szczegóły oferty"
+  ],
+  "Employment": ["Зайнятість", "Anstellung", "Jornada", "Zatrudnienie"],
+  "Full-time": ["Повна", "Vollzeit", "Completa", "Pełny etat"],
+  "Part-time": ["Часткова", "Teilzeit", "Parcial", "Część etatu"],
+  "Contract": ["Контракт", "Vertrag", "Contrato", "Kontrakt"],
+  "Internship": ["Стажування", "Praktikum", "Prácticas", "Staż"],
+  "Temporary": ["Тимчасова", "Befristet", "Temporal", "Tymczasowo"],
+  "English level": [
+    "Рівень англійської",
+    "Englischkenntnisse",
+    "Nivel de inglés",
+    "Poziom angielskiego"
+  ],
+  "None": ["Не потрібна", "Keine", "Ninguno", "Brak"],
+  "Industry": ["Галузь", "Branche", "Sector", "Branża"],
+  "Only listings with matching details are included.": [
+    "Лише вакансії з указаними параметрами.",
+    "Nur Stellen mit passenden Angaben.",
+    "Solo ofertas con datos coincidentes.",
+    "Tylko oferty z pasującymi danymi."
+  ],
+  "Source & date": [
+    "Джерело та дата",
+    "Quelle & Datum",
+    "Fuente y fecha",
+    "Źródło i data"
+  ],
+  "Posted": ["Опубліковано", "Veröffentlicht", "Publicado", "Opublikowano"],
+  "Today": ["Сьогодні", "Heute", "Hoy", "Dzisiaj"],
+  "Hide saved vacancies": [
+    "Сховати збережені",
+    "Gespeicherte ausblenden",
+    "Ocultar guardadas",
+    "Ukryj zapisane"
+  ],
+  "Show results": [
+    "Показати результати",
+    "Ergebnisse anzeigen",
+    "Ver resultados",
+    "Pokaż wyniki"
+  ],
+  "Last 3 days": [
+    "Останні 3 дні",
+    "Letzte 3 Tage",
+    "Últimos 3 días",
+    "Ostatnie 3 dni"
+  ],
+  "Last 7 days": [
+    "Останні 7 днів",
+    "Letzte 7 Tage",
+    "Últimos 7 días",
+    "Ostatnie 7 dni"
+  ],
+  "Last 14 days": [
+    "Останні 14 днів",
+    "Letzte 14 Tage",
+    "Últimos 14 días",
+    "Ostatnie 14 dni"
+  ],
   "Discover": ["Пошук", "Entdecken", "Explorar", "Odkrywaj"],
   "By category": [
     "За категорією",

@@ -1,33 +1,19 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
-import {
-  Bookmark,
-  Check,
-  Radar,
-  RefreshCw,
-  SlidersHorizontal,
-  ArrowUpRight,
-} from "lucide-react";
+import { Bookmark, Check, Radar, RefreshCw, ArrowUpRight } from "lucide-react";
 import { discover } from "./api";
 import { useText } from "./i18n";
 import type { Props } from "./model";
 import "./discover.css";
+import {
+  FilterPanel,
+  defaults,
+  filterJobs,
+  canonical,
+  type Listing,
+} from "./Filters";
 
-type Listing = {
-  title: string;
-  company: string;
-  url: string;
-  source: string;
-  location: string;
-  date: string;
-  description: string;
-  matches: string[];
-  salary: string;
-  ceiling: number | null;
-  years: number | null;
-  remote: boolean;
-};
 type Results = {
   jobs: Listing[];
   categories: string[];
@@ -39,16 +25,6 @@ type Results = {
     available: boolean;
   }[];
 };
-const defaults = {
-  words: "",
-  salary: 0,
-  years: 11,
-  remote: false,
-  source: "",
-  unknown: true,
-};
-const canonical = (url: string) => url?.split(/[?#]/)[0].replace(/\/$/, "");
-
 export default function Discover({
   state,
   run,
@@ -59,7 +35,7 @@ export default function Discover({
   const [portfolio, mode] = useState(false);
   const [category, choose] = useState("AI/ML");
   const [filters, set] = useState(defaults);
-  const { words, salary, years, remote, source, unknown } = filters;
+
   const { data, isFetching, isError, refetch } = useQuery<Results>({
     queryKey: ["discover", category, portfolio],
     queryFn: ({ signal }) => discover(category, portfolio, signal),
@@ -68,23 +44,8 @@ export default function Discover({
     staleTime: 0,
     gcTime: 0,
   });
-  const jobs =
-    data?.jobs.filter((j) => {
-      if ((source && j.source !== source) || (remote && !j.remote))
-        return false;
-      if (salary && (j.ceiling === null ? !unknown : j.ceiling < salary))
-        return false;
-      if (years < 11 && (j.years === null ? !unknown : j.years > years))
-        return false;
-      const text = [j.title, j.company, j.location, j.description]
-        .join(" ")
-        .toLowerCase();
-      return words
-        .trim()
-        .toLowerCase()
-        .split(/\s+/)
-        .every((word) => text.includes(word));
-    }) ?? [];
+  const savedUrls = new Set(state.jobs.map((j) => canonical(j.vacancy.url)));
+  const jobs = filterJobs(data?.jobs ?? [], filters, savedUrls);
   const emptyProfile = portfolio && data?.feeds.length === 0;
   return (
     <section className="discover">
@@ -105,86 +66,17 @@ export default function Discover({
         </div>
       </div>
       <div className="finder">
-        <section className="panel controls">
-          <div className="row spread">
-            <strong>
-              <SlidersHorizontal size={15} /> {t("Filters")}
-            </strong>
-            <button onClick={() => set(defaults)}>{t("Reset filters")}</button>
-          </div>
-          {!portfolio && (
-            <label>
-              {t("Category")}
-              <select value={category} onChange={(e) => choose(e.target.value)}>
-                {(data?.categories ?? [category]).map((c) => (
-                  <option key={c}>{c}</option>
-                ))}
-              </select>
-            </label>
-          )}
-          <label>
-            {t("Keywords or city")}
-            <input
-              type="search"
-              placeholder="Python Kyiv"
-              value={words}
-              onChange={(e) => set({ ...filters, words: e.target.value })}
-            />
-          </label>
-          <label>
-            {t("Source")}
-            <select
-              value={source}
-              onChange={(e) => set({ ...filters, source: e.target.value })}
-            >
-              <option value="">DOU + Djinni</option>
-              <option>DOU</option>
-              <option>Djinni</option>
-            </select>
-          </label>
-          <label>
-            {t("My experience")}{" "}
-            <b>{years === 11 ? t("Any") : years + " " + t("years")}</b>
-            <input
-              type="range"
-              min={0}
-              max={11}
-              value={years}
-              onChange={(e) => set({ ...filters, years: +e.target.value })}
-            />
-          </label>
-          <label>
-            {t("Salary target")} <b>{salary ? "$" + salary : t("Any")}</b>
-            <input
-              type="range"
-              min={0}
-              max={10000}
-              step={250}
-              value={salary}
-              onChange={(e) => set({ ...filters, salary: +e.target.value })}
-            />
-            <small>{t("Monthly USD range reaches your target.")}</small>
-          </label>
-          <label className="check">
-            <input
-              type="checkbox"
-              checked={remote}
-              onChange={(e) => set({ ...filters, remote: e.target.checked })}
-            />
-            {t("Remote only")}
-          </label>
-          {(years < 11 || salary > 0) && (
-            <label className="check">
-              <input
-                type="checkbox"
-                checked={unknown}
-                onChange={(e) => set({ ...filters, unknown: e.target.checked })}
-              />
-              {t("Include missing values")}
-            </label>
-          )}
-        </section>
-        <div className="listings">
+        <FilterPanel
+          filters={filters}
+          set={set}
+          portfolio={portfolio}
+          category={category}
+          choose={choose}
+          categories={data?.categories ?? [category]}
+          jobs={data?.jobs ?? []}
+          total={jobs.length}
+        />
+        <div className="listings" id="results">
           <div className="row spread">
             <strong aria-live="polite">
               {isFetching
@@ -257,7 +149,10 @@ export default function Discover({
                   {[
                     j.company,
                     j.location,
-                    j.remote ? t("Remote") : "",
+                    ...j.formats.map(t),
+                    ...j.employment.map(t),
+                    j.english && t("English level") + " " + t(j.english),
+                    j.industry,
                     j.years === null
                       ? t("Experience unspecified")
                       : j.years + " " + t("years"),

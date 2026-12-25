@@ -1,6 +1,6 @@
 .finder {
   display: grid;
-  grid-template-columns: minmax(255px, 26%) minmax(0, 1fr);
+  grid-template-columns: minmax(295px, 28%) minmax(0, 1fr);
   gap: clamp(18px, 3vw, 48px);
   align-items: start;
   margin-top: 26px;
@@ -13,6 +13,139 @@
   font-size: 14px;
   position: sticky;
   top: 95px;
+  padding: 0 20px 8px;
+  max-height: calc(100dvh - 112px);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}
+.filter-top {
+  position: sticky;
+  top: 0;
+  background: var(--surface);
+  z-index: 1;
+  padding: 16px 0 12px;
+}
+.filter-top strong {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.filter-top strong svg {
+  color: var(--accent);
+}
+.filter-top button {
+  color: var(--muted);
+  border: 0;
+}
+.controls .filter-category {
+  margin: 0 0 16px;
+}
+.filter-group {
+  border-top: 1px solid var(--line);
+}
+.controls .filter-trigger {
+  width: 100%;
+  padding: 15px 0;
+  gap: 10px;
+  justify-content: flex-start;
+  text-align: left;
+  border: none;
+  background: none;
+  transform: none;
+  font-size: 14px;
+}
+.filter-trigger span {
+  flex: 1;
+}
+.filter-trigger svg {
+  color: var(--muted);
+  width: 16px;
+  transition:
+    transform 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+    color 0.2s;
+}
+.filter-trigger[aria-expanded="true"],
+.filter-trigger[aria-expanded="true"] svg,
+.filter-trigger:hover {
+  color: var(--accent);
+}
+.filter-trigger[aria-expanded="true"] svg:last-child {
+  transform: rotate(180deg);
+}
+.filter-trigger small {
+  padding: 1px 7px;
+  margin: 0;
+  border-radius: 99px;
+  background: var(--hover);
+  color: var(--accent);
+}
+.filter-roll {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.filter-roll[aria-hidden="false"] {
+  grid-template-rows: 1fr;
+}
+.filter-roll > div {
+  min-height: 0;
+  overflow: hidden;
+}
+.filter-inner {
+  display: grid;
+  gap: 12px;
+  padding: 3px 3px 19px;
+  opacity: 0;
+  transform: translateY(-8px);
+  transition:
+    opacity 0.15s,
+    transform 0.25s ease-out;
+}
+.filter-roll[aria-hidden="false"] .filter-inner {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.26s 0.06s,
+    transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.controls .filter-inner label,
+.controls fieldset {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  min-width: 0;
+}
+.controls fieldset {
+  padding: 0;
+  border: 0;
+}
+.controls .filter-inner input:not([type="checkbox"]),
+.controls select {
+  margin: 5px 0 0;
+  color: var(--text);
+  padding: 9px 10px;
+  font-size: 14px;
+}
+.controls .filter-inner input[type="range"] {
+  padding: 0;
+}
+.filter-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 7px;
+}
+.filter-chips button[aria-pressed="true"] {
+  background: var(--hover);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.controls .show-jobs {
+  display: none;
+}
+#results {
+  scroll-margin-top: 98px;
 }
 .controls label {
   margin: 18px 0 0;
@@ -83,14 +216,21 @@
   }
   .finder .controls {
     position: static;
+    max-height: none;
+    padding: 0 16px 16px;
+  }
+  .controls .show-jobs {
+    display: flex;
+    width: 100%;
+    padding: 12px;
+    margin-top: 8px;
+    font-size: 14px;
+  }
+  .filter-top {
+    position: static;
   }
   .finder .panel {
     padding: 16px;
-  }
-}
-@media (max-height: 800px) {
-  .finder .controls {
-    position: static;
   }
 }
 @media (min-width: 1271px) and (max-width: 1450px) {

@@ -51,6 +51,38 @@ def experience(text):
     return None
 
 
+def listing_fields(metadata, body, remote, employment=None):
+    formats = ["Remote"] if remote else []
+    if re.search(r"hybrid|гібрид", metadata, re.I):
+        formats.append("Hybrid")
+    if re.search(r"\boffice\b|офіс", metadata, re.I):
+        formats.append("Office")
+    kinds = {"FULL_TIME": "Full-time", "PART_TIME": "Part-time", "CONTRACTOR": "Contract",
+             "INTERN": "Internship", "TEMPORARY": "Temporary"}
+    codes = [employment] if isinstance(employment, str) else employment or []
+    types = [kinds[k] for k in kinds if k in codes]
+    if not types:
+        for label, pattern in (("Full-time", r"full[- ]time|повна зайнятість"),
+                               ("Part-time", r"part[- ]time|часткова зайнятість"),
+                               ("Internship", r"internship|стажування")):
+            if re.search(pattern, body, re.I):
+                types.append(label)
+    level = re.search(r"(?:англійська|english)(?:\s+level)?\s*[-:–—]?\s*(A[12]|B[12]|C[12]|немає|none)\b",
+                      metadata or "", re.I)
+    if not level:
+        level = re.search(r"(?:english|англійська)(?:\s+level)?\s*[-:–—]?\s*([ABC][12])\b"
+                          r"|\b([ABC][12])\+?\s+english\b", body, re.I)
+    english = next((v.upper() for v in level.groups() if v), "") if level else ""
+    if not english:
+        normalized = body.lower().replace("-", " ")
+        for phrase, code in (("upper intermediate", "B2"), ("pre intermediate", "A2"),
+                             ("intermediate", "B1"), ("advanced", "C1")):
+            if f"{phrase} english" in normalized or f"english {phrase}" in normalized:
+                english = code
+                break
+    return dict(formats=formats, employment=types, english="None" if english in ("НЕМАЄ", "NONE") else english)
+
+
 def dou_jobs(content):
     root = ElementTree.fromstring(content)
     if root.find("channel") is None:
@@ -64,8 +96,12 @@ def dou_jobs(content):
         if salary:
             location = location[salary.end():].lstrip(", ")
         body = BeautifulSoup(item.findtext("description", ""), "html.parser").get_text(" ", strip=True)
+        remote = bool(re.search("віддалено|remote", location, re.I))
+        cities = [part.strip() for part in location.split(",") if part.strip() and not
+                  re.search("віддалено|remote|за кордоном|гібрид|україна|worldwide", part, re.I)]
         yield dict(url=item.findtext("link", "").split("?")[0], title=title, company=company,
-                   location=location, remote=bool(re.search("віддалено|remote", location, re.I)),
+                   location=location, remote=remote, cities=cities, industry="",
+                   **listing_fields(location + " " + title, body, remote),
                    salary=salary[0] if salary else "", ceiling=int(salary[2] or salary[1]) if salary else None,
                    years=experience(body), description=body, date=parsedate_to_datetime(item.findtext("pubDate")).date().isoformat())
 
@@ -84,6 +120,23 @@ def djinni_jobs(content):
                 continue
             card = cards.get(f"job-item-{item.get('identifier')}")
             loc = card.select_one(".location-text") if card else None
+            metadata = card.select_one(".text-gray-800") if card else None
+            locations = item.get("jobLocation") or []
+            cities = []
+            for place in locations if isinstance(locations, list) else [locations]:
+                if not isinstance(place, dict):
+                    continue
+                locality = (place.get("address") or {}).get("addressLocality") or []
+                for city in locality if isinstance(locality, list) else [locality]:
+                    if isinstance(city, str) and city and city not in cities:
+                        cities.append(city)
+            location = loc.get_text(strip=True) if loc else ""
+            location = ", ".join(filter(None, [location] + [c for c in cities if c not in location]))
+            remote = item.get("jobLocationType") == "TELECOMMUTE"
+            body = item.get("description") or ""
+            industry = item.get("industry") or ""
+            if not isinstance(industry, str) or SKIP.search(industry) or industry.lower() == "adult":
+                continue
             pay = item.get("baseSalary") or {}
             value = pay.get("value") or {}
             low = high = None
@@ -91,11 +144,13 @@ def djinni_jobs(content):
                 low, high = value.get("minValue"), value.get("maxValue")
             months = (item.get("experienceRequirements") or {}).get("monthsOfExperience")
             yield dict(url=item["url"].split("?")[0], title=item["title"],
-                       company=item["hiringOrganization"]["name"], location=loc.get_text(strip=True) if loc else "",
-                       remote=item.get("jobLocationType") == "TELECOMMUTE",
+                       company=item["hiringOrganization"]["name"], location=location, cities=cities,
+                       remote=remote, industry=industry.replace("_", " ").capitalize(),
+                       **listing_fields(metadata.get_text(" ", strip=True) if metadata else "", body,
+                                        remote, item.get("employmentType")),
                        salary=("$%s–%s" % (low, high) if low and high else "≤ $%s" % high if high else "$%s+" % low if low else ""),
                        ceiling=high or low, years=months / 12 if months is not None else None,
-                       description=item.get("description", ""), date=item.get("datePosted", "")[:10])
+                       description=body, date=item.get("datePosted", "")[:10])
         if not entries or any(i.get("@type") == "JobPosting" for i in entries):
             return
     raise ValueError("Missing job feed")

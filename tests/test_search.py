@@ -18,20 +18,28 @@ class DiscoveryTests(unittest.TestCase):
         row, = search.dou_jobs(feed.encode())
         self.assertEqual((row["company"], row["ceiling"], row["years"]), ("Example", 2900, 2))
         self.assertTrue(row["remote"])
+        self.assertEqual(row["cities"], ["Київ"])
+        self.assertEqual(row["formats"], ["Remote"])
         self.assertNotIn("?", row["url"])
         self.assertEqual(search.experience("досвід роботи від 3 років"), 3)
         self.assertIsNone(search.experience("Founded 8 years ago"))
+        self.assertEqual(search.listing_fields("", "Upper-intermediate English", False)["english"], "B2")
 
     def test_djinni(self):
-        post = dict(title="Python", url="https://djinni.co/jobs/123-role/",
+        post = dict(title="Python", url="https://djinni.co/jobs/123-role/", identifier=123,
+                    jobLocation={"address":{"addressLocality":["Львів", "Київ"]}},
+                    industry="fintech", employmentType="FULL_TIME",
                     hiringOrganization={"name": "Example"}, jobLocationType="TELECOMMUTE",
                     experienceRequirements={"monthsOfExperience": 18},
                     baseSalary={"currency": "USD", "value": {"maxValue": 3000, "unitText": "MONTH"}})
         post["@type"] = "JobPosting"
         entries = [post, dict(post, validThrough="2001-01-01")]
-        page = '<script type="application/ld+json">' + json.dumps(entries) + '</script>'
+        page = '<div class="job-item" id="job-item-123"><div class="text-gray-800">Англійська - B2</div></div>'
+        page += '<script type="application/ld+json">' + json.dumps(entries) + '</script>'
         row, = search.djinni_jobs(page.encode())
         self.assertEqual((row["ceiling"], row["years"], row["remote"]), (3000, 1.5, True))
+        self.assertEqual(row["cities"], ["Львів", "Київ"])
+        self.assertEqual((row["english"],row["employment"],row["industry"]), ("B2",["Full-time"],"Fintech"))
 
     def test_local_ranking_and_partial_outage(self):
         def feed(source, category, window):

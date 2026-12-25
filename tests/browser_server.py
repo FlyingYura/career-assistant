@@ -59,11 +59,15 @@ def fake_job(url):
 
 def sample_feed(source, category, window):
     remote = source == "DOU"
-    return [dict(source=source, title=category + " Engineer", company="Example",
+    return [dict(source=source, title=category + " Engineer", company="Example" if remote else "Studio",
                  url="https://jobs.dou.ua/companies/example/vacancies/1/" if remote else "https://djinni.co/jobs/2-engineer/",
-                 location="Kyiv", remote=remote, salary="$2000–4000" if remote else "",
+                 location="Київ" if remote else "Lviv", cities=["Київ" if remote else "Lviv"],
+                 formats=["Remote" if remote else "Hybrid"], employment=["Full-time" if remote else "Part-time"],
+                 english="B2" if remote else "C1", industry="Fintech" if remote else "Education",
+                 remote=remote, salary="$2000–4000" if remote else "",
                  ceiling=4000 if remote else None, date="2026-12-15", years=2 if remote else 5,
-                 description="Develop Python services for PostgreSQL and maintain automated tests.")]
+                 description="Develop Python services for PostgreSQL and maintain automated tests." +
+                             ("" if remote else " Work with a Kyiv team on Redis."))]
 
 
 def github_fixture(path, params=None):

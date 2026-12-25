@@ -1,5 +1,5 @@
 import { Language, locale, useText } from "./i18n";
-import { useCallback, useEffect, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useState } from "react";
 import * as api from "./api";
 import Chat from "./components/Chat.jsx";
 import {
@@ -22,8 +22,8 @@ import {
   LoaderCircle,
 } from "lucide-react";
 import { Dashboard, Applications, Vacancies } from "./Board";
-import Discover from "./Discover";
 import { Documents, Interview, Learning, Library } from "./Tools";
+const Discover = lazy(() => import("./Discover"));
 const pages = [
   "Overview",
   "Discover",
@@ -405,18 +405,20 @@ export default function App({ user, logout, GithubLink }) {
             <Route
               path="/discover"
               element={
-                <Discover
-                  {...props}
-                  busy={busy}
-                  save={(url) =>
-                    perform(async () => {
-                      const result = await api.loadVacancy(sessionId, url);
-                      if (result.failures?.length)
-                        throw new Error(result.failures[0].error);
-                      setAppState(result);
-                    })
-                  }
-                />
+                <Suspense fallback={<p role="status">{t("Searching…")}</p>}>
+                  <Discover
+                    {...props}
+                    busy={busy}
+                    save={(url) =>
+                      perform(async () => {
+                        const result = await api.loadVacancy(sessionId, url);
+                        if (result.failures?.length)
+                          throw new Error(result.failures[0].error);
+                        setAppState(result);
+                      })
+                    }
+                  />
+                </Suspense>
               }
             />
             <Route path="/vacancies" element={<Vacancies {...props} />} />
