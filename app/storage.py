@@ -53,6 +53,9 @@ def database(folder):
 
 
 def restore(sid):
+    if config.USE_POSTGRES:
+        from . import postgres
+        return postgres.restore(sid)
     with closing(sqlite3.connect(database(database_dir()))) as db:
         row = db.execute("SELECT body FROM workspace WHERE sid=?", (sid,)).fetchone()
     return AppState(**json.loads(row[0])) if row else AppState(session_id=sid)
@@ -60,6 +63,9 @@ def restore(sid):
 
 def save(state):
     state.snapshot()
+    if config.USE_POSTGRES:
+        from . import postgres
+        return postgres.save(state)
     body = {f.name: getattr(state, f.name) for f in fields(state) if f.name not in ("busy", "emit")}
     with closing(sqlite3.connect(database(database_dir()))) as db, db:
         db.execute("INSERT OR REPLACE INTO workspace VALUES (?, ?)", (state.session_id, json.dumps(body)))

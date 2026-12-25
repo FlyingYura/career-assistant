@@ -52,6 +52,16 @@ Set **My experience** to the years you have and **Salary target** to your desire
 
 ## Quick start
 
+### Docker Desktop
+
+Start Docker Desktop. From the repository root, run `docker compose up -d --build` and open [Career Copilot](http://localhost:8000). For later sessions, press **Start** on the **career-assistant** group. The group runs the website and API together in **copilot** and PostgreSQL 17 in **postgres**. LM Studio runs separately on the host.
+
+Compose creates a dedicated database and generates a password in a private Docker volume. The app uses the non-admin role `copilot`. For desktop tools such as pgAdmin, the `career` database is available on `127.0.0.1:5433`. This leaves port 5432 free for a separate local PostgreSQL installation. Use a dedicated read-only login for browsing the tables under **Databases → career → Schemas → public → Tables**.
+
+### Native development
+
+Set `COPILOT_DATABASE_URL` in your local `.env` to a dedicated PostgreSQL database using the `postgresql+psycopg` driver to run natively with PostgreSQL. Without this setting, native Python uses the previous SQLite storage. Docker uses its own storage. Avoid running both copies against the same files.
+
 Install **Python 3.12** and **Node.js 22.12+**. Run the following from a terminal.
 
 ```sh
@@ -94,13 +104,7 @@ The default endpoint is `http://127.0.0.1:1234/v1`. Copy [`.env.example`](.env.e
 Without LM Studio, you can still track applications, extract keywords, check literal evidence, assemble a résumé from existing text and browse learning resources.
 
 <details>
-<summary><strong>Optional Docker setup</strong></summary>
-
-Start the Docker engine and stop any native copy of the app using port 8000. From the repository root, run
-
-```sh
-docker compose up --build
-```
+<summary><strong>Docker settings</strong></summary>
 
 The [Dockerfile](Dockerfile) builds the React interface with Node and copies it into the Python image. [Compose](compose.yaml) exposes the app on localhost and mounts your knowledge base, data and outputs. LM Studio runs separately on the host. Set `DOCKER_LMSTUDIO_URL` if the container cannot reach the default `http://host.docker.internal:1234/v1`.
 
@@ -123,11 +127,26 @@ The matcher combines keyword aliases, CEFR comparisons and retrieved passages. D
 
 ### Where your data goes
 
-- Keep the app on localhost. Firebase authenticates users. Uploaded files, generated letters and project caches stay under `data/users/<account-key>/`. Docker uses the `databases` volume for SQLite workspaces and chat history and the `indexes` volume for Chroma. On first use Docker copies existing SQLite files from the host. Native runs continue using the original files, so later changes do not sync between modes.
-- Back up the `databases` volume along with your mounted folders. Avoid `docker compose down -v` because it deletes the active databases. Anyone with filesystem access to these files can read the data.
+- Keep the app on localhost. Firebase authenticates users. PostgreSQL holds the workspace, applications, interview answers, GitHub project records, generated letter data, conversations and agent memory. The server uses a verified Firebase UID digest to scope account access. New accounts use the same workspace across browsers.
+- Uploaded files, exported letters and project caches stay under `data/users/<account-key>/`. Chroma keeps per-account search indexes in the `indexes` volume. Anyone with filesystem access to these files can read them.
 - The optional legacy owner uses `knowledge_base/`, `data/` and `outputs/`. Only this account uses the machine's optional GitHub token and candidate name.
 - These folders are ignored by Git. Deleting a source does not erase copies in prior conversations, saved documents, caches or Git history.
 - Job links, GitHub imports and online resource searches contact external services. Browser dictation may send audio to the browser provider.
+
+### Migration and backup
+
+Stop other SQLite writers before upgrading. At startup, Alembic applies the [PostgreSQL migrations](migrations/postgres). The importer checks the old `databases` volume first, then falls back to the host files for each missing database. It reads temporary copies including write-ahead logs. Original browser sessions stay in the owner-only legacy namespace. It skips backup directories.
+
+The import compares stored workspaces and agent messages with the source before committing. A failed import rolls back the transaction. After resolving the problem, start the app again. The `sqlite_imports` table prevents duplicate imports. The original SQLite files stay intact and do not receive later PostgreSQL changes.
+
+Back up the mounted folders and the PostgreSQL database. This example creates a custom-format dump in the ignored `data` directory and works in PowerShell.
+
+```sh
+docker compose exec postgres pg_dump -U postgres -Fc -d career -f /tmp/career.dump
+docker compose cp postgres:/tmp/career.dump ./data/career.dump
+```
+
+Store backups privately. Preserve the `pgdata` and `credentials` volumes together. Avoid `docker compose down -v`, which deletes them. For a restore, use `pg_restore` into a separate empty database first.
 
 ## Development
 
@@ -136,7 +155,7 @@ For hot reload, run `npm run dev:all` inside `frontend/` with the Python environ
 | Area | Entry points |
 | --- | --- |
 | React, TypeScript and WebGL | [App](frontend/src/App.jsx) · [Dashboard](frontend/src/Board.tsx) · [Particle scene](frontend/src/Orbit.tsx) |
-| FastAPI and SQLite | [Routes](app/server.py) · [Workspace commands](app/workflow.py) · [Storage](app/storage.py) |
+| FastAPI and PostgreSQL | [Routes](app/server.py) · [ORM models](app/models.py) · [Storage](app/postgres.py) · [SQLite import](app/sqlite_import.py) |
 | Local AI and retrieval | [Agent](app/agent.py) · [Tools](app/tools.py) · [LangChain and Chroma](app/rag.py) |
 | Candidate evidence | [Matching](app/analysis.py) · [GitHub inspection](app/projects.py) · [Learning plans](app/learning.py) |
 

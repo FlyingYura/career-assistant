@@ -42,6 +42,9 @@ CANDIDATE_NAME = os.getenv("CANDIDATE_NAME", "")
 OWNER_UID = os.getenv("FIREBASE_OWNER_UID", "").strip()
 CHROMA_ROOT = os.getenv("CHROMA_ROOT", "")
 DATABASE_ROOT = os.getenv("DATABASE_ROOT", "")
+PG_URL = os.getenv("COPILOT_DATABASE_URL", "")
+PG_PASSWORD_FILE = os.getenv("POSTGRES_PASSWORD_FILE", "")
+USE_POSTGRES = bool(PG_URL or PG_PASSWORD_FILE)
 
 # Context follows FastAPI worker calls and asyncio.to_thread without changing
 # process-wide directories. Standalone CLI tools keep their local defaults.

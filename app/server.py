@@ -1,4 +1,5 @@
 import asyncio
+from contextlib import asynccontextmanager
 import json
 import queue
 import logging
@@ -46,7 +47,28 @@ def prepare_workspace():
             kb.build()
 
 
-app = FastAPI(title="Career Copilot")
+@asynccontextmanager
+async def lifespan(_app):
+    if config.USE_POSTGRES:
+        from . import postgres
+        for attempt in range(30):
+            try:
+                with postgres.engine().connect():
+                    break
+            except postgres.OperationalError:
+                if attempt == 29:
+                    raise
+                await asyncio.sleep(1)
+        await asyncio.to_thread(postgres.initialize)
+    try:
+        yield
+    finally:
+        if config.USE_POSTGRES:
+            await postgres.async_engine().dispose()
+            postgres.engine().dispose()
+
+
+app = FastAPI(title="Career Copilot", lifespan=lifespan)
 
 
 @app.middleware("http")
@@ -166,13 +188,13 @@ async def status():
 
 
 @app.get("/api/state")
-async def state_snapshot(session_id: str):
+def state_snapshot(session_id: str):
     return get_state(session_id).public()
 
 
 @app.post("/api/chat")
 async def chat(req: ChatRequest):
-    state = get_state(req.session_id)
+    state = await asyncio.to_thread(get_state, req.session_id)
     message = req.message.strip()[:20000]
     if not message:
         raise HTTPException(400, "Empty message")
@@ -196,10 +218,10 @@ async def chat(req: ChatRequest):
                 try:
                     text = task.result()
                     state.transcript.extend([dict(role="user", text=message), dict(role="bot", text=text)])
-                    storage.save(state)
+                    await asyncio.to_thread(storage.save, state)
                     yield sse({"type": "final", "text": text, "state": state.public()})
                 except Exception as exc:
-                    storage.save(state)
+                    await asyncio.to_thread(storage.save, state)
                     yield sse({"type": "error", "message": friendly_error(exc), "state": state.public()})
             finally:
                 state.emit = lambda _e: None
@@ -215,13 +237,13 @@ async def chat(req: ChatRequest):
 
 @app.post("/api/vacancy")
 async def load_vacancy(req: VacancyRequest):
-    state = get_state(req.session_id)
+    state = await asyncio.to_thread(get_state, req.session_id)
     try:
         if not state.busy.acquire(False):
             raise VacancyError("The workspace is busy.")
         try:
             loaded, failures = await asyncio.to_thread(actions.load_batch, state, req.source)
-            storage.save(state)
+            await asyncio.to_thread(storage.save, state)
         finally:
             state.busy.release()
     except VacancyError as exc:

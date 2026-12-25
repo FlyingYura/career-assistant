@@ -5,6 +5,15 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: copilot_test
+          POSTGRES_PASSWORD: ephemeral_ci
+        ports:
+          - 5432:5432
+        options: --health-cmd "pg_isready -U postgres" --health-interval 3s --health-timeout 3s --health-retries 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -21,6 +30,10 @@ jobs:
       - run: python tests/test_workspace.py
       - run: python -m unittest discover -s tests -p test_search.py
       - run: python -m unittest discover -s tests -p test_auth.py
+      - run: python -m unittest discover -s tests -p test_postgres.py
+        env:
+          COPILOT_DATABASE_URL: postgresql+psycopg://postgres:ephemeral_ci@localhost/copilot_test
+          COPILOT_TEST_DATABASE: copilot_test
       - run: python -m evaluations.run
       - run: npm ci && npm run build && npx playwright install --with-deps chromium && npm test
         working-directory: frontend
