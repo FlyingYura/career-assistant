@@ -3,7 +3,7 @@ from __future__ import annotations
 import re
 from datetime import datetime, timezone
 
-from . import analysis, github_import, learning
+from . import analysis, github_import, interviews, learning
 
 
 def search(*args, **kwargs):
@@ -68,8 +68,9 @@ def store_letter(state, letter, problems):
     return f"Cover letter saved to {path}\n\n{letter}"
 
 
-def adaptive_question(state, topic):
+def adaptive_question(state, topic, track=None, project=""):
     previous = next((h for h in reversed(state.history) if h.get("job") == state.active
+                     and h.get("track") == track and h.get("project", "") == project
                      and (not topic or (h.get("topic") or "").casefold() == topic.casefold())), None)
     if not previous or previous.get("mode") or not previous.get("reference"):
         return None
@@ -86,9 +87,12 @@ def adaptive_question(state, topic):
         mode = "Challenge"
         prompt = "What could go wrong in production? Compare two mitigations and explain how you would verify your choice."
         rubric = "Explain a failure mode, compare alternatives, justify a trade-off and propose a test."
+    follow_up = interviews.follow_up(track, mode)
+    if follow_up:
+        prompt, rubric = follow_up
     # Only name concepts from the canonical skill list, never copy an answer key into a question.
     missed = analysis.scan_keywords(" ".join(previous.get("missing", [])))
-    if missed and score < 8:
+    if not follow_up and missed and score < 8:
         prompt += f" Where does {missed[0]} fit in?"
         rubric += f" Explain the connection to {missed[0]}."
     question = previous["question"] + " " + prompt
@@ -98,19 +102,33 @@ def adaptive_question(state, topic):
                 topic=previous.get("topic") or topic, category=previous.get("category", ""), mode=mode)
 
 
-def ask_question(state, topic: str, *, adaptive=False) -> str:
+def ask_question(state, topic: str, *, adaptive=False, track=None, project="") -> str:
     topics = (topic or "").strip()
-    qa = adaptive_question(state, topics) if adaptive else None
+    if track != "github":
+        project = ""
+    elif not any(p["url"] == project for p in state.projects):
+        raise ValueError("Choose an imported GitHub project.")
+    if track == "vacancy" and not state.vacancy:
+        raise ValueError("Select a vacancy first.")
+    qa = adaptive_question(state, topics, track, project) if adaptive else None
     if not topics and adaptive:
         recent = {}
         for h in state.history:
-            if h.get("job") == state.active and h.get("topic"):
+            if (h.get("job") == state.active and h.get("topic") and h.get("track") == track
+                    and h.get("project", "") == project):
                 recent[h["topic"]] = h["score"]
         if recent and min(recent.values()) < 7:
             topics = min(recent, key=recent.get)
-    if not topics and state.gap_report:
+    if track in (None, "technical", "vacancy") and not topics and state.gap_report:
         weak = [i["skill"] for i in state.gap_report["items"] if i["verdict"] != "match" and i["kind"] == "must"]
         topics = weak[0] if weak else ""
+    if track:
+        qa = qa or interviews.pick(state, track, topics, project)
+        if not qa and topics and not topic:
+            qa = interviews.pick(state, track, "", project)
+        if not qa:
+            raise ValueError("No unused question matches this topic in this mode. Clear the topic or try another mode.")
+        qa.update(track=track, project=project)
     qa = qa or analysis.next_question(topics, state.asked, search)
     if qa is None and adaptive and not topic:
         qa = analysis.next_question("", state.asked, search)
@@ -133,6 +151,7 @@ def grade_answer(state, answer: str) -> str:
         hint = learning.quick_links(qa.get("category", ""), qa["question"])
         text += "\n\n" + (hint or "Ask for a learning plan to get study materials.")
     state.history.append(dict(job=state.active, question=qa["question"], answer=answer, feedback=text,
+                              track=qa.get("track"), project=qa.get("project", ""),
                               topic=qa.get("topic"), score=evaluation["score"], mode=qa.get("mode"),
                               category=qa.get("category"), reference=qa.get("reference"),
                               at=datetime.now(timezone.utc).isoformat(), missing=evaluation.get("missing", [])))

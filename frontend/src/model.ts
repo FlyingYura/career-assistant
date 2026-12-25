@@ -1,3 +1,13 @@
+export const tracks = {
+  technical: "Technical",
+  hr: "HR",
+  behavioral: "Behavioral",
+  github: "GitHub project discussion",
+  vacancy: "Vacancy-specific",
+  design: "System design",
+  coding: "Coding",
+} as const;
+export type Track = keyof typeof tracks;
 export type Requirement = {
   skill: string;
   kind: string;
@@ -103,6 +113,8 @@ export type Workspace = {
   weekly_topics: number;
   interview: {
     current_question: string;
+    track?: Track;
+    project?: string;
     scores: number[];
     mode?: string;
     topic?: string;
@@ -112,6 +124,8 @@ export type Workspace = {
     at?: string;
     mode?: string;
     missing?: string[];
+    track?: Track;
+    project?: string;
     question: string;
     answer: string;
     feedback: string;

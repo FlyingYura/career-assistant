@@ -10,6 +10,53 @@ import navigation from "./navigation.json";
 import study from "./study.json";
 const strings: Record<string, string[]> = {
   ...study,
+  "Interview mode": [
+    "Тип співбесіди",
+    "Interviewtyp",
+    "Tipo de entrevista",
+    "Typ rozmowy",
+  ],
+  Technical: ["Технічна", "Technisch", "Técnica", "Techniczna"],
+  HR: ["HR", "HR", "RR. HH.", "HR"],
+  Behavioral: ["Поведінкова", "Verhaltensfragen", "Conductual", "Behawioralna"],
+  "GitHub project discussion": [
+    "Обговорення проєкту GitHub",
+    "GitHub-Projekt",
+    "Proyecto de GitHub",
+    "Projekt GitHub",
+  ],
+  "Vacancy-specific": [
+    "За вакансією",
+    "Stellenbezogen",
+    "Para la vacante",
+    "Dla oferty",
+  ],
+  "System design": [
+    "Проєктування систем",
+    "Systemdesign",
+    "Diseño de sistemas",
+    "Projektowanie systemów",
+  ],
+  Coding: ["Програмування", "Programmierung", "Programación", "Programowanie"],
+
+  "Change mode": [
+    "Змінити режим",
+    "Modus wechseln",
+    "Cambiar modo",
+    "Zmień tryb",
+  ],
+  "Select a repository in Library first.": [
+    "Спочатку виберіть репозиторій у бібліотеці.",
+    "Wähle zuerst ein Repository in der Bibliothek.",
+    "Selecciona un repositorio en la biblioteca.",
+    "Wybierz repozytorium w bibliotece.",
+  ],
+  "Select a vacancy first.": [
+    "Спочатку виберіть вакансію.",
+    "Wähle zuerst eine Stelle.",
+    "Selecciona una vacante.",
+    "Wybierz ofertę.",
+  ],
   "Change topic": [
     "Змінити тему",
     "Thema wechseln",

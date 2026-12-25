@@ -13,7 +13,7 @@ import {
 import "./learning.css";
 import Markdown from "./components/Markdown";
 import * as api from "./api";
-import { Props, Job, Workspace } from "./model";
+import { Props, Job, Workspace, tracks, type Track } from "./model";
 
 import { Export, asRows, sourceLine, rowText } from "./Export";
 import type { ResumeRow } from "./model";
@@ -785,6 +785,20 @@ function InterviewSession({ state, run }: Pick<Props, "state" | "run">) {
   const field = useRef<HTMLInputElement>(null);
   const t = useText();
 
+  const activeTrack = state.interview.track || "technical";
+  const [track, setTrack] = useState<Track>(activeTrack);
+  const [repo, setRepo] = useState(
+    state.interview.project || state.projects[0]?.url || "",
+  );
+  const project = track === "github" ? repo : "";
+  const changed =
+    track !== activeTrack || project !== (state.interview.project || "");
+  const unavailable =
+    track === "github" && !state.projects.some((p) => p.url === repo)
+      ? "Select a repository in Library first."
+      : track === "vacancy" && !state.active
+        ? "Select a vacancy first."
+        : "";
   const [appliedTopic, applyTopic] = useState(state.interview.topic || "");
   const [topic, setTopic] = useState(appliedTopic),
     [answer, set] = useState(""),
@@ -903,14 +917,14 @@ function InterviewSession({ state, run }: Pick<Props, "state" | "run">) {
       ? state.history.filter((h) => h.job === state.active).slice(-1)[0]
       : undefined;
   async function submit(action: "answer" | "question", target = topic.trim()) {
-    if (locked) return;
+    if (locked || (action === "question" && unavailable)) return;
     wait(action);
     try {
       if (
         await run(
           action,
           action === "question"
-            ? { topic: target, adaptive }
+            ? { topic: target, adaptive, track, project }
             : { text: answer },
         )
       ) {
@@ -951,7 +965,7 @@ function InterviewSession({ state, run }: Pick<Props, "state" | "run">) {
   const next = (
     <button
       className={q ? "" : "primary"}
-      disabled={locked}
+      disabled={locked || !!unavailable || (!!q && changed)}
       type={q ? "button" : "submit"}
       onClick={q ? () => submit("question", appliedTopic) : undefined}
     >
@@ -966,10 +980,56 @@ function InterviewSession({ state, run }: Pick<Props, "state" | "run">) {
     <div className="iv">
       <section aria-busy={!!pending}>
         <h1>{t("Mock interview")}</h1>
+        <div className="iv-mode">
+          <label>
+            {t("Interview mode")}
+            <select
+              disabled={locked}
+              value={track}
+              onChange={(e) => {
+                setTrack(e.target.value as Track);
+                setTopic("");
+              }}
+            >
+              {Object.entries(tracks).map(([key, name]) => (
+                <option key={key} value={key}>
+                  {t(name)}
+                </option>
+              ))}
+            </select>
+          </label>
+          {track === "github" && state.projects.length > 0 && (
+            <label>
+              {t("Repository")}
+              <select
+                disabled={locked}
+                value={repo}
+                onChange={(e) => {
+                  setRepo(e.target.value);
+                  setTopic("");
+                }}
+              >
+                {!state.projects.some((p) => p.url === repo) && (
+                  <option value="">—</option>
+                )}
+                {state.projects.map((p) => (
+                  <option key={p.url} value={p.url}>
+                    {p.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+          {unavailable && <span role="status">{t(unavailable)}</span>}
+        </div>
         {q ? (
           <>
             <div className="iv-kicker">
-              {[state.interview.topic, t(state.interview.mode || "Question")]
+              {[
+                state.interview.track && t(tracks[state.interview.track]),
+                state.interview.topic,
+                t(state.interview.mode || "Question"),
+              ]
                 .filter(Boolean)
                 .join(" · ")}
             </div>
@@ -1003,15 +1063,20 @@ function InterviewSession({ state, run }: Pick<Props, "state" | "run">) {
                 className="iv-topic-form"
                 onSubmit={(e) => {
                   e.preventDefault();
-                  if (topic.trim() !== appliedTopic) submit("question");
+                  if (changed || topic.trim() !== appliedTopic)
+                    submit("question");
                 }}
               >
                 {input}
                 <button
                   type="submit"
-                  disabled={locked || topic.trim() === appliedTopic}
+                  disabled={
+                    locked ||
+                    !!unavailable ||
+                    (!changed && topic.trim() === appliedTopic)
+                  }
                 >
-                  {t("Change topic")}
+                  {t(changed ? "Change mode" : "Change topic")}
                 </button>
               </form>
             </div>
@@ -1058,7 +1123,10 @@ function InterviewSession({ state, run }: Pick<Props, "state" | "run">) {
               </small>
               <textarea
                 aria-label={t("Your answer")}
-                rows={4}
+                rows={state.interview.track === "coding" ? 9 : 4}
+                spellCheck={
+                  state.interview.track === "coding" ? false : undefined
+                }
                 placeholder={t("Your answer")}
                 readOnly={locked}
                 value={answer}
@@ -1108,7 +1176,9 @@ function InterviewSession({ state, run }: Pick<Props, "state" | "run">) {
       <InterviewStats
         state={state}
         disabled={locked}
-        practice={(value) => {
+        practice={(value, attempt) => {
+          setTrack(attempt.track || "technical");
+          setRepo(attempt.project || state.projects[0]?.url || "");
           setTopic(value);
           adapt(true);
           field.current?.focus();

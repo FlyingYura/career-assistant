@@ -90,6 +90,8 @@ class AppState:
             "learning_plan": self.learning_plan,
             "interview": {
                 "mode": (self.current_question or {}).get("mode"),
+                "track": (self.current_question or {}).get("track"),
+                "project": (self.current_question or {}).get("project"),
                 "topic": (self.current_question or {}).get("topic"),
                 "asked": len(self.asked),
                 "scores": self.scores,

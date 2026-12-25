@@ -2,7 +2,7 @@ import { useState, useLayoutEffect, useRef } from "react";
 import { Check } from "lucide-react";
 import Markdown from "./components/Markdown";
 import { useText } from "./i18n";
-import type { Workspace } from "./model";
+import { tracks, type Workspace } from "./model";
 
 type Attempt = Workspace["history"][number];
 function average(records: Attempt[]) {
@@ -62,7 +62,7 @@ export function InterviewStats({
   disabled,
 }: {
   state: Workspace;
-  practice: (topic: string) => void;
+  practice: (topic: string, attempt: Attempt) => void;
   disabled: boolean;
 }) {
   const t = useText();
@@ -185,7 +185,10 @@ export function InterviewStats({
                   {average(list).toFixed(1)}/10 · {list.length}{" "}
                   {t(list.length === 1 ? "answer" : "answers")}
                 </span>
-                <button disabled={disabled} onClick={() => practice(name)}>
+                <button
+                  disabled={disabled}
+                  onClick={() => practice(name, list[list.length - 1])}
+                >
                   {t("Practice")}
                 </button>
               </div>
@@ -209,6 +212,7 @@ export function InterviewStats({
             <small>
               {[
                 state.jobs.find((j) => j.id === h.job)?.vacancy.title,
+                h.track && t(tracks[h.track]),
                 h.topic,
                 h.at && new Date(h.at).toLocaleString(),
               ]
@@ -218,7 +222,10 @@ export function InterviewStats({
             <h3>{t("Your answer")}</h3>
             <p className="iv-response">{h.answer}</p>
             <Assessment entry={h} />
-            <button disabled={disabled} onClick={() => practice(h.topic || "")}>
+            <button
+              disabled={disabled}
+              onClick={() => practice(h.topic || "", h)}
+            >
               {t("Practice")}
             </button>
           </details>

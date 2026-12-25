@@ -3,7 +3,7 @@ from typing import Literal
 from uuid import uuid4
 
 from pydantic import BaseModel, Field
-from . import actions, analysis, config, learning, llm, projects, rag
+from . import actions, analysis, config, interviews, learning, llm, projects, rag
 
 
 class Profile(BaseModel):
@@ -74,6 +74,8 @@ class Command(BaseModel):
     template: Literal["Modern", "Classic", "Compact"] = "Modern"
     base: bool = False
     adaptive: bool = False
+    track: interviews.Track | None = None
+    project: str = Field("", max_length=500)
     weekly_topics: int = Field(2, ge=1, le=5)
     profile: Profile | None = None
     preferences: Preferences | None = None
@@ -131,6 +133,10 @@ def tailor(state, job):
 
 
 def assignment(topic):
+    entry = learning.resolve_topic(topic)
+    guide = learning.STUDY_GUIDES.get(entry["topic"] if entry else topic)
+    if guide:
+        return guide["exercise"]
     exercises = {
         "python": "Parse a CSV of job applications and count roles by stage. Test malformed rows.",
         "docker": "Containerize a small HTTP service. Show how to build it and test a failed health check.",
@@ -273,7 +279,8 @@ def execute(state, cmd):
             state.current_question = dict(question=text, topic=topic, category=topic,
                 reference="Explain personal implementation, a trade-off, a concrete test and outcome.")
             state.asked.append(text)
-        elif not actions.ask_question(state, topic, adaptive=cmd.adaptive).startswith("Interview question"):
+        elif not actions.ask_question(state, topic, adaptive=cmd.adaptive, track=cmd.track,
+                                      project=cmd.project).startswith("Interview question"):
             raise ValueError("No unused question found. Try another topic.")
     elif a == "answer":
         if not text or not state.current_question:

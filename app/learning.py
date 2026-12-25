@@ -13,6 +13,7 @@ from bs4 import BeautifulSoup
 from . import config
 
 CATALOG_FILE = config.KB_DIR / "learning_resources.json"
+STUDY_GUIDES = json.loads((config.ROOT / "app" / "study_guides.json").read_text(encoding="utf8"))
 BROWSER_UA = {"User-Agent": ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) "
                              "Chrome/124.0 Safari/537.36"), "Accept-Language": "en-US,en;q=0.9"}
 TYPE_LABEL = {"roadmap": "Roadmap", "docs": "Docs", "tutorial": "Tutorial", "course": "Course", "interactive": "Practice",

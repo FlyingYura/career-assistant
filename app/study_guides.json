@@ -1,0 +1,70 @@
+{
+  "REST APIs": {
+    "note": "A retry after a timeout can repeat a write even when the client saw no response. Store a request identifier with the result and define how to handle a reused identifier with a different payload.",
+    "exercise": "Design a booking endpoint. Show request and response examples, then simulate a retry after a lost response."
+  },
+  "PostgreSQL": {
+    "note": "A composite index can support filtering and sorting together. Check whether the leading columns match actual filters. Compare estimated and actual rows before attributing a slow query to missing indexes.",
+    "exercise": "Seed a table of applications. Compare query plans for a user's newest applications before and after adding an index."
+  },
+  "Database design": {
+    "note": "Start with invariants. A foreign key protects referential integrity, while a unique constraint can prevent two rows representing the same booking. Document what happens on deletion.",
+    "exercise": "Model roles, candidates and applications. Demonstrate rejection of a duplicate application and an invalid reference."
+  },
+  "Redis": {
+    "note": "A cache may serve stale values after a database write. Decide how long stale data is acceptable, how updates invalidate keys and how the service behaves during a cache outage.",
+    "exercise": "Implement cache-aside lookup for a job listing. Show a hit, an update, and recovery when the cache fails."
+  },
+  "Testing": {
+    "note": "A unit test isolates a decision. An integration test checks a boundary such as a database transaction. A browser test verifies the workflow the user actually sees.",
+    "exercise": "Test a filter using a unit case, an API case and a browser case. Explain which failure each can detect."
+  },
+  "TypeScript": {
+    "note": "A discriminated union can represent idle, loading, success and failure separately. Narrow on the tag before reading fields so invalid combinations are difficult to represent.",
+    "exercise": "Model a request as a tagged union. Render each state and show how an exhaustive check catches an added state."
+  },
+  "JavaScript": {
+    "note": "Older requests can finish after newer ones. Associate each request with an identity and apply its result only while it remains current. Cancellation can reduce wasted work.",
+    "exercise": "Build a search box with delayed responses. Demonstrate that the last query wins even if responses arrive out of order."
+  },
+  "CI/CD & DevOps": {
+    "note": "A reproducible release promotes the same tested artifact across environments. Record its version, health signals and the conditions that trigger rollback.",
+    "exercise": "Sketch a pipeline for a small API with a failing test, a release check and a rollback exercise."
+  },
+  "Algorithms & data structures": {
+    "note": "State an invariant before coding. For a sliding window with distinct values, the left boundary must never move backward. Test repeated values both inside and outside the current window.",
+    "exercise": "Implement a longest unique substring function. Trace the input abba and explain runtime and memory."
+  },
+  "System design & microservices": {
+    "note": "Start with a user operation, its latency target and the consistency it needs. Draw the simplest request path, then add queues or replicas only where they address a specific constraint.",
+    "exercise": "Design a notification service. Trace a successful send and a retry after a worker crashes. Explain duplicate handling."
+  },
+  "RAG": {
+    "note": "Separate retrieval from generation when evaluating answers. Label the relevant passage for each question and inspect whether it appears in the top results before judging the generated answer.",
+    "exercise": "Create five questions and supporting passages. Compare two chunk sizes and inspect one retrieval failure."
+  },
+  "LLMs": {
+    "note": "Fluency does not establish factual accuracy. Compare model outputs against a fixed rubric and include questions for which the supplied evidence is insufficient.",
+    "exercise": "Build a small evaluation set with known answers and unanswerable cases. Record unsupported claims and refusals separately."
+  },
+  "MLOps": {
+    "note": "Training and serving can diverge when feature transformations are implemented twice. Version preprocessing with the model and compare predictions on fixed examples across environments.",
+    "exercise": "Define a model release checklist. Simulate a missing feature and specify the monitoring signal and rollback trigger."
+  },
+  "Statistics": {
+    "note": "A single average may hide outliers or a shift in the population. Compare distributions and report sample sizes before interpreting a change as evidence of improvement.",
+    "exercise": "Compare median and mean response times before and after adding an outlier. Explain which measure better describes a typical user."
+  },
+  "Behavioral interview skills": {
+    "note": "Describe one real situation, your responsibility, the action you took and what changed. Separate your contribution from the team's. Use a concrete observation if no metric exists.",
+    "exercise": "Write a short conflict-resolution story. Identify your decision, its outcome and what you would change next time."
+  },
+  "Git & GitHub": {
+    "note": "A project walkthrough is strongest when it traces a feature from a user action through code to a test. Name the file or component and distinguish existing behavior from planned work.",
+    "exercise": "Pick one repository feature. Trace its entry point, implementation and test, then explain one design trade-off."
+  },
+  "English": {
+    "note": "A concise spoken answer can start with the conclusion, explain one reason and end with an example. Pauses between these parts help the listener follow a complicated technical point.",
+    "exercise": "Record a one-minute explanation of a project for a recruiter. Rewrite two technical terms in plain language and try again."
+  }
+}

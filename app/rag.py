@@ -13,7 +13,7 @@ from langchain_core.documents import Document
 from langchain_core.embeddings import Embeddings
 from langchain_text_splitters import MarkdownHeaderTextSplitter, RecursiveCharacterTextSplitter
 
-from . import config, llm
+from . import config, interviews, learning, llm
 
 STOPWORDS = {"the", "a", "an", "of", "and", "or", "in", "to", "with", "for", "is", "on", "at", "by", "as",
              "are", "be", "it", "this", "that", "from", "you", "your", "i", "we", "what", "how", "do", "does"}
@@ -72,7 +72,12 @@ def _read_pdf(path) -> str:
 
 
 def load_documents() -> list[Document]:
-    docs = []
+    docs = [Document(page_content=path.read_text(encoding="utf8"),
+                     metadata={"source": path.name, "kb": "interview", "ext": ".md", "shared": True})
+            for path in sorted(interviews.BANK.glob("*.md")) if path.stem not in ("github", "vacancy")]
+    for topic, guide in learning.STUDY_GUIDES.items():
+        docs.append(Document(page_content=f"## {topic}\n{guide['note']}\nPractice: {guide['exercise']}",
+                             metadata={"source": "study_guides.md", "kb": "interview", "ext": ".md", "shared": True}))
     for folder in KB_FOLDERS:
         base = config.kb_dir() / folder
         for path in sorted(base.rglob("*")):
@@ -140,8 +145,12 @@ class KnowledgeBase:
     def build(self, force: bool = False) -> int:
         chunks = split_documents(load_documents())
         embeddings, mode = self._embeddings()
-        signature = hashlib.sha1(("|".join(str(c.metadata) + c.page_content for c in chunks) + mode + str(getattr(embeddings, "dimension", ""))
-                                  + f"{config.CHUNK_SIZE}/{config.CHUNK_OVERLAP}").encode("utf-8")).hexdigest()[:10]
+        def fingerprint(parts):
+            contents = "|".join(str(c.metadata) + c.page_content for c in parts)
+            settings = mode + str(getattr(embeddings, "dimension", "")) + f"{config.CHUNK_SIZE}/{config.CHUNK_OVERLAP}"
+            return hashlib.sha1((contents + settings).encode("utf-8")).hexdigest()[:10]
+
+        signature = fingerprint(chunks)
 
         def open_store():
             return Chroma(collection_name=f"kb_{signature}", embedding_function=embeddings,
@@ -155,7 +164,8 @@ class KnowledgeBase:
             store, exists = open_store(), False
         if not exists and chunks:
             store.add_documents(chunks)
-        self.version = signature
+        # New shared materials must not invalidate personal plans or tailored documents.
+        self.version = fingerprint(c for c in chunks if not c.metadata.get("shared"))
         self.store, self.embedding_mode, self.chunk_count, self._chunks = store, mode, len(chunks), chunks
         return len(chunks)
 
