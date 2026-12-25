@@ -1,7 +1,7 @@
 import { useText } from "./i18n";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState, useRef } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { Mic, Volume2, Trash2, Upload, ArrowUpRight } from "lucide-react";
 import Markdown from "./components/Markdown";
 import * as api from "./api";
@@ -605,7 +605,8 @@ function Task({
 export function Learning({ run, state }: Props) {
   const t = useText();
 
-  const [topic, set] = useState("");
+  const [params] = useSearchParams();
+  const [topic, set] = useState(params.get("topic") || "");
   const [pace, schedule] = useState(state.weekly_topics || 2);
   return (
     <>

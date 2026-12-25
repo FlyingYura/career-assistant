@@ -10,6 +10,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { useText } from "./i18n";
+import { useMotion } from "./Experience";
 
 export type Listing = {
   rank: number;
@@ -207,6 +208,7 @@ export function FilterPanel({
   total: number;
 }) {
   const t = useText();
+  const { power } = useMotion();
   const allowUnknown = f.years < 11 || (f.salary > 0 && !f.disclosed);
   const cityList = useId();
   const update = (patch: Partial<Filters>) => set({ ...f, ...patch });
@@ -455,9 +457,7 @@ export function FilterPanel({
         className="primary show-jobs"
         onClick={() =>
           document.getElementById("results")?.scrollIntoView({
-            behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
-              ? "instant"
-              : "smooth",
+            behavior: power ? "smooth" : "instant",
           })
         }
       >

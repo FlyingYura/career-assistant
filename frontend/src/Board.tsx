@@ -16,6 +16,12 @@ import {
   Layers,
   ChartNoAxesColumn,
   CalendarDays,
+  Database,
+  CodeXml,
+  Container,
+  BrainCircuit,
+  Atom,
+  Braces,
 } from "lucide-react";
 import { lazy, Suspense } from "react";
 const StageChart = lazy(() => import("./StageChart"));
@@ -23,6 +29,49 @@ import Orbit from "./Orbit";
 import { Props, Job, stages, ranked, gaps } from "./model";
 
 const icons = [Bookmark, Send, MessagesSquare, Trophy];
+function SkillLinks({ topics }: { topics: string[] }) {
+  const t = useText();
+  const choices = Array.from(
+    new Set([
+      ...topics,
+      "Python",
+      "React",
+      "SQL",
+      "Docker",
+      "Machine Learning",
+    ]),
+  ).slice(0, 5);
+  return (
+    <section className="skill-links">
+      <h2>{t("Explore skills")}</h2>
+      <div className="row">
+        {choices.map((topic) => {
+          const Icon = /sql|database/i.test(topic)
+            ? Database
+            : /react/i.test(topic)
+              ? Atom
+              : /docker/i.test(topic)
+                ? Container
+                : /machine learning|ai\b/i.test(topic)
+                  ? BrainCircuit
+                  : /python/i.test(topic)
+                    ? Braces
+                    : CodeXml;
+          return (
+            <Link
+              key={topic}
+              to={"/learning?topic=" + encodeURIComponent(topic)}
+            >
+              <Icon />
+              {topic}
+              <ArrowUpRight />
+            </Link>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
 const today = () => new Date().toLocaleDateString("sv-SE");
 function Score({ job }: { job: Job }) {
   const t = useText();
@@ -73,13 +122,28 @@ export function Dashboard({
   const due = jobs.filter(
     (j) => j.reminder && j.reminder <= today() && j.stage !== "Closed",
   );
+  const upcoming = jobs
+    .flatMap((j) => {
+      const date = j.tracking?.interview_date;
+      return date && date >= today() && j.stage !== "Closed"
+        ? [{ j, date }]
+        : [];
+    })
+    .sort((a, b) => a.date.localeCompare(b.date))
+    .slice(0, 3);
   return (
     <>
       <section className="hero">
         <Orbit light={light} />
         <div className="hero-copy">
           <div className="kicker">
-            <span className="led" /> {t("PERSONAL WORKSPACE")} <i>/</i> 01
+            <span className="led" /> {t("PERSONAL WORKSPACE")}{" "}
+            {state.profile?.role && (
+              <>
+                <i>/</i>
+                {state.profile.role}
+              </>
+            )}
           </div>
           <h1>
             {t("Career dashboard")}
@@ -105,22 +169,24 @@ export function Dashboard({
           </div>
         </div>
       </section>
-      {suggestions}
       <div className="stats">
         {stages.slice(0, 4).map((stage, i) => {
           const Icon = icons[i];
+          const count = jobs.filter((j) => j.stage === stage).length;
           return (
             <Link to="/applications" key={stage}>
               <div>
                 <Icon />
                 {t(["Saved roles", "Applied", "Interviews", "Offers"][i])}
               </div>
-              <strong>
-                {String(jobs.filter((j) => j.stage === stage).length).padStart(
-                  2,
-                  "0",
-                )}
-              </strong>
+              <strong>{String(count).padStart(2, "0")}</strong>
+              <span className="stage-meter" aria-hidden="true">
+                <i
+                  style={{
+                    width: (100 * count) / Math.max(1, jobs.length) + "%",
+                  }}
+                />
+              </span>
               <ArrowUpRight />
             </Link>
           );
@@ -135,6 +201,29 @@ export function Dashboard({
           <CalendarDays /> {t("Follow up ·")} {j.vacancy.title} · {j.reminder}
         </button>
       ))}
+      {upcoming.length > 0 && (
+        <section className="panel agenda">
+          <h2>
+            <CalendarDays />
+            {t("Upcoming interviews")}
+          </h2>
+          {upcoming.map(({ j, date }) => (
+            <button
+              key={j.id}
+              className="jobrow"
+              onClick={() => run("select", { job: j.id }, "/applications")}
+            >
+              <div>
+                <b>{j.vacancy.title}</b>
+                <small>{j.vacancy.company}</small>
+              </div>
+              <time dateTime={date}>{date}</time>
+              <ChevronRight />
+            </button>
+          ))}
+        </section>
+      )}
+      {suggestions}
       <div className="grid overview">
         <section className="panel">
           <div className="row spread">
@@ -215,6 +304,12 @@ export function Dashboard({
           )}
         </section>
       </div>
+      <SkillLinks
+        topics={[
+          ...skills.map(([name]) => name),
+          ...state.projects.flatMap((p) => Object.keys(p.languages || {})),
+        ]}
+      />
       <footer className="row spread mono">
         <span>{t("CC / WORKSPACE")}</span>
         <span>

@@ -1,0 +1,128 @@
+{
+  "Appearance": ["Оформлення", "Darstellung", "Apariencia", "Wygląd"],
+  "Dark": ["Темна", "Dunkel", "Oscuro", "Ciemny"],
+  "Light": ["Світла", "Hell", "Claro", "Jasny"],
+  "System": ["Системна", "System", "Sistema", "Systemowy"],
+  "Accent color": [
+    "Акцентний колір",
+    "Akzentfarbe",
+    "Color de acento",
+    "Kolor akcentu"
+  ],
+  "Mint": ["М’ятний", "Minze", "Menta", "Miętowy"],
+  "Ice": ["Крижаний", "Eis", "Hielo", "Lodowy"],
+  "Iris": ["Ірис", "Iris", "Iris", "Irys"],
+  "Amber": ["Бурштиновий", "Bernstein", "Ámbar", "Bursztynowy"],
+  "Animation intensity": [
+    "Інтенсивність анімації",
+    "Animationsintensität",
+    "Intensidad de animación",
+    "Intensywność animacji"
+  ],
+  "Reduce motion": [
+    "Зменшити рух",
+    "Bewegung reduzieren",
+    "Reducir movimiento",
+    "Ogranicz ruch"
+  ],
+  "ASCII particles": [
+    "ASCII-частинки",
+    "ASCII-Partikel",
+    "Partículas ASCII",
+    "Cząsteczki ASCII"
+  ],
+  "High contrast": [
+    "Висока контрастність",
+    "Hoher Kontrast",
+    "Alto contraste",
+    "Wysoki kontrast"
+  ],
+  "Reduced motion is enabled on this device.": [
+    "На пристрої ввімкнено зменшення руху.",
+    "Bewegung ist auf diesem Gerät reduziert.",
+    "El movimiento reducido está activado en este dispositivo.",
+    "Na urządzeniu włączono ograniczenie ruchu."
+  ],
+  "Loading workspace": [
+    "Завантаження робочого простору",
+    "Arbeitsbereich wird geladen",
+    "Cargando espacio de trabajo",
+    "Ładowanie obszaru roboczego"
+  ],
+  "Skip to content": [
+    "Перейти до вмісту",
+    "Zum Inhalt",
+    "Saltar al contenido",
+    "Przejdź do treści"
+  ],
+  "Navigation": ["Навігація", "Navigation", "Navegación", "Nawigacja"],
+  "Command palette": [
+    "Палітра команд",
+    "Befehlspalette",
+    "Paleta de comandos",
+    "Paleta poleceń"
+  ],
+  "Search commands or roles": [
+    "Пошук команд або вакансій",
+    "Befehle oder Stellen suchen",
+    "Buscar comandos o vacantes",
+    "Szukaj poleceń lub ofert"
+  ],
+  "Commands": ["Команди", "Befehle", "Comandos", "Polecenia"],
+  "No matching commands": [
+    "Команд не знайдено",
+    "Keine passenden Befehle",
+    "No hay comandos coincidentes",
+    "Brak pasujących poleceń"
+  ],
+  "Navigate": ["Навігація", "Navigieren", "Navegar", "Nawigacja"],
+  "Select": ["Вибрати", "Auswählen", "Seleccionar", "Wybierz"],
+  "Find vacancies": [
+    "Знайти вакансії",
+    "Stellen finden",
+    "Buscar vacantes",
+    "Znajdź oferty"
+  ],
+  "Résumé editor": [
+    "Редактор резюме",
+    "Lebenslauf bearbeiten",
+    "Editor de CV",
+    "Edytor CV"
+  ],
+  "Manage repositories": [
+    "Керувати репозиторіями",
+    "Repositorys verwalten",
+    "Gestionar repositorios",
+    "Zarządzaj repozytoriami"
+  ],
+  "Start interview": [
+    "Почати співбесіду",
+    "Interview starten",
+    "Iniciar entrevista",
+    "Rozpocznij rozmowę"
+  ],
+  "Application tracker": [
+    "Відстеження заявок",
+    "Bewerbungen verfolgen",
+    "Seguimiento de solicitudes",
+    "Śledzenie zgłoszeń"
+  ],
+  "Preferences": [
+    "Налаштування",
+    "Einstellungen",
+    "Preferencias",
+    "Preferencje"
+  ],
+  "Explore skills": [
+    "Розвивайте навички",
+    "Fähigkeiten entdecken",
+    "Explorar habilidades",
+    "Odkryj umiejętności"
+  ],
+  "Möbius strip. Drag or use arrow keys to rotate.": [
+    "Стрічка Мебіуса. Перетягніть або обертайте стрілками.",
+    "Möbiusband. Zum Drehen ziehen oder Pfeiltasten verwenden.",
+    "Banda de Möbius. Arrastra o usa las flechas para girar.",
+    "Wstęga Möbiusa. Obracaj przeciągając lub strzałkami."
+  ]
+}

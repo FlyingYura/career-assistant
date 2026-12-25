@@ -1,12 +1,15 @@
 import { useText } from "./i18n";
 import { useEffect, useRef, useState } from "react";
 import { Pause, Play, RotateCcw } from "lucide-react";
+import { useMotion } from "./Experience";
+import { Field } from "./Field";
 
 // A single half twist joins (u + 2π, v) to (u, -v). The edge closes after two laps.
 const vertex = `
 attribute vec3 seed;
 uniform vec2 size;
 uniform vec2 angle;
+uniform vec3 accent;
 uniform float time, light, scale;
 varying vec4 ink;
 mat2 turn(float a){ return mat2(cos(a),sin(a),-sin(a),cos(a)); }
@@ -33,9 +36,9 @@ void main(){
  float strand=pow(.5+.5*cos(v*44.),5.);
  float glint=pow(.5+.5*cos(2.*u-time*.9+v*cos(.5*u)*3.),9.);
  float brightness=.13+.48*near+.15*strand+.19*glint+.42*rim;
- vec3 base=mix(vec3(.015,.36,.44),vec3(.45,.98,.91),near);
- base+=glint*.17+rim*.26;
- ink=vec4(mix(base,vec3(.008,.29,.32),light),brightness*(.25+.65*abs(r)));
+ vec3 base=mix(accent*.36,accent,near);
+ base+=glint*.21+rim*.38;
+ ink=vec4(mix(base,accent*.78,light),brightness*(.29+.65*abs(r)));
  if(r<0.) ink.a=pow(abs(r),3.)*.76;
  gl_PointSize=scale*(r<0.? .8+abs(r)*1.1 : (.76+near*.85+glint*.4+rim*.45)*(.74+.52*r));
  gl_Position=vec4(p.xy*z*vec2(size.y/size.x,1.)*.70,0.,1.);
@@ -52,15 +55,19 @@ export default function Orbit({ light }: { light: boolean }) {
   const t = useText();
 
   const canvas = useRef<HTMLCanvasElement>(null);
-  const [paused, pause] = useState(
-    () => matchMedia("(prefers-reduced-motion: reduce)").matches,
-  );
+  const { power, color } = useMotion();
+  const [frozen, pause] = useState(false);
+  const paused = frozen || power === 0;
+  const [fallback, setFallback] = useState(false);
   const [reset, resetScene] = useState(0);
   const pose = useRef({ time: 0, x: 0, y: 0 });
   useEffect(() => {
     const el = canvas.current!,
       gl = el.getContext("webgl", { alpha: true, antialias: false });
-    if (!gl) return;
+    if (!gl) {
+      setFallback(true);
+      return;
+    }
     const program = gl.createProgram()!;
     function shader(type: number, source: string) {
       const sh = gl!.createShader(type)!;
@@ -94,24 +101,39 @@ export default function Orbit({ light }: { light: boolean }) {
     gl.enableVertexAttribArray(seed);
     gl.vertexAttribPointer(seed, 3, gl.FLOAT, false, 0, 0);
     gl.enable(gl.BLEND);
-    gl.blendFunc(gl.SRC_ALPHA, light ? gl.ONE_MINUS_SRC_ALPHA : gl.ONE);
+    if (light)
+      gl.blendFuncSeparate(
+        gl.SRC_ALPHA,
+        gl.ONE_MINUS_SRC_ALPHA,
+        gl.ONE,
+        gl.ONE_MINUS_SRC_ALPHA,
+      );
+    else gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
     const param = (name: string) => gl.getUniformLocation(program, name);
     const angle = param("angle"),
       time = param("time"),
       size = param("size"),
       scale = param("scale");
     gl.uniform1f(param("light"), Number(light));
+    gl.uniform3fv(
+      param("accent"),
+      color
+        .slice(1)
+        .match(/../g)!
+        .map((hex) => parseInt(hex, 16) / 255),
+    );
     const p = pose.current;
     let x = p.x,
       y = p.y,
       last = 0,
-      frame = 0;
+      frame = 0,
+      visible = true;
     function draw(now: number) {
-      if (!gl) return;
-      if (!paused) p.time += Math.min(0.05, (now - last) / 1000);
+      if (!gl || !visible || document.hidden) return;
+      if (!paused) p.time += Math.min(0.05, (now - last) / 1000) * power * 1.4;
       last = now;
-      p.x += (x - p.x) * 0.1;
-      p.y += (y - p.y) * 0.1;
+      p.x += (x - p.x) * (paused ? 1 : 0.1);
+      p.y += (y - p.y) * (paused ? 1 : 0.1);
       gl.clear(gl.COLOR_BUFFER_BIT);
       gl.uniform2f(angle, p.x, p.y);
       gl.uniform1f(time, p.time);
@@ -136,20 +158,48 @@ export default function Orbit({ light }: { light: boolean }) {
       refresh();
     });
     resize.observe(el);
+    const observer = new IntersectionObserver((entries) => {
+      visible = entries[0].isIntersecting;
+      refresh();
+    });
+    observer.observe(el);
+    el.onkeydown = (e) => {
+      const step = 0.16;
+      switch (e.key) {
+        case "ArrowLeft":
+          x -= step;
+          break;
+        case "ArrowRight":
+          x += step;
+          break;
+        case "ArrowUp":
+          y -= step;
+          break;
+        case "ArrowDown":
+          y += step;
+          break;
+        default:
+          return;
+      }
+      e.preventDefault();
+      refresh();
+    };
     el.onpointerdown = (e) => el.setPointerCapture(e.pointerId);
     el.onpointermove = (e) => {
       if (e.buttons) {
         x += e.movementX * 0.009;
         y += e.movementY * 0.009;
       } else if (!paused) {
-        x = (e.offsetX / el.clientWidth - 0.5) * 0.55;
-        y = (e.offsetY / el.clientHeight - 0.5) * 0.55;
+        x = (e.offsetX / el.clientWidth - 0.5) * power * 0.8;
+        y = (e.offsetY / el.clientHeight - 0.5) * power * 0.8;
       }
       refresh();
     };
     document.addEventListener("visibilitychange", refresh);
     return () => {
       resize.disconnect();
+      observer.disconnect();
+      el.onkeydown = null;
       document.removeEventListener("visibilitychange", refresh);
       cancelAnimationFrame(frame);
       el.onpointermove = null;
@@ -157,31 +207,43 @@ export default function Orbit({ light }: { light: boolean }) {
       gl.deleteBuffer(buf);
       gl.deleteProgram(program);
     };
-  }, [paused, light, reset]);
+  }, [paused, light, reset, power, color]);
   return (
-    <div className="orbit">
-      <canvas
-        ref={canvas}
-        aria-label="Interactive Möbius strip, drag to rotate"
-      />
-      <div className="scene-control">
-        <span>{t("DRAG TO ROTATE")}</span>
-        <button
-          aria-label={t("Reset rotation")}
-          onClick={() => {
-            pose.current = { time: 0, x: 0, y: 0 };
-            resetScene(reset + 1);
-          }}
-        >
-          <RotateCcw />
-        </button>
-        <button
-          aria-label={paused ? t("Play motion") : t("Pause motion")}
-          onClick={() => pause(!paused)}
-        >
-          {paused ? <Play /> : <Pause />}
-        </button>
+    <>
+      <Field paused={paused} />
+      <div className={"orbit" + (fallback ? " no-webgl" : "")}>
+        <div className="reticle" aria-hidden="true">
+          <i />
+          <i />
+          <i />
+        </div>
+        <canvas
+          ref={canvas}
+          tabIndex={fallback ? -1 : 0}
+          aria-label={t("Möbius strip. Drag or use arrow keys to rotate.")}
+        />
+        {!fallback && (
+          <div className="scene-control">
+            <span>{t("DRAG TO ROTATE")}</span>
+            <button
+              aria-label={t("Reset rotation")}
+              onClick={() => {
+                pose.current = { time: 0, x: 0, y: 0 };
+                resetScene(reset + 1);
+              }}
+            >
+              <RotateCcw />
+            </button>
+            <button
+              disabled={!power}
+              aria-label={paused ? t("Play motion") : t("Pause motion")}
+              onClick={() => pause(!paused)}
+            >
+              {paused ? <Play /> : <Pause />}
+            </button>
+          </div>
+        )}
       </div>
-    </div>
+    </>
   );
 }

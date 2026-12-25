@@ -32,6 +32,23 @@ Career Copilot gives each Firebase account its own local job search workspace. S
 
 *Screenshots use fictional application data. Select a screenshot to see the full layout.*
 
+### Navigate and personalize your workspace
+
+Press **Ctrl + K** (Windows/Linux) or **⌘ + K** (Mac), or tap the search icon in the header. Type a role, company or command, then use **↑ / ↓** and **Enter** to open it. **Esc** closes the palette.
+
+| Command | Destination |
+| --- | --- |
+| `/discover` | Vacancy search |
+| `/resume` | Résumé editor |
+| `/interview` | Start or resume an interview |
+| `/github` | Repository library |
+| `/applications` | Application tracker |
+| `/settings` | Preferences and appearance |
+
+In **Settings → Appearance**, choose a theme, accent color, contrast and animation intensity. Preferences stay in this browser. The device’s reduced-motion setting takes priority.
+
+On the dashboard, drag the Möbius strip or focus it and use the arrow keys. Select a technology under **Explore skills** to prefill the learning roadmap. The shortcuts prioritize skill gaps and repository languages, then offer common study topics.
+
 ### Try a first application
 
 1. **Library** — Upload a résumé as Markdown, plain text or PDF. You can try the [sample résumé](examples/candidate/resume.md) first. Select up to 15 public GitHub repositories to inspect their READMEs, dependencies and source files.

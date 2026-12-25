@@ -1,4 +1,12 @@
 import { Language, locale, useText } from "./i18n";
+import Commands from "./Commands";
+import {
+  Appearance,
+  Motion,
+  Skeleton,
+  useAppearance,
+  useInteractions,
+} from "./Experience";
 import { lazy, Suspense, useCallback, useEffect, useState } from "react";
 import * as api from "./api";
 import Chat from "./components/Chat.jsx";
@@ -12,6 +20,7 @@ import {
 import { useQuery } from "@tanstack/react-query";
 import {
   Terminal,
+  Search,
   Plus,
   Sun,
   Moon,
@@ -88,10 +97,17 @@ export default function App({ user, logout, GithubLink }) {
   const [panel, open] = useState("");
   const [source, setSource] = useState("");
   const [error, fail] = useState("");
-  const [light, theme] = useState(localStorage.theme === "light");
+  const settings = useAppearance();
+  const { light, color, prefs, power } = settings;
   const [menu, toggle] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
+  const { shell, dialog } = useInteractions(
+    location.pathname,
+    appState.onboarded !== undefined,
+    power,
+    panel,
+  );
   const page = location.pathname.toLowerCase().replace(/\/$/, "");
   const showVacancyControls = ![
     "/discover",
@@ -127,8 +143,21 @@ export default function App({ user, logout, GithubLink }) {
   }, [location]);
   useEffect(() => {
     const handler = (e) => {
+      if (
+        (e.ctrlKey || e.metaKey) &&
+        e.key.toLowerCase() === "k" &&
+        !e.altKey
+      ) {
+        e.preventDefault();
+        if (!e.repeat) {
+          toggle(false);
+          open((value) => (value === "commands" ? "" : "commands"));
+        }
+      }
       if (e.key === "Escape") {
         open("");
+        if (document.querySelector("nav.shown"))
+          document.querySelector(".bar .mobile")?.focus();
         toggle(false);
       }
     };
@@ -313,335 +342,409 @@ export default function App({ user, logout, GithubLink }) {
   };
   return (
     <Language.Provider value={appState.language}>
-      <div className={"shell " + (light ? "light" : "")}>
-        <header>
-          <div className="wrap bar">
-            <NavLink to="/" className="brand">
-              <i>
-                <b />
-                <b />
-                <b />
-              </i>
-              Career Copilot
-            </NavLink>
-            <nav className={menu ? "shown" : ""}>
-              {pages.map((p) => (
-                <NavLink key={p} to={route(p)}>
-                  {t(p)}
-                </NavLink>
-              ))}
-            </nav>
-            <div className="row tight">
-              <button
-                className="icon"
-                aria-label={t("Change theme")}
-                onClick={() => {
-                  localStorage.theme = light ? "dark" : "light";
-                  theme(!light);
-                }}
-              >
-                {light ? <Moon /> : <Sun />}
-              </button>
-              <button
-                className="icon"
-                aria-label={t("Settings")}
-                onClick={() => open("settings")}
-              >
-                <Settings />
-              </button>
-              <button
-                className="icon mobile"
-                aria-label={t("Menu")}
-                onClick={() => toggle(!menu)}
-              >
-                <Menu />
-              </button>
-              <button
-                className="assistant"
-                aria-label={t("Open assistant")}
-                onClick={() => open("chat")}
-              >
-                <Terminal /> <span>{t("Assistant")}</span>
-              </button>
-            </div>
-          </div>
-        </header>
-        <div className="wrap content" key={location.pathname}>
-          {location.pathname !== "/" && (
-            <div className="row spread context">
-              <span className="mono">
-                {t("WORKSPACE /")}{" "}
-                {t(
-                  pages.find((p) => route(p) === location.pathname) ||
-                    "Overview",
-                ).toUpperCase()}
-              </span>
-              {showVacancyControls && (
-                <div className="row">
-                  {job && (
-                    <select
-                      aria-label={t("Active vacancy")}
-                      value={job.id}
-                      onChange={(e) => run("select", { job: e.target.value })}
-                    >
-                      {appState.jobs.map((j) => (
-                        <option key={j.id} value={j.id}>
-                          {j.vacancy.title} · {j.vacancy.company || j.created}
-                        </option>
-                      ))}
-                    </select>
-                  )}
-                  {showAddVacancy && (
-                    <button className="primary" onClick={add}>
-                      <Plus />
-                      {t("Add vacancy")}
-                    </button>
-                  )}
-                </div>
-              )}
-            </div>
-          )}
-          {appState.onboarded !== undefined && (
-            <Routes>
-              <Route
-                path="/"
-                element={
-                  <Dashboard
-                    suggestions={
-                      <Suggestions
-                        {...props}
-                        sessionId={sessionId}
-                        busy={busy}
-                      />
-                    }
-                    {...props}
-                    light={light}
-                    assistant={() => open("chat")}
-                    chooseProjects={
-                      githubId ? () => navigate("/library") : undefined
-                    }
-                    status={status}
-                  />
-                }
-              />
-              <Route
-                path="/discover"
-                element={
-                  <Suspense fallback={<p role="status">{t("Searching…")}</p>}>
-                    <Discover
-                      sessionId={sessionId}
-                      {...props}
-                      busy={busy}
-                      save={(url) =>
-                        perform(async () => {
-                          const result = await api.loadVacancy(sessionId, url);
-                          if (result.failures?.length)
-                            throw new Error(result.failures[0].error);
-                          setAppState(result);
-                        })
-                      }
-                    />
-                  </Suspense>
-                }
-              />
-              <Route path="/vacancies" element={<Vacancies {...props} />} />
-              <Route
-                path="/applications"
-                element={<Applications {...props} />}
-              />
-              <Route path="/documents" element={<Documents {...props} />} />
-              <Route path="/interview" element={<Interview {...props} />} />
-              <Route path="/learning" element={<Learning {...props} />} />
-              <Route
-                path="/profile"
-                element={
-                  <Profile
-                    {...props}
-                    sessionId={sessionId}
-                    kb={kb}
-                    refresh={refresh}
-                    githubId={githubId}
-                    user={user}
-                    busy={busy}
-                  />
-                }
-              />
-              <Route
-                path="/library"
-                element={
-                  <Library
-                    {...props}
-                    kb={kb}
-                    refresh={refresh}
-                    githubId={githubId}
-                    key={githubId}
-                  />
-                }
-              />
-              <Route
-                path="*"
-                element={<NavLink to="/">{t("Back to overview")}</NavLink>}
-              />
-            </Routes>
-          )}
-        </div>
-        {panel && (
-          <div
-            className={"shade " + panel}
-            onMouseDown={(e) => {
-              if (e.currentTarget === e.target) open("");
+      <Motion.Provider value={{ power, ascii: prefs.ascii, color }}>
+        <div
+          ref={shell}
+          className={"shell workspace " + (light ? "light" : "")}
+          data-motion={power > 0 ? "on" : "off"}
+          data-contrast={prefs.contrast}
+          style={{ "--accent": color, "--power": power }}
+        >
+          <a
+            className="skip-link"
+            href="#workspace"
+            onClick={(e) => {
+              e.preventDefault();
+              shell.current.querySelector("main").focus();
             }}
           >
-            <section
-              className="dialog"
-              role="dialog"
-              aria-modal="true"
-              aria-label={panel}
-            >
-              <div className="row spread">
-                <h2>
-                  {panel === "vacancy"
-                    ? t("Add vacancy")
-                    : panel === "chat"
-                      ? t("Copilot terminal")
-                      : t("Settings")}
-                </h2>
+            {t("Skip to content")}
+          </a>
+          <header>
+            <div className="wrap bar">
+              <NavLink to="/" className="brand">
+                <i>
+                  <b />
+                  <b />
+                  <b />
+                </i>
+                Career Copilot
+              </NavLink>
+              <nav
+                id="navigation"
+                aria-label={t("Navigation")}
+                className={menu ? "shown" : ""}
+              >
+                {pages.map((p) => (
+                  <NavLink key={p} to={route(p)}>
+                    {t(p)}
+                  </NavLink>
+                ))}
+              </nav>
+              <div className="row tight">
+                <button
+                  className="launcher"
+                  aria-label={t("Command palette")}
+                  aria-keyshortcuts="Control+k Meta+k"
+                  title={t("Command palette") + " (Ctrl + K)"}
+                  onClick={() => {
+                    toggle(false);
+                    open("commands");
+                  }}
+                >
+                  <Search />
+                  <kbd>
+                    {/Mac|iPhone|iPad/.test(navigator.platform)
+                      ? "⌘ K"
+                      : "Ctrl K"}
+                  </kbd>
+                </button>
+                <button
+                  className="icon theme-toggle"
+                  aria-label={t("Change theme")}
+                  onClick={() =>
+                    settings.update({ theme: light ? "dark" : "light" })
+                  }
+                >
+                  {light ? <Moon /> : <Sun />}
+                </button>
                 <button
                   className="icon"
-                  aria-label={t("Close")}
-                  onClick={() => open("")}
+                  aria-label={t("Settings")}
+                  onClick={() => open("settings")}
                 >
-                  <X />
+                  <Settings />
+                </button>
+                <button
+                  className="icon mobile"
+                  aria-label={t("Menu")}
+                  aria-expanded={menu}
+                  aria-controls="navigation"
+                  onClick={() => {
+                    toggle(!menu);
+                    if (!menu)
+                      requestAnimationFrame(() =>
+                        shell.current?.querySelector("nav a")?.focus(),
+                      );
+                  }}
+                >
+                  <Menu />
+                </button>
+                <button
+                  className="assistant"
+                  aria-label={t("Open assistant")}
+                  onClick={() => open("chat")}
+                >
+                  <Terminal /> <span>{t("Assistant")}</span>
                 </button>
               </div>
-              {panel === "chat" && (
-                <>
-                  <p>{job?.vacancy.title || "No active vacancy"}</p>
-                  <Chat
-                    messages={messages}
-                    busy={busy}
-                    status={status}
-                    onSend={send}
-                    onNewChat={() => run("reset")}
-                  />
-                </>
-              )}
-              {panel === "vacancy" && (
-                <form onSubmit={submit}>
-                  <p>
-                    {t(
-                      "Paste one or more job URLs, or separate full descriptions (80+ characters each) with --- on its own line.",
+            </div>
+          </header>
+          <main
+            id="workspace"
+            tabIndex={-1}
+            className="wrap content"
+            key={location.pathname}
+          >
+            {appState.onboarded === undefined && !initial.error && <Skeleton />}
+            {location.pathname !== "/" && (
+              <div className="row spread context">
+                <span className="mono">
+                  {t("WORKSPACE /")}{" "}
+                  {t(
+                    pages.find((p) => route(p) === location.pathname) ||
+                      "Overview",
+                  ).toUpperCase()}
+                </span>
+                {showVacancyControls && (
+                  <div className="row">
+                    {job && (
+                      <select
+                        aria-label={t("Active vacancy")}
+                        value={job.id}
+                        onChange={(e) => run("select", { job: e.target.value })}
+                      >
+                        {appState.jobs.map((j) => (
+                          <option key={j.id} value={j.id}>
+                            {j.vacancy.title} · {j.vacancy.company || j.created}
+                          </option>
+                        ))}
+                      </select>
                     )}
-                  </p>
-                  <textarea
-                    autoFocus
-                    required
-                    rows={9}
-                    aria-label={t("Vacancy source")}
-                    value={source}
-                    onChange={(e) => setSource(e.target.value)}
-                    placeholder={t("https://… or paste a job description")}
-                  />
-                  <button className="primary" disabled={busy || !source.trim()}>
-                    {source.match(/https?:\/\//g)?.length > 1 ||
-                    /^---$/m.test(source)
-                      ? t("Load vacancies")
-                      : t("Load vacancy")}{" "}
-                    <ArrowUpRight />
-                  </button>
-                </form>
-              )}
-              {panel === "settings" && (
-                <>
-                  <div className="row spread">
-                    <strong>{user.email || user.displayName}</strong>
-                    <button onClick={logout}>{t("Sign out")}</button>
+                    {showAddVacancy && (
+                      <button className="primary" onClick={add}>
+                        <Plus />
+                        {t("Add vacancy")}
+                      </button>
+                    )}
                   </div>
-                  <small>Firebase UID · {user.uid}</small>
-                  <GithubLink
-                    user={user}
-                    t={t}
-                    onLinked={(linkedUser) => {
-                      setGithubId(githubAccount(linkedUser));
-                      open("");
-                      navigate("/library");
-                    }}
-                  />
-                  <label>
-                    {t("Interface language")}
-                    <select
-                      value={appState.language}
-                      onChange={(e) =>
-                        run("language", { text: e.target.value })
+                )}
+              </div>
+            )}
+            {appState.onboarded !== undefined && (
+              <Routes>
+                <Route
+                  path="/"
+                  element={
+                    <Dashboard
+                      suggestions={
+                        <Suggestions
+                          {...props}
+                          sessionId={sessionId}
+                          busy={busy}
+                        />
                       }
-                    >
-                      {[
-                        "English",
-                        "Ukrainian",
-                        "German",
-                        "Spanish",
-                        "Polish",
-                      ].map((l) => (
-                        <option key={l} value={l}>
-                          {
-                            {
-                              English: "English",
-                              Ukrainian: "Українська",
-                              German: "Deutsch",
-                              Spanish: "Español",
-                              Polish: "Polski",
-                            }[l]
-                          }
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                  <p>
-                    {t(
-                      "The assistant and generated documents stay in English.",
-                    )}
-                  </p>
-                  <h3>{t("Local model")}</h3>
-                  <p>
-                    {status?.lmstudio
-                      ? status.model
-                      : status?.error || t("LM Studio unavailable")}
-                  </p>
-                  <p>
-                    {kb?.embedding} · {kb?.chunks || 0} {t("indexed chunks")}
-                  </p>
-                  <button
-                    onClick={() => {
-                      navigate("/library");
-                      open("");
-                    }}
-                  >
-                    {t("Manage knowledge base")}
-                  </button>
-                </>
-              )}
-            </section>
-          </div>
-        )}
-        {busy && (
-          <div className="working" role="status">
-            <LoaderCircle /> {t("Working…")}
-          </div>
-        )}
-        {(error || initial.error) && (
-          <div className="error" role="alert">
-            {error || t("Cannot reach the API. Start the backend and retry.")}
-            <button
-              onClick={() => {
-                fail("");
-                if (initial.error) initial.refetch();
+                      {...props}
+                      light={light}
+                      assistant={() => open("chat")}
+                      chooseProjects={
+                        githubId ? () => navigate("/library") : undefined
+                      }
+                      status={status}
+                    />
+                  }
+                />
+                <Route
+                  path="/discover"
+                  element={
+                    <Suspense fallback={<p role="status">{t("Searching…")}</p>}>
+                      <Discover
+                        sessionId={sessionId}
+                        {...props}
+                        busy={busy}
+                        save={(url) =>
+                          perform(async () => {
+                            const result = await api.loadVacancy(
+                              sessionId,
+                              url,
+                            );
+                            if (result.failures?.length)
+                              throw new Error(result.failures[0].error);
+                            setAppState(result);
+                          })
+                        }
+                      />
+                    </Suspense>
+                  }
+                />
+                <Route path="/vacancies" element={<Vacancies {...props} />} />
+                <Route
+                  path="/applications"
+                  element={<Applications {...props} />}
+                />
+                <Route path="/documents" element={<Documents {...props} />} />
+                <Route path="/interview" element={<Interview {...props} />} />
+                <Route path="/learning" element={<Learning {...props} />} />
+                <Route
+                  path="/profile"
+                  element={
+                    <Profile
+                      {...props}
+                      sessionId={sessionId}
+                      kb={kb}
+                      refresh={refresh}
+                      githubId={githubId}
+                      user={user}
+                      busy={busy}
+                    />
+                  }
+                />
+                <Route
+                  path="/library"
+                  element={
+                    <Library
+                      {...props}
+                      kb={kb}
+                      refresh={refresh}
+                      githubId={githubId}
+                      key={githubId}
+                    />
+                  }
+                />
+                <Route
+                  path="*"
+                  element={<NavLink to="/">{t("Back to overview")}</NavLink>}
+                />
+              </Routes>
+            )}
+          </main>
+          {panel && (
+            <div
+              className={"shade " + panel}
+              onMouseDown={(e) => {
+                if (e.currentTarget === e.target) open("");
               }}
             >
-              {error ? t("Dismiss") : t("Retry")}
-            </button>
-          </div>
-        )}
-      </div>
+              <section
+                key={panel}
+                ref={dialog}
+                className="dialog"
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="dialog-title"
+              >
+                <div className="row spread">
+                  <h2 id="dialog-title">
+                    {panel === "commands"
+                      ? t("Command palette")
+                      : panel === "vacancy"
+                        ? t("Add vacancy")
+                        : panel === "chat"
+                          ? t("Copilot terminal")
+                          : t("Settings")}
+                  </h2>
+                  <button
+                    className="icon"
+                    aria-label={t("Close")}
+                    onClick={() => open("")}
+                  >
+                    <X />
+                  </button>
+                </div>
+                {panel === "commands" && (
+                  <Commands
+                    open={open}
+                    state={appState}
+                    run={run}
+                    busy={busy}
+                    go={(to) => {
+                      open("");
+                      navigate(to);
+                    }}
+                  />
+                )}
+                {panel === "chat" && (
+                  <>
+                    <p>{job?.vacancy.title || "No active vacancy"}</p>
+                    <Chat
+                      messages={messages}
+                      busy={busy}
+                      status={status}
+                      onSend={send}
+                      onNewChat={() => run("reset")}
+                    />
+                  </>
+                )}
+                {panel === "vacancy" && (
+                  <form onSubmit={submit}>
+                    <p>
+                      {t(
+                        "Paste one or more job URLs, or separate full descriptions (80+ characters each) with --- on its own line.",
+                      )}
+                    </p>
+                    <textarea
+                      required
+                      rows={9}
+                      aria-label={t("Vacancy source")}
+                      value={source}
+                      onChange={(e) => setSource(e.target.value)}
+                      placeholder={t("https://… or paste a job description")}
+                    />
+                    <button
+                      className="primary"
+                      disabled={busy || !source.trim()}
+                    >
+                      {source.match(/https?:\/\//g)?.length > 1 ||
+                      /^---$/m.test(source)
+                        ? t("Load vacancies")
+                        : t("Load vacancy")}{" "}
+                      <ArrowUpRight />
+                    </button>
+                  </form>
+                )}
+                {panel === "settings" && (
+                  <>
+                    <div className="row spread">
+                      <strong>{user.email || user.displayName}</strong>
+                      <button onClick={logout}>{t("Sign out")}</button>
+                    </div>
+                    <small>Firebase UID · {user.uid}</small>
+                    <GithubLink
+                      user={user}
+                      t={t}
+                      onLinked={(linkedUser) => {
+                        setGithubId(githubAccount(linkedUser));
+                        open("");
+                        navigate("/library");
+                      }}
+                    />
+                    <label>
+                      {t("Interface language")}
+                      <select
+                        value={appState.language}
+                        onChange={(e) =>
+                          run("language", { text: e.target.value })
+                        }
+                      >
+                        {[
+                          "English",
+                          "Ukrainian",
+                          "German",
+                          "Spanish",
+                          "Polish",
+                        ].map((l) => (
+                          <option key={l} value={l}>
+                            {
+                              {
+                                English: "English",
+                                Ukrainian: "Українська",
+                                German: "Deutsch",
+                                Spanish: "Español",
+                                Polish: "Polski",
+                              }[l]
+                            }
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    <p>
+                      {t(
+                        "The assistant and generated documents stay in English.",
+                      )}
+                    </p>
+                    <Appearance settings={settings} />
+                    <h3>{t("Local model")}</h3>
+                    <p>
+                      {status?.lmstudio
+                        ? status.model
+                        : status?.error || t("LM Studio unavailable")}
+                    </p>
+                    <p>
+                      {kb?.embedding} · {kb?.chunks || 0} {t("indexed chunks")}
+                    </p>
+                    <button
+                      onClick={() => {
+                        navigate("/library");
+                        open("");
+                      }}
+                    >
+                      {t("Manage knowledge base")}
+                    </button>
+                  </>
+                )}
+              </section>
+            </div>
+          )}
+          {busy && (
+            <div className="working" role="status">
+              <LoaderCircle /> {t("Working…")}
+            </div>
+          )}
+          {(error || initial.error) && (
+            <div className="error" role="alert">
+              {error || t("Cannot reach the API. Start the backend and retry.")}
+              <button
+                onClick={() => {
+                  fail("");
+                  if (initial.error) initial.refetch();
+                }}
+              >
+                {error ? t("Dismiss") : t("Retry")}
+              </button>
+            </div>
+          )}
+        </div>
+      </Motion.Provider>
     </Language.Provider>
   );
 }
