@@ -2,7 +2,15 @@ import { useText } from "./i18n";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState, useRef } from "react";
 import { useSearchParams } from "react-router-dom";
-import { Mic, Volume2, Trash2, Upload, ArrowUpRight } from "lucide-react";
+import {
+  Mic,
+  Volume2,
+  Trash2,
+  Upload,
+  ArrowUpRight,
+  SlidersHorizontal,
+} from "lucide-react";
+import "./learning.css";
 import Markdown from "./components/Markdown";
 import * as api from "./api";
 import { Props, Job, Workspace } from "./model";
@@ -11,7 +19,8 @@ import { Export, asRows, sourceLine, rowText } from "./Export";
 import type { ResumeRow } from "./model";
 import { ResumeEditor } from "./ResumeEditor";
 import type { Template } from "./model";
-import { InterviewStats, Roadmap } from "./Progress";
+import { Assessment, InterviewStats, Roadmap, reasonText } from "./Progress";
+import "./interview.css";
 // Normalize both one-heading-per-project résumés and grouped project sections.
 function groupProjects(text: string, entries: string[]) {
   const parts = text.split(/(?=^##[ \t]+)/m);
@@ -474,77 +483,113 @@ function Confirm({ topic, run }: { topic: string; run: Props["run"] }) {
   );
 }
 
+type Lesson = NonNullable<Workspace["learning_plan"]>[number];
 function Task({
   item,
   state,
   run,
+  text,
+  set,
+  status,
+  pending,
 }: {
-  item: NonNullable<Workspace["learning_plan"]>[number];
+  item: Lesson;
   state: Workspace;
   run: Props["run"];
+  text: string;
+  set: (value: string) => void;
+  status: string;
+  pending: string;
 }) {
   const t = useText();
-
-  const topic = item.topic,
-    p = state.practice[topic],
-    checks = p?.checks || [];
-  const [text, set] = useState(p?.solution || "");
+  const { topic } = item;
+  const p = state.practice[topic],
+    checks = p?.checks ?? [];
+  const prompt = t("Paste your solution and test results for feedback");
   return (
-    <section className="panel task">
-      <h2>
-        {topic} <small>{checks.length}/3</small>
-      </h2>
-      <p>{item.reasons.join(" · ")}</p>
-      <progress value={checks.length} max={3} />
-      {item.assignment && <h3>{item.assignment}</h3>}
-      {item.resources.map((r) => (
-        <a
-          className="resource"
-          key={r.url}
-          href={r.url}
-          target="_blank"
-          rel="noreferrer"
-        >
-          {r.title}
-          <ArrowUpRight />
-        </a>
-      ))}
-      {[
-        "Study a resource",
-        "Build a working " + topic + " example",
-        "Test a failure case",
-      ].map((task) => (
-        <label className="check" key={task}>
-          <input
-            type="checkbox"
-            checked={checks.includes(task)}
-            onChange={(e) =>
-              run("task", {
-                topic,
-                checks: e.target.checked
-                  ? [...checks, task]
-                  : checks.filter((t) => t !== task),
-              })
-            }
-          />
-          {task.startsWith("Build a working ")
-            ? t("Build a working") + " " + topic
-            : t(task)}
-        </label>
-      ))}
+    <section
+      className="task study-task"
+      id="study-workspace"
+      tabIndex={-1}
+      onKeyDown={(e) => {
+        if (e.key === "Escape")
+          document
+            .querySelector<HTMLButtonElement>(".station[aria-expanded=true]")
+            ?.focus();
+      }}
+      aria-labelledby="study-topic"
+    >
+      <div className="study-caption">
+        <span>{t(status)}</span>
+        <span aria-live="polite">{checks.length}/3</span>
+      </div>
+      <h2 id="study-topic">{topic}</h2>
+      <p className="study-why">
+        {item.reasons.map((r) => reasonText(r, t)).join(" · ")}
+      </p>
+      {item.assignment && <p className="study-assignment">{item.assignment}</p>}
+      {item.resources.length > 0 && (
+        <div className="study-links">
+          <h3>{t("Resources")}</h3>
+          {item.resources.map((r) => (
+            <a
+              className="resource"
+              key={r.url}
+              href={r.url}
+              target="_blank"
+              rel="noreferrer"
+            >
+              {r.title}
+              <ArrowUpRight />
+            </a>
+          ))}
+        </div>
+      )}
+      <fieldset className="study-checks" aria-disabled={!!pending}>
+        <legend>{t("Checklist")}</legend>
+        {[
+          "Study a resource",
+          "Build a working " + topic + " example",
+          "Test a failure case",
+        ].map((task) => (
+          <label className="check" key={task}>
+            <input
+              type="checkbox"
+              checked={checks.includes(task)}
+              onChange={(e) =>
+                run("task", {
+                  topic,
+                  checks: e.target.checked
+                    ? [...checks, task]
+                    : checks.filter((c) => c !== task),
+                })
+              }
+            />
+            <span>
+              {task.startsWith("Build a working ")
+                ? t("Build a working example")
+                : t(task)}
+            </span>
+          </label>
+        ))}
+      </fieldset>
       <textarea
-        placeholder={t("Paste your solution and test results for feedback")}
+        aria-label={prompt}
+        placeholder={prompt}
+        rows={4}
         value={text}
         onChange={(e) => set(e.target.value)}
       />
-      <div className="row">
+      <div className="study-actions">
         <button
-          disabled={!text}
+          className="primary"
+          disabled={!!pending || !text.trim()}
           onClick={() => run("evaluate", { topic, text })}
         >
-          {t("Evaluate solution")}
+          {pending === "evaluate" ? t("Evaluating…") : t("Evaluate solution")}
         </button>
         <button
+          disabled={!!pending}
           onClick={() =>
             run(
               "question",
@@ -563,66 +608,185 @@ function Task({
         </button>
       </div>
       {p?.feedback && (
-        <>
+        <div className="study-feedback">
           <Markdown>{p.feedback}</Markdown>
           <Confirm topic={topic} run={run} />
-        </>
+        </div>
       )}
     </section>
   );
 }
-export function Learning({ run, state }: Props) {
-  const t = useText();
 
+export function Learning(props: Props) {
   const [params] = useSearchParams();
-  const [topic, set] = useState(params.get("topic") || "");
-  const [pace, schedule] = useState(state.weekly_topics || 2);
+  const requested = params.get("topic") || "";
   return (
-    <>
-      <h1>{t("Learning roadmap")}</h1>
-      <p>
-        {t(
-          "Build a plan from skill gaps and weak interview answers, or choose a topic.",
-        )}
-      </p>
-      <form
-        className="plan-controls actions"
-        onSubmit={(e) => {
-          e.preventDefault();
-          run("plan", { topic, weekly_topics: pace });
-        }}
-      >
-        <input
-          placeholder={t("Optional topic")}
-          value={topic}
-          onChange={(e) => set(e.target.value)}
-        />
-        <label className="weekly-pace">
-          <span>{t("Topics per week")}</span>
-          <select value={pace} onChange={(e) => schedule(+e.target.value)}>
-            {[1, 2, 3, 4, 5].map((n) => (
-              <option key={n}>{n}</option>
-            ))}
-          </select>
-        </label>
-        <button className="primary">{t("Build plan")}</button>
-      </form>
-      <Roadmap state={state} />
-      <div className="grid equal">
-        {state.learning_plan?.map((item, i) => (
-          <div id={"lesson-" + i} key={item.topic}>
-            <Task item={item} state={state} run={run} />
-          </div>
-        ))}
+    <Study
+      key={JSON.stringify([props.state.active, requested])}
+      {...props}
+      requested={requested}
+    />
+  );
+}
+function Study({ state, job, run, requested }: Props & { requested: string }) {
+  const t = useText();
+  const [topic, setTopic] = useState(requested);
+  const [pace, schedule] = useState(state.weekly_topics || 2);
+  const plan = state.learning_plan ?? [];
+  const done = (item: Lesson) =>
+    (state.practice[item.topic]?.checks?.length ?? 0) >= 3;
+  const current = plan.findIndex((item) => !done(item));
+  const start = current < 0 ? Math.max(plan.length - 1, 0) : current;
+  const [chosen, select] = useState(start);
+  const selected = plan[chosen] ? chosen : start;
+  const item = plan[selected];
+  const [drafts, write] = useState<Record<string, string>>({});
+  const [pending, wait] = useState("");
+  const [editing, edit] = useState(!!requested);
+  const submit: Props["run"] = async (action, data, to) => {
+    if (pending) return false;
+    wait(action);
+    try {
+      return await run(action, data, to);
+    } finally {
+      wait("");
+    }
+  };
+  // Pin the selected topic after rebuilding, even as checklist progress changes.
+  useEffect(() => {
+    if (chosen < 0) select(start);
+  }, [chosen, start]);
+  const controls = (
+    <form
+      className="plan-controls"
+      onSubmit={async (e) => {
+        e.preventDefault();
+        if (await submit("plan", { topic, weekly_topics: pace })) {
+          select(-1);
+          edit(false);
+        }
+      }}
+    >
+      <input
+        aria-label={t("Optional topic")}
+        placeholder={t("Optional topic")}
+        value={topic}
+        onChange={(e) => setTopic(e.target.value)}
+      />
+      <label className="weekly-pace">
+        <span>{t("Topics per week")}</span>
+        <select value={pace} onChange={(e) => schedule(+e.target.value)}>
+          {[1, 2, 3, 4, 5].map((n) => (
+            <option key={n}>{n}</option>
+          ))}
+        </select>
+      </label>
+      <button className={!item ? "primary" : ""} disabled={!!pending}>
+        {pending === "plan" ? t("Building plan…") : t("Build plan")}
+      </button>
+    </form>
+  );
+  return (
+    <div
+      className={"study " + (!item ? "study-empty" : "")}
+      aria-busy={!!pending}
+    >
+      <div className="study-head">
+        <div className="study-caption">
+          {item ? (
+            <span>
+              {current === -1
+                ? t("Roadmap complete")
+                : plan.filter(done).length +
+                  " / " +
+                  plan.length +
+                  " " +
+                  t(plan.length === 1 ? "topic complete" : "topics complete")}
+            </span>
+          ) : (
+            <span>{t("Learning")}</span>
+          )}
+          {item && (
+            <button
+              className="edit-plan"
+              aria-expanded={editing}
+              aria-controls="study-form"
+              onClick={() => edit(!editing)}
+            >
+              <SlidersHorizontal />
+              {t("Edit plan")}
+            </button>
+          )}
+        </div>
+        <h1>
+          {job?.vacancy.title
+            ? t("Your route to") + " " + job.vacancy.title
+            : t("Learning roadmap")}
+        </h1>
       </div>
-    </>
+      {current >= 0 && (selected !== current || current > 0) && (
+        <button
+          className="jump-study"
+          onClick={() =>
+            document
+              .querySelector<HTMLButtonElement>('.station[aria-current="step"]')
+              ?.click()
+          }
+        >
+          {t("Next up")} · {plan[current].topic} ↓
+        </button>
+      )}
+      <div id="study-form" hidden={!!item && !editing}>
+        <p>
+          {t(
+            "Build a plan from skill gaps and weak interview answers, or choose a topic.",
+          )}
+        </p>
+        {controls}
+      </div>
+      {item && (
+        <Roadmap
+          state={state}
+          current={current}
+          selected={selected}
+          select={select}
+        >
+          <Task
+            key={item.topic}
+            state={state}
+            item={item}
+            run={submit}
+            status={
+              done(item)
+                ? "Done"
+                : current === selected
+                  ? "You are here"
+                  : "Upcoming"
+            }
+            pending={pending}
+            text={
+              drafts[item.topic] ?? state.practice[item.topic]?.solution ?? ""
+            }
+            set={(value) => write((old) => ({ ...old, [item.topic]: value }))}
+          />
+        </Roadmap>
+      )}
+    </div>
   );
 }
 
 export function Interview({ state, run }: Props) {
+  return <InterviewSession key={state.active} state={state} run={run} />;
+}
+function InterviewSession({ state, run }: Pick<Props, "state" | "run">) {
+  const [pending, wait] = useState("");
+  const [result, show] = useState(false);
+  const header = useRef<HTMLHeadingElement>(null);
+  const field = useRef<HTMLInputElement>(null);
   const t = useText();
 
-  const [topic, setTopic] = useState(""),
+  const [appliedTopic, applyTopic] = useState(state.interview.topic || "");
+  const [topic, setTopic] = useState(appliedTopic),
     [answer, set] = useState(""),
     [voice, msg] = useState("");
   const [adaptive, adapt] = useState(true);
@@ -688,7 +852,11 @@ export function Interview({ state, run }: Props) {
         finish(
           e.error === "aborted"
             ? ""
-            : t("Microphone unavailable") + " · " + e.error,
+            : ["not-allowed", "service-not-allowed"].includes(e.error)
+              ? t(
+                  "Microphone blocked. Allow access in your browser or type your answer.",
+                )
+              : t("Microphone unavailable") + " · " + e.error,
         );
       };
       r.onend = () => {
@@ -729,117 +897,225 @@ export function Interview({ state, run }: Props) {
     msg("");
     start();
   }
-  return (
-    <>
-      <h1>{t("Mock interview")}</h1>
-      <InterviewStats
-        state={state}
-        practice={(value) => {
-          setTopic(value);
-          adapt(true);
-        }}
+  const locked = listening || !!pending;
+  const last =
+    result && !q
+      ? state.history.filter((h) => h.job === state.active).slice(-1)[0]
+      : undefined;
+  async function submit(action: "answer" | "question", target = topic.trim()) {
+    if (locked) return;
+    wait(action);
+    try {
+      if (
+        await run(
+          action,
+          action === "question"
+            ? { topic: target, adaptive }
+            : { text: answer },
+        )
+      ) {
+        if (action === "question") {
+          applyTopic(target);
+          setTopic(target);
+        }
+        show(action === "answer");
+        requestAnimationFrame(() => {
+          header.current?.focus({ preventScroll: true });
+          header.current?.scrollIntoView({ block: "nearest" });
+        });
+      }
+    } finally {
+      wait("");
+    }
+  }
+  const toggle = (
+    <label className="check">
+      <input
+        type="checkbox"
+        checked={adaptive}
+        onChange={(e) => adapt(e.target.checked)}
       />
-      <div className="grid">
-        <section className="panel">
-          <div className="row">
-            <input
-              value={topic}
-              onChange={(e) => setTopic(e.target.value)}
-              placeholder={t("Topic or automatic")}
-            />
-            <button
-              className="primary"
-              disabled={listening}
-              onClick={() => run("question", { topic, adaptive })}
+      {t("Adaptive follow-ups")}
+    </label>
+  );
+  const input = (
+    <input
+      ref={field}
+      disabled={locked}
+      value={topic}
+      onChange={(e) => setTopic(e.target.value)}
+      placeholder={t("Topic or automatic")}
+      aria-label={t("Topic or automatic")}
+    />
+  );
+  const next = (
+    <button
+      className={q ? "" : "primary"}
+      disabled={locked}
+      type={q ? "button" : "submit"}
+      onClick={q ? () => submit("question", appliedTopic) : undefined}
+    >
+      {pending === "question"
+        ? t("Loading question…")
+        : q
+          ? t("Skip question")
+          : t("Start interview")}
+    </button>
+  );
+  return (
+    <div className="iv">
+      <section aria-busy={!!pending}>
+        <h1>{t("Mock interview")}</h1>
+        {q ? (
+          <>
+            <div className="iv-kicker">
+              {[state.interview.topic, t(state.interview.mode || "Question")]
+                .filter(Boolean)
+                .join(" · ")}
+            </div>
+            <h2
+              className="iv-question"
+              tabIndex={-1}
+              data-extended={q.length > 300}
+              ref={header}
+              data-long={q.length > 130}
+              aria-live="polite"
             >
-              {q ? t("Skip question") : t("Start interview")}
-            </button>
-          </div>
-          <label className="check">
-            <input
-              type="checkbox"
-              checked={adaptive}
-              onChange={(e) => adapt(e.target.checked)}
-            />
-            {t("Adaptive follow-ups")}
-          </label>
-          {q && (
-            <>
-              <small>
-                {state.interview.topic} ·{" "}
-                {t(state.interview.mode || "Question")}
-              </small>
-              <h2>{q}</h2>
-              <div className="row">
-                {window.speechSynthesis && (
+              {q}
+            </h2>
+            <div className="iv-row iv-tools">
+              {window.speechSynthesis && (
+                <button
+                  disabled={locked}
+                  onClick={() => {
+                    speechSynthesis.cancel();
+                    const u = new SpeechSynthesisUtterance(q);
+                    u.lang = "en-US";
+                    speechSynthesis.speak(u);
+                  }}
+                >
+                  <Volume2 />
+                  {t("Read aloud")}
+                </button>
+              )}
+              {next}
+              <form
+                className="iv-topic-form"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  if (topic.trim() !== appliedTopic) submit("question");
+                }}
+              >
+                {input}
+                <button
+                  type="submit"
+                  disabled={locked || topic.trim() === appliedTopic}
+                >
+                  {t("Change topic")}
+                </button>
+              </form>
+            </div>
+            <div className="iv-editor">
+              {Speech && (
+                <div className="iv-audio">
                   <button
-                    onClick={() => {
-                      const u = new SpeechSynthesisUtterance(q);
-                      u.lang = "en-US";
-                      speechSynthesis.speak(u);
-                    }}
+                    disabled={!!pending}
+                    aria-pressed={listening}
+                    onClick={record}
                   >
-                    <Volume2 />
-                    {t("Read aloud")}
-                  </button>
-                )}
-                {Speech && (
-                  <button aria-pressed={listening} onClick={record}>
                     <Mic />
                     {listening ? t("Stop dictation") : t("Dictate")}
                   </button>
-                )}
-              </div>
-              <p>
-                {Speech
-                  ? t(
-                      "Browser dictation may send audio to your browser provider.",
-                    )
-                  : t("Dictation is unavailable in this browser.")}{" "}
-                {listening ? t("Listening…") : voice}
-              </p>
+                  <span className="iv-wave" aria-hidden="true">
+                    {Array.from({ length: 92 }, (_, i) => (
+                      <i
+                        key={i}
+                        style={{
+                          height:
+                            6 +
+                            Math.round(
+                              29 *
+                                Math.sin(i * 0.44) ** 2 *
+                                Math.cos(i * 0.09) ** 2,
+                            ) +
+                            "px",
+                          animationDelay: -i * 0.13 + "s",
+                        }}
+                      />
+                    ))}
+                  </span>
+                </div>
+              )}
+              <small role="status">
+                {!Speech
+                  ? t("Dictation is unavailable in this browser.")
+                  : voice ||
+                    (listening
+                      ? t("Listening…")
+                      : t(
+                          "Browser dictation may send audio to your browser provider.",
+                        ))}
+              </small>
               <textarea
-                rows={7}
+                aria-label={t("Your answer")}
+                rows={4}
                 placeholder={t("Your answer")}
-                readOnly={listening}
+                readOnly={locked}
                 value={answer}
                 onChange={(e) => set(e.target.value)}
               />
-              <button
-                disabled={listening || !answer.trim()}
-                onClick={() => run("answer", { text: answer })}
-              >
-                {t("Score answer")}
-              </button>
-            </>
-          )}
-        </section>
-        <section className="panel">
-          <h2>{t("Interview history")}</h2>
-          {!state.history.length && (
-            <p>{t("Scored answers and feedback will appear here.")}</p>
-          )}
-          {state.history
-            .map((h, i) => (
-              <details key={i} open={i === state.history.length - 1}>
-                <summary>
-                  {h.score}/10 · {h.question}
-                </summary>
-                <small>
-                  {state.jobs.find((j) => j.id === h.job)?.vacancy.title}
-                </small>
-                <small>
-                  {" "}
-                  · {h.topic} {h.at && new Date(h.at).toLocaleString()}
-                </small>
-                <p>{h.answer}</p>
-                <Markdown>{h.feedback}</Markdown>
-              </details>
-            ))
-            .reverse()}
-        </section>
-      </div>
-    </>
+              <div className="iv-row">
+                {toggle}
+                <button
+                  className="primary"
+                  disabled={locked || !answer.trim()}
+                  onClick={() => submit("answer")}
+                >
+                  {pending === "answer" ? t("Scoring…") : t("Score answer")}
+                </button>
+              </div>
+            </div>
+          </>
+        ) : (
+          <>
+            {last && (
+              <div className="iv-result">
+                <h2 ref={header} tabIndex={-1} aria-live="polite">
+                  <span>{last.score}/10</span> {last.question}
+                </h2>
+                <Assessment entry={last} />
+              </div>
+            )}
+            {!last && (
+              <p>
+                {t("Choose a topic or let the interviewer pick a question.")}
+              </p>
+            )}
+            <form
+              className="iv-row iv-start"
+              onSubmit={(e) => {
+                e.preventDefault();
+                submit("question");
+              }}
+            >
+              {input}
+              {toggle}
+              {next}
+            </form>
+          </>
+        )}
+      </section>
+      <InterviewStats
+        state={state}
+        disabled={locked}
+        practice={(value) => {
+          setTopic(value);
+          adapt(true);
+          field.current?.focus();
+          field.current?.scrollIntoView({ block: "center" });
+        }}
+      />
+    </div>
   );
 }
 

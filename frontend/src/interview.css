@@ -1,0 +1,355 @@
+.workspace main:has(> .iv) {
+  animation: none;
+  max-width: 1020px;
+  padding-top: clamp(28px, 3vw, 48px);
+}
+.iv {
+  --face: "Space Grotesk", Arial, sans-serif;
+  font: 15px/1.55 var(--mono);
+  overflow-wrap: anywhere;
+}
+.iv button {
+  border-radius: 24px;
+  min-height: 44px;
+  padding: 10px 19px;
+  box-shadow: none;
+  transform: none;
+  font-size: 14px;
+}
+.iv button[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--tint);
+  color: var(--accent);
+}
+.iv button svg {
+  width: 17px;
+}
+.workspace .iv h1,
+.workspace .iv h1[data-decode] {
+  font: 700 clamp(32px, 3vw, 42px)/1.15 var(--face);
+  letter-spacing: -0.05em;
+  color: var(--text);
+  margin: 0 0 26px;
+  min-height: 46px;
+}
+.workspace .iv:has(.iv-question, .iv-result) h1 {
+  font: 15px/44px var(--mono);
+  color: var(--muted);
+  letter-spacing: 0;
+  margin-bottom: 14px;
+}
+.iv h1[data-decode]::before {
+  display: none;
+}
+.iv h2 {
+  display: block;
+  letter-spacing: -0.035em;
+  margin: 0;
+  font: 700 28px/1.28 var(--face);
+  color: var(--text);
+}
+.iv h3 {
+  font: 700 18px/1.4 var(--face);
+  margin: 0 0 9px;
+}
+.iv .iv-question {
+  font-size: clamp(30px, 3vw, 42px);
+  line-height: 1.18;
+  overflow-wrap: anywhere;
+  margin: 10px 0 18px;
+  scroll-margin: 100px;
+  letter-spacing: -0.04em;
+  text-wrap: pretty;
+}
+.iv .iv-question[data-long="true"] {
+  font-size: clamp(23px, 2.25vw, 32px);
+  line-height: 1.32;
+}
+.iv-kicker,
+.iv-result h2 span,
+.rubric > div:nth-child(2) h3 {
+  color: var(--accent);
+}
+.iv-row,
+.iv-switch,
+.iv-audio {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.iv-row {
+  justify-content: space-between;
+}
+.iv-row input:not([type="checkbox"]) {
+  flex: 1;
+  max-width: 340px;
+  min-width: 175px;
+}
+.iv .iv-question[data-extended="true"] {
+  font-size: 20px;
+  line-height: 1.36;
+}
+.iv .iv-tools {
+  justify-content: flex-start;
+}
+.iv-topic-form {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1 1 380px;
+  max-width: 520px;
+  justify-content: flex-end;
+}
+.iv .iv-topic-form input:not([type="checkbox"]) {
+  min-width: 0;
+}
+.iv-start {
+  padding-top: 22px;
+  margin-top: 24px;
+  border-top: 2px solid var(--accent);
+}
+.iv .check {
+  margin: 0;
+  font-size: 14px;
+}
+.iv-editor {
+  padding: 20px 26px;
+  margin-top: 20px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+}
+.iv-audio {
+  flex-wrap: nowrap;
+  gap: 23px;
+  margin-bottom: 9px;
+}
+.iv-wave {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  overflow: hidden;
+  height: 40px;
+}
+.iv-wave i {
+  flex: 1 0 4px;
+  border-radius: 8px;
+  background: var(--line);
+}
+.iv-audio [aria-pressed="true"] + .iv-wave i {
+  background: var(--accent);
+}
+[data-motion="on"] .iv-audio [aria-pressed="true"] + .iv-wave i {
+  animation: iv-listen 750ms ease-in-out infinite alternate;
+}
+@keyframes iv-listen {
+  to {
+    transform: scaleY(calc(1 - 0.6 * var(--power)));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .iv .iv-wave i {
+    animation: none !important;
+  }
+}
+.iv small,
+.iv-stats > p,
+.iv > section > p,
+.iv-topic span {
+  color: var(--muted);
+  font: 14px/1.55 var(--mono);
+}
+.iv > section > p {
+  font: 500 19px/1.55 var(--face);
+}
+.iv textarea {
+  display: block;
+  background: none;
+  padding: 14px 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  margin: 14px 0;
+  font: 16px/1.6 var(--mono);
+}
+.iv :is(input, textarea)::placeholder {
+  color: var(--muted);
+}
+.iv-stats,
+.iv-stats > h2 {
+  margin-top: 56px;
+}
+.iv-stats > h2 {
+  margin-bottom: 20px;
+}
+.iv .metrics {
+  display: flex;
+  flex-wrap: wrap;
+  color: var(--muted);
+  font-size: 14px;
+  margin: 32px 0 52px;
+}
+.iv .metrics b small {
+  display: inline;
+  margin: 0;
+  letter-spacing: normal;
+}
+.iv .metrics b {
+  font: 700 clamp(30px, 3vw, 42px)/1.2 var(--face);
+  color: var(--text);
+}
+.iv-plot {
+  position: relative;
+  height: 155px;
+  margin: 0 10px 44px 34px;
+}
+.iv-plot svg {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+}
+.iv-plot span {
+  position: absolute;
+  width: 100%;
+  border-top: 1px solid var(--line);
+  text-indent: -32px;
+  line-height: 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+.iv-plot strong {
+  position: absolute;
+  transform: translate(-50%, -100%);
+  padding-bottom: 10px;
+  font-size: 14px;
+}
+.iv-plot strong:after {
+  content: "";
+  position: absolute;
+  bottom: -6px;
+  left: calc(50% - 6px);
+  height: 12px;
+  width: 12px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.iv-topic {
+  display: grid;
+  grid-template-columns: minmax(100px, auto) 1fr auto auto;
+  gap: 18px;
+  align-items: center;
+  margin: 14px 0;
+}
+.iv-topic progress {
+  width: 100%;
+  height: 9px;
+  accent-color: var(--accent);
+}
+.iv-stats details {
+  padding: 0 0 18px;
+  border-top: 1px solid var(--line);
+}
+.iv-stats summary {
+  font-size: 16px;
+  padding: 18px 0 0;
+  cursor: pointer;
+  color: var(--text);
+  line-height: 1.65;
+}
+.iv-stats summary::marker {
+  color: var(--accent);
+}
+.iv-stats details[open] summary {
+  padding-bottom: 16px;
+}
+.iv-stats details > h3 {
+  margin-top: 22px;
+}
+.iv .iv-response {
+  white-space: pre-wrap;
+  max-width: 72ch;
+}
+.iv-result h2 span {
+  display: block;
+  font-size: 40px;
+  margin-bottom: 12px;
+}
+.iv .rubric {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 22px;
+  margin: 24px 0;
+}
+.iv .rubric > div:nth-child(n + 3) {
+  grid-column: 1/-1;
+}
+.iv .rubric p {
+  margin: 4px 0;
+  color: var(--text);
+  max-width: 74ch;
+}
+.iv-extra {
+  padding-top: 15px;
+  border-top: 1px solid var(--line);
+}
+@media (max-width: 720px) {
+  .iv .iv-topic-form {
+    max-width: none;
+    flex-basis: 100%;
+    flex-wrap: wrap;
+  }
+  .iv .iv-topic-form input:not([type="checkbox"]) {
+    min-width: 150px;
+    max-width: none;
+  }
+  .iv .iv-tools {
+    justify-content: space-between;
+  }
+  .iv .iv-row {
+    gap: 10px;
+  }
+  .iv button {
+    padding: 10px 14px;
+    font-size: 13px;
+  }
+  .iv-editor {
+    padding: 16px;
+  }
+  .iv-editor .iv-row button,
+  .iv-start button,
+  .iv-start input:not([type="checkbox"]) {
+    width: 100%;
+    max-width: none;
+    flex: auto;
+  }
+  .iv-stats,
+  .iv-stats > h2 {
+    margin-top: 38px;
+  }
+  .iv .metrics {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  .iv-topic {
+    grid-template-columns: 1fr auto;
+    gap: 6px;
+  }
+  .iv-topic button {
+    grid-column: 2;
+    grid-row: 1/3;
+  }
+  .iv-topic progress {
+    grid-row: 3;
+    grid-column: 1/-1;
+  }
+  .iv .rubric {
+    grid-template-columns: 1fr;
+  }
+  .iv-plot strong {
+    font-size: 12px;
+  }
+}

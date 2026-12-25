@@ -1,0 +1,92 @@
+{
+  "Missing must-have": [
+    "Бракує обов’язкової навички",
+    "Anforderung fehlt",
+    "Falta un requisito",
+    "Brak wymaganej umiejętności"
+  ],
+  "Build a working example": [
+    "Створити робочий приклад",
+    "Ein funktionierendes Beispiel erstellen",
+    "Crear un ejemplo funcional",
+    "Zbuduj działający przykład"
+  ],
+  "topic complete": [
+    "тему завершено",
+    "Thema abgeschlossen",
+    "tema completado",
+    "temat ukończony"
+  ],
+  "Your route to": [
+    "Ваш шлях до",
+    "Dein Weg zu",
+    "Tu ruta hacia",
+    "Twoja droga do"
+  ],
+  "Edit plan": [
+    "Змінити план",
+    "Plan bearbeiten",
+    "Editar plan",
+    "Edytuj plan"
+  ],
+  "Resources": ["Матеріали", "Lernmaterial", "Recursos", "Materiały"],
+  "Checklist": [
+    "Список завдань",
+    "Checkliste",
+    "Lista de tareas",
+    "Lista zadań"
+  ],
+  "You are here": ["Ви тут", "Du bist hier", "Estás aquí", "Jesteś tutaj"],
+  "Upcoming": ["Попереду", "Demnächst", "Próximo", "Wkrótce"],
+  "Current": ["Зараз", "Aktuell", "Actual", "Teraz"],
+  "Done": ["Виконано", "Erledigt", "Completado", "Ukończono"],
+  "Building plan…": [
+    "Створюємо план…",
+    "Plan wird erstellt…",
+    "Creando plan…",
+    "Tworzenie planu…"
+  ],
+  "Evaluating…": ["Оцінюємо…", "Wird bewertet…", "Evaluando…", "Ocenianie…"],
+  "Missing must-have in this vacancy": [
+    "Бракує обов’язкової навички для вакансії",
+    "Erforderliche Fähigkeit fehlt",
+    "Falta un requisito de la oferta",
+    "Brak wymaganej umiejętności"
+  ],
+  "Only partially covered must-have": [
+    "Обов’язкова навичка підтверджена частково",
+    "Anforderung teilweise erfüllt",
+    "Requisito parcialmente cubierto",
+    "Częściowo spełnione wymaganie"
+  ],
+  "Missing nice-to-have": [
+    "Бракує бажаної навички",
+    "Wünschenswerte Fähigkeit fehlt",
+    "Falta una habilidad deseable",
+    "Brak dodatkowej umiejętności"
+  ],
+  "Partially covered nice-to-have": [
+    "Бажана навичка підтверджена частково",
+    "Wunschkriterium teilweise erfüllt",
+    "Habilidad deseable parcialmente cubierta",
+    "Częściowo spełnione dodatkowe wymaganie"
+  ],
+  "Career goal": [
+    "Кар’єрна ціль",
+    "Karriereziel",
+    "Objetivo profesional",
+    "Cel zawodowy"
+  ],
+  "Requested by you": [
+    "За вашим запитом",
+    "Von dir ausgewählt",
+    "Elegido por ti",
+    "Twój wybór"
+  ],
+  "Weak mock-interview answer": [
+    "Слабка відповідь на співбесіді",
+    "Schwache Interviewantwort",
+    "Respuesta débil en la entrevista",
+    "Słaba odpowiedź na rozmowie"
+  ]
+}
