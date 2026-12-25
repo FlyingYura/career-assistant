@@ -13,6 +13,7 @@ import "@fontsource/ibm-plex-mono/cyrillic-500.css";
 import "@fontsource/ibm-plex-mono/cyrillic-700.css";
 import "./styles.css";
 import "./experience.css";
+import "./navigation.css";
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>

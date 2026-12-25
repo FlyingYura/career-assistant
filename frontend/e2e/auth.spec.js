@@ -48,8 +48,11 @@ test("public sign-in, reset, registration, reload and sign-out", async ({
   await page.getByText("Create account").click();
   await login(page);
   await page.reload();
-  await page.getByLabel("Settings", { exact: true }).click();
+  await page.getByLabel("Account menu").click();
+  await page.getByRole("button", { name: "Settings" }).click();
   await expect(page.getByRole("button", { name: "Link GitHub" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await page.getByLabel("Account menu").click();
   await page.getByRole("button", { name: "Sign out" }).click();
   await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
   await expect(page.getByText("Add vacancy")).toHaveCount(0);

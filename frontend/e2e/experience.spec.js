@@ -18,7 +18,7 @@ test("keyboard commands and appearance persist across reloads", async ({
   await input.press("Escape");
   await expect(launcher).toBeFocused();
   await page.keyboard.press("Control+k");
-  await input.fill("/settings");
+  await input.fill("/appearance");
   await input.press("Enter");
   await page.getByRole("button", { name: "Iris" }).click();
   await page.getByLabel("Reduce motion").check();

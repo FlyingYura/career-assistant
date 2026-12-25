@@ -31,7 +31,7 @@ export async function login(page) {
   await page.getByLabel("Email", { exact: true }).fill("fixture@example.com");
   await page.getByLabel("Password", { exact: true }).fill("fixture-pass");
   await page.locator("form button").click();
-  await expect(page.getByLabel("Settings", { exact: true })).toBeVisible();
+  await expect(page.getByLabel("Account menu", { exact: true })).toBeVisible();
 }
 export const test = base.extend({
   page: async ({ page }, use) => {

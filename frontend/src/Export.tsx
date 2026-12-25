@@ -12,8 +12,13 @@ type Kind =
   | "link"
   | "salutation";
 type Block = { kind: Kind; value: string; label?: string };
-import type { Template } from "./model";
-type Props = { text: string; name: string; template?: Template };
+import type { Template, ResumeRow, Run } from "./model";
+type Props = {
+  text: string;
+  name: string;
+  template?: Template;
+  layout?: ResumeRow[] | null;
+};
 export function blocks(text: string, resume = true) {
   const rows: Block[] = [];
   const plain = (line: string) =>
@@ -75,31 +80,83 @@ export function blocks(text: string, resume = true) {
   return rows;
 }
 
-function Paper({ text, name, template = "Modern" }: Props) {
+export function asRows(text: string, resume = true): ResumeRow[] {
+  return blocks(text, resume).map(({ kind, label, value }) => ({
+    kind,
+    runs: [
+      ...(label ? [{ text: label, bold: true }] : []),
+      ...(value ? [{ text: value }] : []),
+    ],
+  }));
+}
+export const rowText = (row: ResumeRow) => row.runs.map((r) => r.text).join("");
+export const sourceLine = (row: ResumeRow) =>
+  ({
+    section: "## ",
+    project: "### ",
+    bullet: "- ",
+    name: "# ",
+    contact: "",
+    link: "",
+    body: "",
+    salutation: "",
+  })[row.kind] + rowText(row);
+export function runStyle(r: Run) {
+  return {
+    fontFamily: r.font,
+    fontSize: r.size ? r.size + "pt" : undefined,
+    color: r.color,
+    fontWeight: r.bold === undefined ? undefined : r.bold ? "bold" : "normal",
+    fontStyle: r.italic ? "italic" : undefined,
+    textDecoration: r.underline ? "underline" : undefined,
+  };
+}
+function Paper({ text, name, template = "Modern", layout }: Props) {
   return (
     <article
       className={"paper " + (name === "Resume" ? "cv " + template : "letter")}
     >
-      {blocks(text, name === "Resume").map(({ kind, value, label }, i) => (
-        <div className={kind} key={i}>
-          {label && <strong>{label}</strong>}
-          {kind === "link" ? <a href={value}>{value}</a> : value}
-        </div>
-      ))}
+      {(layout ?? asRows(text, name === "Resume")).map((row, i) => {
+        const children = row.runs.map((r, k) => (
+          <span key={k} style={runStyle(r)}>
+            {r.text}
+          </span>
+        ));
+        const url = rowText(row);
+        return (
+          <div
+            className={row.kind}
+            key={i}
+            style={{ textAlign: row.align, whiteSpace: "pre-wrap" }}
+          >
+            {row.kind === "link" && /^https?:\/\/\S+$/i.test(url) ? (
+              <a href={url}>{children}</a>
+            ) : children.length ? (
+              children
+            ) : (
+              <br />
+            )}
+          </div>
+        );
+      })}
     </article>
   );
 }
-export function Preview({ text, template }: Pick<Props, "text" | "template">) {
+export function Preview({
+  text,
+  template,
+  layout,
+}: Pick<Props, "text" | "template" | "layout">) {
   const t = useText();
 
   return (
     <details className="preview" open>
       <summary>{t("Document preview")}</summary>
-      <Paper name="Resume" text={text} template={template} />
+      <Paper name="Resume" text={text} template={template} layout={layout} />
     </details>
   );
 }
-export function Export({ text, name, template = "Modern" }: Props) {
+export function Export({ text, name, template = "Modern", layout }: Props) {
   const classic = template === "Classic",
     compact = template === "Compact";
   const accent = classic ? "242424" : compact ? "244C96" : "116660";
@@ -116,94 +173,103 @@ export function Export({ text, name, template = "Modern" }: Props) {
       BorderStyle,
       AlignmentType,
     } = await import("docx");
-    const children = blocks(text, name === "Resume").map(
-      ({ kind, value, label }) => {
-        const title = kind === "name",
-          section = kind === "section",
-          project = kind === "project",
-          link = kind === "link",
-          small = kind === "contact" || link;
-        const style = {
-          font: classic ? "Georgia" : compact ? "Arial" : "Calibri",
-          size: title
+    const children = (layout ?? asRows(text, name === "Resume")).map((row) => {
+      const { kind, align } = row,
+        value = rowText(row);
+      const title = kind === "name",
+        section = kind === "section",
+        project = kind === "project",
+        link = kind === "link",
+        small = kind === "contact" || link;
+      const style = {
+        font: classic ? "Georgia" : compact ? "Arial" : "Calibri",
+        size: title
+          ? compact
+            ? 36
+            : 46
+          : section || project
             ? compact
-              ? 36
-              : 46
-            : section || project
-              ? compact
-                ? 21
-                : 23
+              ? 21
+              : 23
+            : small
+              ? 19
+              : compact
+                ? 20
+                : 22,
+        color:
+          section || link
+            ? accent
+            : classic
+              ? "242424"
               : small
-                ? 19
-                : compact
-                  ? 20
-                  : 22,
-          color:
-            section || link
-              ? accent
-              : classic
-                ? "242424"
-                : small
-                  ? "435967"
-                  : "182D3A",
-          bold: title || section || project || kind === "salutation",
-        };
-        const run = new TextRun({
-          ...style,
-          text: section ? value.toUpperCase() : value,
-        });
-        return new Paragraph({
-          alignment:
-            classic && (title || small)
-              ? AlignmentType.CENTER
-              : AlignmentType.LEFT,
-          heading: title
-            ? HeadingLevel.TITLE
-            : section
-              ? HeadingLevel.HEADING_1
-              : project
-                ? HeadingLevel.HEADING_2
-                : undefined,
-          children: [
-            ...(label
-              ? [new TextRun({ ...style, bold: true, text: label })]
-              : []),
-            link
-              ? new ExternalHyperlink({ link: value, children: [run] })
-              : run,
-          ],
-          bullet: kind === "bullet" ? { level: 0 } : undefined,
-          indent: kind === "bullet" ? { left: 300, hanging: 250 } : undefined,
-          keepNext: title || section || project || link,
-          keepLines: small || kind === "bullet",
-          widowControl: true,
-          border:
-            section && !compact
-              ? {
-                  bottom: {
-                    color: classic ? "515151" : "BCD6D4",
-                    style: BorderStyle.SINGLE,
-                    size: 6,
-                    space: 3,
-                  },
-                }
-              : { bottom: { style: BorderStyle.NONE } },
-          spacing: {
-            before: section
+                ? "435967"
+                : "182D3A",
+        bold: title || section || project || kind === "salutation",
+      };
+      const runs = row.runs.map(
+        (r) =>
+          new TextRun({
+            ...style,
+            font: r.font ?? style.font,
+            size: r.size ? r.size * 2 : style.size,
+            color: r.color?.slice(1) ?? style.color,
+            bold: r.bold ?? style.bold,
+            italics: r.italic,
+            underline: r.underline ? {} : undefined,
+            text: section ? r.text.toUpperCase() : r.text,
+          }),
+      );
+      return new Paragraph({
+        alignment:
+          align === "justify"
+            ? AlignmentType.JUSTIFIED
+            : align
+              ? align
+              : classic && (title || small)
+                ? AlignmentType.CENTER
+                : AlignmentType.LEFT,
+        heading: title
+          ? HeadingLevel.TITLE
+          : section
+            ? HeadingLevel.HEADING_1
+            : project
+              ? HeadingLevel.HEADING_2
+              : undefined,
+        children:
+          link && /^https?:\/\/\S+$/i.test(value)
+            ? [new ExternalHyperlink({ link: value, children: runs })]
+            : runs,
+        bullet: kind === "bullet" ? { level: 0 } : undefined,
+        indent: kind === "bullet" ? { left: 300, hanging: 250 } : undefined,
+        keepNext: title || section || project || link,
+        keepLines: small || kind === "bullet",
+        widowControl: true,
+        border:
+          section && !compact
+            ? {
+                bottom: {
+                  color: classic ? "515151" : "BCD6D4",
+                  style: BorderStyle.SINGLE,
+                  size: 6,
+                  space: 3,
+                },
+              }
+            : { bottom: { style: BorderStyle.NONE } },
+        spacing: {
+          before: section
+            ? compact
+              ? 90
+              : 190
+            : project
               ? compact
-                ? 90
-                : 190
-              : project
-                ? compact
-                  ? 60
-                  : 120
-                : 0,
-            after: compact ? 35 : section ? 115 : name === "Resume" ? 65 : 175,
-            line: compact ? 245 : 280,
-          },
-        });
-      },
-    );
+                ? 60
+                : 120
+              : 0,
+          after: compact ? 35 : section ? 115 : name === "Resume" ? 65 : 175,
+          line: compact ? 245 : 280,
+        },
+      });
+    });
     const blob = await Packer.toBlob(
       new Document({
         title: name,
@@ -230,7 +296,7 @@ export function Export({ text, name, template = "Modern" }: Props) {
     const target = document.createElement("div");
     target.id = "print";
     target.innerHTML = renderToStaticMarkup(
-      <Paper name={name} text={text} template={template} />,
+      <Paper name={name} text={text} template={template} layout={layout} />,
     );
     document.body.append(target);
     try {

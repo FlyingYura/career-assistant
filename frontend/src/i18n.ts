@@ -5,7 +5,11 @@ import discover from "./discover.json";
 import profile from "./profile.json";
 import professional from "./professional.json";
 import experience from "./experience.json";
+import editor from "./editor.json";
+import navigation from "./navigation.json";
 const strings: Record<string, string[]> = {
+  ...navigation,
+  ...editor,
   ...experience,
   ...professional,
   ...profile,

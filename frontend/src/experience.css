@@ -499,9 +499,7 @@
   }
 }
 @media (max-width: 530px) {
-  .workspace .bar .theme-toggle {
-    display: none;
-  }
+
   .workspace .bar {
     width: 94%;
   }

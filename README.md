@@ -43,9 +43,12 @@ Press **Ctrl + K** (Windows/Linux) or **⌘ + K** (Mac), or tap the search icon 
 | `/interview` | Start or resume an interview |
 | `/github` | Repository library |
 | `/applications` | Application tracker |
-| `/settings` | Preferences and appearance |
+| `/settings` | Language, GitHub and model settings |
+| `/appearance` | Personalization |
 
-In **Settings → Appearance**, choose a theme, accent color, contrast and animation intensity. Preferences stay in this browser. The device’s reduced-motion setting takes priority.
+Select the **Career Copilot** logo to return to the dashboard. Open the initials menu to access Profile, Personalization, Settings, Help or Sign out.
+
+In **Personalization**, choose a theme, accent color, contrast and animation intensity. Preferences stay in this browser. The device’s reduced-motion setting takes priority.
 
 On the dashboard, drag the Möbius strip or focus it and use the arrow keys. Select a technology under **Explore skills** to prefill the learning roadmap. The shortcuts prioritize skill gaps and repository languages, then offer common study topics.
 
@@ -53,7 +56,7 @@ On the dashboard, drag the Möbius strip or focus it and use the arrow keys. Sel
 
 1. **Library** — Upload a résumé as Markdown, plain text or PDF. You can try the [sample résumé](examples/candidate/resume.md) first. Select up to 15 public GitHub repositories to inspect their READMEs, dependencies and source files.
 2. **Discover** — Search recent DOU and Djinni listings by category or choose **My portfolio**. Click **Save vacancy** to import the full posting into **Vacancies**, then run **Check match** to compare roles. You can also paste one job URL per line or separate full descriptions with `---` on its own line.
-3. **Documents** — Choose **Tailor résumé**, select relevant projects and review the suggested edits. Copilot turns README details into action bullets under readable project titles. Confirm that the work described is yours. The first run may take longer while the local model drafts and caches project entries. Preview the result, download an editable DOCX or choose **Print / PDF**. Cover letters with unresolved warnings stay in review.
+3. **Documents** — Choose **Tailor résumé**, expand **Relevant projects** to adjust the selection and edit the draft directly. Copilot turns README details into action bullets under readable project titles. Confirm that the work described is yours. The first run may take longer while the local model drafts and caches project entries. Preview the result, download an editable DOCX or choose **Print / PDF**. Open the **Cover letters** tab to generate a letter. Letters with unresolved warnings stay in review.
 4. **Interview** — Practice a question about the role or one of your projects. Type or dictate an answer, then review the score and feedback.
 5. **Learning** — Turn missing skills and weak interview answers into a study plan. Try a practical task and submit your solution for feedback. Copilot reads the submission without running it.
 
@@ -61,8 +64,9 @@ Drag the particle Möbius strip on the dashboard to rotate it, or pause its moti
 
 ### Professional career tools
 
-- **Documents** opens a general résumé even before you save your first vacancy. Load the résumé from Library or start with your name. Use `##` for sections, `###` for roles or projects, and `-` for bullets. Reorder sections and compare Modern, Classic and Compact in the live preview. Both Print / PDF and DOCX use your selected style.
-- **Save version** stores the text and template in your workspace. General and role-specific résumés have independent histories. **Load into editor** lets you review an older version before saving it as a new revision. Save important edits before leaving the page. A saved general résumé can be copied into a vacancy without changing the evidence files in Library.
+- **Documents** lets you edit a tailored or general résumé directly on the page. Select text to change its font, size, color or emphasis. Use the paragraph menu for headings and bullets. The toolbar also supports alignment, undo and redo. Pasted text adopts the document’s formatting.
+- **Source text** opens a plain-text view and section reordering tools. Use `##` for sections, `###` for roles or projects, and `-` for bullets. Editing a line here can reset its inline formatting. Use the visual editor to preserve styled text.
+- **Save version** stores the text, template and formatting in your workspace. General and role-specific résumés have independent histories. **Load into editor** restores an earlier version for review. Save important edits before leaving the page. Print / PDF and DOCX export your current edits, including unsaved changes.
 - **Applications** records stage changes and dates. Save recruiter contact details, priority, interview date and next action alongside your notes. Search by role, company, contact or notes and filter by priority, overdue follow-ups or upcoming interviews.
 - **Interview** adapts the next question to your last scored answer for the current role. Scores below 6 revisit the fundamentals, 6–7 ask you to apply the idea and 8–10 explore production trade-offs. Analytics show recent scores and topic averages for the active role or all roles. Scoring uses your configured local model.
 - **Learning** combines requested topics, gaps from the current vacancy, recent weak interview topics and profile goals. Choose one to five topics per week and build a plan. Click a topic to jump to its exercise. Complete all three study checks to finish a topic. Rebuild the plan after new interview results to update priorities.

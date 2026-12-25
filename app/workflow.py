@@ -50,7 +50,26 @@ class Tracking(BaseModel):
     interview_date: date | None = None
 
 
+class ResumeRun(BaseModel):
+    model_config = {"extra": "forbid"}
+    text: str = Field(min_length=1, max_length=40000)
+    font: Literal["Arial", "Calibri", "Cambria", "Georgia", "Times New Roman", "Verdana", "Courier New", "Tahoma"] | None = None
+    size: int | None = Field(None, ge=8, le=72)
+    color: str | None = Field(None, pattern=r"^#[a-fA-F0-9]{6}$")
+    bold: bool | None = None
+    italic: bool | None = None
+    underline: bool | None = None
+
+
+class ResumeRow(BaseModel):
+    model_config = {"extra": "forbid"}
+    kind: Literal["name", "section", "project", "bullet", "contact", "body", "link", "salutation"]
+    align: Literal["left", "center", "right", "justify"] | None = None
+    runs: list[ResumeRun] = Field(max_length=40000)
+
+
 class Command(BaseModel):
+    layout: list[ResumeRow] | None = Field(None, max_length=40001)
     tracking: Tracking | None = None
     template: Literal["Modern", "Classic", "Compact"] = "Modern"
     base: bool = False
@@ -124,18 +143,23 @@ def assignment(topic):
     return exercises.get(topic.lower(), f"Use {topic} to solve a small problem. Include reproducible steps and test one failure case.")
 
 
-def save_version(target, text, template, evidence):
+def save_version(target, text, template, evidence, rows=None):
+    layout = None
+    if rows is not None:
+        if sum(len(run.text) for row in rows for run in row.runs) + len(rows) - 1 > 40000:
+            raise ValueError("Document exceeds 40000 characters.")
+        layout = [row.model_dump(exclude_none=True) for row in rows]
     if not text:
         raise ValueError("Enter résumé content before saving.")
     versions = target.setdefault("versions", [])
     if target.get("resume") and not versions:
         versions.append(dict(text=target["resume"], template=target.get("template", "Modern"), saved="",
-                             evidence=target.get("resume_version", "")))
-    if not versions or (versions[-1]["text"], versions[-1]["template"], versions[-1]["evidence"]) != (
-            text, template, evidence):
+                             evidence=target.get("resume_version", ""), layout=target.get("layout")))
+    if not versions or (versions[-1]["text"], versions[-1]["template"], versions[-1]["evidence"],
+                        versions[-1].get("layout")) != (text, template, evidence, layout):
         versions.append(dict(text=text, template=template, saved=datetime.now(timezone.utc).isoformat(),
-                             evidence=evidence))
-    target.update(resume=text, template=template, draft_saved=True, resume_version=evidence, stale=False)
+                             evidence=evidence, layout=layout))
+    target.update(resume=text, template=template, draft_saved=True, resume_version=evidence, stale=False, layout=layout)
 
 
 def roadmap(state, topic):
@@ -168,7 +192,7 @@ def roadmap(state, topic):
 def execute(state, cmd):
     a, text, topic = cmd.action, cmd.text.strip(), cmd.topic.strip()
     if a == "resume" and cmd.base:
-        save_version(state.base_resume, text, cmd.template, "")
+        save_version(state.base_resume, text, cmd.template, "", cmd.layout)
         return
     if cmd.job and cmd.job not in state.jobs:
         raise ValueError("Unknown application")
@@ -231,7 +255,7 @@ def execute(state, cmd):
             actions.run_skill_gap(state)
         tailor(state, job)
     elif a == "resume":
-        save_version(job, text, cmd.template, state.version)
+        save_version(job, text, cmd.template, state.version, cmd.layout)
     elif a == "sync":
         state.projects = projects.sync(text, cmd.selected)
         rag.current().build()

@@ -1,0 +1,22 @@
+{
+  "Account menu": [
+    "Меню облікового запису",
+    "Kontomenü",
+    "Menú de cuenta",
+    "Menu konta"
+  ],
+  "Account": ["Обліковий запис", "Konto", "Cuenta", "Konto"],
+  "Personalization": [
+    "Персоналізація",
+    "Personalisierung",
+    "Personalización",
+    "Personalizacja"
+  ],
+  "Help": ["Допомога", "Hilfe", "Ayuda", "Pomoc"],
+  "Tailored résumé": [
+    "Адаптоване резюме",
+    "Angepasster Lebenslauf",
+    "CV adaptado",
+    "Dopasowane CV"
+  ]
+}

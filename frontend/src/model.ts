@@ -7,10 +7,34 @@ export type Requirement = {
   evidence: string;
 };
 export type Template = "Modern" | "Classic" | "Compact";
+export type Run = {
+  text: string;
+  font?: string;
+  size?: number;
+  color?: string;
+  bold?: boolean;
+  italic?: boolean;
+  underline?: boolean;
+};
+export type ResumeRow = {
+  kind:
+    | "name"
+    | "section"
+    | "project"
+    | "bullet"
+    | "body"
+    | "contact"
+    | "link"
+    | "salutation";
+  align?: "left" | "center" | "right" | "justify";
+  runs: Run[];
+};
 export type ResumeData = {
+  layout?: ResumeRow[] | null;
   resume?: string;
   template?: Template;
   versions?: {
+    layout?: ResumeRow[] | null;
     text: string;
     template: Template;
     saved: string;

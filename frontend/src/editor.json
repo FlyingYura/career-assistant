@@ -1,0 +1,97 @@
+{
+  "Start typing your résumé…": [
+    "Введіть текст резюме…",
+    "Lebenslauf eingeben…",
+    "Empieza a escribir tu CV…",
+    "Zacznij pisać CV…"
+  ],
+  "Changing a source line can reset its formatting.": [
+    "Зміна рядка вихідного тексту може скинути його форматування.",
+    "Das Bearbeiten einer Quelltextzeile kann ihre Formatierung zurücksetzen.",
+    "Editar una línea del texto fuente puede restablecer su formato.",
+    "Zmiana wiersza źródłowego może zresetować jego formatowanie."
+  ],
+  "Source text": [
+    "Вихідний текст",
+    "Quelltext",
+    "Texto fuente",
+    "Tekst źródłowy"
+  ],
+  "Loading editor…": [
+    "Завантаження редактора…",
+    "Editor wird geladen…",
+    "Cargando editor…",
+    "Ładowanie edytora…"
+  ],
+  "Text formatting": [
+    "Форматування тексту",
+    "Textformatierung",
+    "Formato de texto",
+    "Formatowanie tekstu"
+  ],
+  "Edit résumé": [
+    "Редагувати резюме",
+    "Lebenslauf bearbeiten",
+    "Editar CV",
+    "Edytuj CV"
+  ],
+  "Undo": ["Скасувати дію", "Rückgängig", "Deshacer", "Cofnij"],
+  "Redo": ["Повторити дію", "Wiederholen", "Rehacer", "Ponów"],
+  "Paragraph style": [
+    "Стиль абзацу",
+    "Absatzstil",
+    "Estilo de párrafo",
+    "Styl akapitu"
+  ],
+  "Paragraph": ["Абзац", "Absatz", "Párrafo", "Akapit"],
+  "Section": ["Розділ", "Abschnitt", "Sección", "Sekcja"],
+  "Subheading": ["Підзаголовок", "Unterüberschrift", "Subtítulo", "Podtytuł"],
+  "Bullet": ["Пункт списку", "Listenpunkt", "Viñeta", "Punkt"],
+  "Contact": ["Контакти", "Kontakt", "Contacto", "Kontakt"],
+  "Link": ["Посилання", "Link", "Enlace", "Link"],
+  "Salutation": ["Звертання", "Anrede", "Saludo", "Zwrot grzecznościowy"],
+  "Font family": ["Шрифт", "Schriftart", "Fuente", "Krój pisma"],
+  "Font": ["Шрифт", "Schrift", "Fuente", "Font"],
+  "Font size": [
+    "Розмір шрифту",
+    "Schriftgröße",
+    "Tamaño de fuente",
+    "Rozmiar czcionki"
+  ],
+  "Auto": ["Авто", "Auto", "Auto", "Auto"],
+  "Bold": ["Жирний", "Fett", "Negrita", "Pogrubienie"],
+  "Italic": ["Курсив", "Kursiv", "Cursiva", "Kursywa"],
+  "Underline": ["Підкреслення", "Unterstreichen", "Subrayado", "Podkreślenie"],
+  "Text color": [
+    "Колір тексту",
+    "Textfarbe",
+    "Color del texto",
+    "Kolor tekstu"
+  ],
+  "Clear formatting": [
+    "Очистити форматування",
+    "Formatierung löschen",
+    "Quitar formato",
+    "Wyczyść formatowanie"
+  ],
+  "Align left": [
+    "Ліворуч",
+    "Linksbündig",
+    "Alinear a la izquierda",
+    "Wyrównaj do lewej"
+  ],
+  "Center": ["По центру", "Zentrieren", "Centrar", "Wyśrodkuj"],
+  "Align right": [
+    "Праворуч",
+    "Rechtsbündig",
+    "Alinear a la derecha",
+    "Wyrównaj do prawej"
+  ],
+  "Justify": ["За шириною", "Blocksatz", "Justificar", "Wyjustuj"],
+  "Bullet list": [
+    "Маркований список",
+    "Aufzählung",
+    "Lista con viñetas",
+    "Lista punktowana"
+  ]
+}

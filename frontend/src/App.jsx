@@ -1,4 +1,5 @@
 import { Language, locale, useText } from "./i18n";
+import { Account, Help } from "./Account";
 import Commands from "./Commands";
 import {
   Appearance,
@@ -22,11 +23,8 @@ import {
   Terminal,
   Search,
   Plus,
-  Sun,
-  Moon,
   X,
   Menu,
-  Settings,
   ArrowUpRight,
   LoaderCircle,
 } from "lucide-react";
@@ -35,7 +33,6 @@ import { Documents, Interview, Learning, Library } from "./Tools";
 const Discover = lazy(() => import("./Discover"));
 import { Profile, Suggestions } from "./Profile";
 const pages = [
-  "Overview",
   "Discover",
   "Vacancies",
   "Applications",
@@ -43,9 +40,8 @@ const pages = [
   "Interview",
   "Learning",
   "Library",
-  "Profile",
 ];
-const route = (p) => (p === "Overview" ? "/" : "/" + p.toLowerCase());
+const route = (p) => "/" + p.toLowerCase();
 
 const uid = () =>
   Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
@@ -400,22 +396,6 @@ export default function App({ user, logout, GithubLink }) {
                   </kbd>
                 </button>
                 <button
-                  className="icon theme-toggle"
-                  aria-label={t("Change theme")}
-                  onClick={() =>
-                    settings.update({ theme: light ? "dark" : "light" })
-                  }
-                >
-                  {light ? <Moon /> : <Sun />}
-                </button>
-                <button
-                  className="icon"
-                  aria-label={t("Settings")}
-                  onClick={() => open("settings")}
-                >
-                  <Settings />
-                </button>
-                <button
                   className="icon mobile"
                   aria-label={t("Menu")}
                   aria-expanded={menu}
@@ -432,31 +412,34 @@ export default function App({ user, logout, GithubLink }) {
                 </button>
                 <button
                   className="assistant"
+                  title={t("Open assistant")}
                   aria-label={t("Open assistant")}
                   onClick={() => open("chat")}
                 >
                   <Terminal /> <span>{t("Assistant")}</span>
                 </button>
+                <Account
+                  user={user}
+                  profile={appState.profile}
+                  logout={logout}
+                  open={open}
+                  panel={panel}
+                  closeNav={() => toggle(false)}
+                />
               </div>
             </div>
           </header>
           <main
             id="workspace"
             tabIndex={-1}
-            className="wrap content"
+            className={"wrap content" + (page ? " inner-page" : "")}
             key={location.pathname}
           >
             {appState.onboarded === undefined && !initial.error && <Skeleton />}
-            {location.pathname !== "/" && (
-              <div className="row spread context">
-                <span className="mono">
-                  {t("WORKSPACE /")}{" "}
-                  {t(
-                    pages.find((p) => route(p) === location.pathname) ||
-                      "Overview",
-                  ).toUpperCase()}
-                </span>
-                {showVacancyControls && (
+            {location.pathname !== "/" &&
+              showVacancyControls &&
+              (job || showAddVacancy) && (
+                <div className="context">
                   <div className="row">
                     {job && (
                       <select
@@ -478,9 +461,8 @@ export default function App({ user, logout, GithubLink }) {
                       </button>
                     )}
                   </div>
-                )}
-              </div>
-            )}
+                </div>
+              )}
             {appState.onboarded !== undefined && (
               <Routes>
                 <Route
@@ -591,7 +573,11 @@ export default function App({ user, logout, GithubLink }) {
                         ? t("Add vacancy")
                         : panel === "chat"
                           ? t("Copilot terminal")
-                          : t("Settings")}
+                          : panel === "personalization"
+                            ? t("Personalization")
+                            : panel === "help"
+                              ? t("Help")
+                              : t("Settings")}
                   </h2>
                   <button
                     className="icon"
@@ -652,13 +638,18 @@ export default function App({ user, logout, GithubLink }) {
                     </button>
                   </form>
                 )}
+                {panel === "personalization" && (
+                  <Appearance settings={settings} />
+                )}
+                {panel === "help" && <Help open={open} />}
                 {panel === "settings" && (
                   <>
-                    <div className="row spread">
-                      <strong>{user.email || user.displayName}</strong>
-                      <button onClick={logout}>{t("Sign out")}</button>
-                    </div>
-                    <small>Firebase UID · {user.uid}</small>
+                    <h3>{t("Account")}</h3>
+                    <p>{user.email || user.displayName}</p>
+                    <details className="account-uid">
+                      <summary>Firebase UID</summary>
+                      <small>{user.uid}</small>
+                    </details>
                     <GithubLink
                       user={user}
                       t={t}
@@ -702,7 +693,7 @@ export default function App({ user, logout, GithubLink }) {
                         "The assistant and generated documents stay in English.",
                       )}
                     </p>
-                    <Appearance settings={settings} />
+
                     <h3>{t("Local model")}</h3>
                     <p>
                       {status?.lmstudio

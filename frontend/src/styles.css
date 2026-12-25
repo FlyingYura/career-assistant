@@ -585,7 +585,6 @@ pre {
   font: 13px/1.7 var(--mono);
 }
 .actions,
-.suggestion,
 .content > .panel {
   margin: 20px 0;
 }
@@ -977,9 +976,7 @@ nav a {
 .picks {
   margin-bottom: 20px;
 }
-.suggestion .grid > div {
-  white-space: pre-wrap;
-}
+
 @media (min-width: 1271px) and (max-width: 1500px) {
   nav {
     gap: 10px;

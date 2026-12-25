@@ -7,7 +7,10 @@ test("interactive desktop and mobile dashboard", async ({ page }) => {
   await page.waitForTimeout(900);
   await page.screenshot({ path: "test-results/dashboard.png" });
   await page.getByLabel("Pause motion").click();
-  await page.getByLabel("Change theme").click();
+  await page.getByLabel("Account menu").click();
+  await page.getByRole("button", { name: "Personalization" }).click();
+  await page.getByRole("button", { name: "Light", exact: true }).click();
+  await page.keyboard.press("Escape");
   await page.setViewportSize({ width: 390, height: 844 });
   await page.waitForTimeout(450);
   await page.screenshot({ path: "test-results/mobile.png" });
@@ -41,7 +44,7 @@ test("save, compare, track and restore a vacancy", async ({ page }) => {
     "Learning",
     "Discover",
     "Library",
-    "Profile",
+
     "Applications",
   ]) {
     await page.getByRole("link", { name, exact: true }).click();
@@ -56,9 +59,15 @@ test("save, compare, track and restore a vacancy", async ({ page }) => {
   await expect(page.getByLabel(/Stage for/)).toHaveValue("Applied");
   await page.getByRole("link", { name: "Documents" }).click();
   await page.getByText("Tailor résumé").click();
-  await expect(page.getByText("Accept").first()).toBeVisible();
-  await page.getByText("Accept").first().click();
+  await expect(
+    page.getByText("Review suggestions against your original evidence."),
+  ).toHaveCount(0);
+  await page.locator(".picks summary").click();
   await expect(page.locator(".paper")).toContainText("BookIndex");
+  await page.screenshot({
+    path: "test-results/documents.png",
+    animations: "disabled",
+  });
   const paper = page.locator(".paper");
   await expect(
     paper.locator(".section", { hasText: "Relevant projects" }),
@@ -78,6 +87,7 @@ test("save, compare, track and restore a vacancy", async ({ page }) => {
     page.getByRole("button", { name: "Saved", exact: true }),
   ).toBeVisible();
   await page.reload();
+  await page.locator(".picks summary").click();
   await expect(page.getByRole("checkbox", { name: "BookIndex" })).toBeChecked();
   await page.evaluate(
     () =>
@@ -96,6 +106,7 @@ test("save, compare, track and restore a vacancy", async ({ page }) => {
   await page.getByText("DOCX").click();
   await (await file).saveAs("test-results/resume.docx");
   expect((await file).suggestedFilename()).toBe("Resume.docx");
+  await page.getByRole("button", { name: "Cover letters" }).click();
   await page.getByText("Generate letter").click();
   await expect(page.getByText("Review required")).toBeVisible();
   await page
@@ -181,7 +192,8 @@ test("batch import retains successful links and reports failed ones", async ({
 });
 test("interface uses the chosen language after reload", async ({ page }) => {
   await page.goto("/");
-  await page.getByLabel("Settings").click();
+  await page.getByLabel("Account menu").click();
+  await page.getByRole("button", { name: "Settings" }).click();
   for (const [lang, title] of [
     ["German", "Karriereportal"],
     ["Spanish", "Panel de carrera"],

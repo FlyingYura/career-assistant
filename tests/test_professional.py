@@ -51,6 +51,23 @@ class CareerTools(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.command("resume", text=" ")
 
+    def test_resume_format_only_version(self):
+        self.state.add({"title": "Engineer"})
+        layout = [{"kind": "name", "align": "center", "runs": [
+            {"text": "Ada", "font": "Georgia", "size": 18, "color": "#9333aa", "bold": True}]}]
+        self.command("resume", text="Ada")
+        self.command("resume", text="Ada", layout=layout)
+        self.command("resume", text="Ada", layout=layout)
+        job = self.state.jobs[self.state.active]
+        self.assertEqual(len(job["versions"]), 2)
+        self.assertEqual(job["versions"][1]["layout"], layout)
+        self.assertEqual(job["layout"], layout)
+        self.command("resume", text="Ada")
+        self.assertIsNone(job["layout"])
+        self.assertEqual(job["versions"][1]["layout"], layout)
+        with self.assertRaises(ValueError):
+            self.command("resume", text="Ada", layout=[{"kind": "name", "runs": [{"text": "Ada", "size": 999}]}])
+
     def test_tracker_separate_roles(self):
         self.state.add({"title": "First"})
         first = self.state.active

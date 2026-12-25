@@ -1,12 +1,24 @@
-import { useState } from "react";
-import { ArrowUp, ArrowDown, History, Plus } from "lucide-react";
+import { useState, useMemo, lazy, Suspense } from "react";
+import {
+  ArrowUp,
+  ArrowDown,
+  History,
+  Plus,
+  CodeXml,
+  Eye,
+  PenLine,
+} from "lucide-react";
 import { useText } from "./i18n";
-import { Preview } from "./Export";
+import { Preview, asRows } from "./Export";
+import type { ResumeRow } from "./model";
+const RichResume = lazy(() => import("./RichResume"));
 import type { Template, ResumeData } from "./model";
 import "./professional.css";
 
 export function ResumeEditor({
   doc,
+  layout,
+  edit,
   text,
   set,
   template,
@@ -14,15 +26,19 @@ export function ResumeEditor({
   load,
 }: {
   doc: ResumeData;
+  layout: ResumeRow[] | null;
+  edit: (rows: ResumeRow[]) => void;
   text: string;
   set: (text: string) => void;
   template: Template;
   style: (template: Template) => void;
-  load: (text: string, template: Template) => void;
+  load: (text: string, template: Template, layout?: ResumeRow[] | null) => void;
 }) {
   const t = useText();
   const [section, title] = useState("");
   const [wide, expand] = useState(false);
+  const [source, showSource] = useState(false);
+  const rows = useMemo(() => layout ?? asRows(text), [layout, text]);
   const [first, ...sections] = text.split(/(?=^##\s+)/m);
   const versions = doc.versions ?? [];
   function move(i: number, dir: number) {
@@ -32,7 +48,7 @@ export function ResumeEditor({
   }
   return (
     <section className="studio">
-      <div className="row spread">
+      <div className="row editor-options">
         <div className="row" role="group" aria-label={t("Template")}>
           {(["Modern", "Classic", "Compact"] as const).map((name) => (
             <button
@@ -44,14 +60,30 @@ export function ResumeEditor({
             </button>
           ))}
         </div>
+        {!wide && (
+          <button aria-pressed={source} onClick={() => showSource(!source)}>
+            <CodeXml />
+            {t("Source text")}
+          </button>
+        )}
         {text.trim() && (
           <button aria-pressed={wide} onClick={() => expand(!wide)}>
+            {wide ? <PenLine /> : <Eye />}
             {t(wide ? "Back to editor" : "Full preview")}
           </button>
         )}
         <small>
-          {text.trim() ? text.trim().split(/\s+/).length : 0} {t("words")} ·{" "}
-          {text.length}/40000
+          {rows.reduce(
+            (n, row) =>
+              n +
+              (row.runs
+                .map((r) => r.text)
+                .join("")
+                .match(/\S+/g)?.length ?? 0),
+            0,
+          )}{" "}
+          {t("words")}
+          {text.length > 36000 && " · " + text.length + "/40000"}
         </small>
       </div>
       {versions.length > 0 && (
@@ -66,7 +98,7 @@ export function ResumeEditor({
                   v{i + 1} / {t(v.template)} ·{" "}
                   {v.saved ? new Date(v.saved).toLocaleString() : t("Original")}
                 </span>
-                <button onClick={() => load(v.text, v.template)}>
+                <button onClick={() => load(v.text, v.template, v.layout)}>
                   {t("Load into editor")}
                 </button>
               </div>
@@ -74,8 +106,8 @@ export function ResumeEditor({
             .reverse()}
         </details>
       )}
-      <div className={wide && text.trim() ? "studio-grid wide" : "studio-grid"}>
-        <div hidden={wide && !!text.trim()}>
+      <div className={wide || !source ? "studio-grid wide" : "studio-grid"}>
+        <div hidden={wide || !source}>
           <form
             className="row"
             onSubmit={(e) => {
@@ -124,6 +156,7 @@ export function ResumeEditor({
               ))}
             </details>
           )}
+          <small>{t("Changing a source line can reset its formatting.")}</small>
           <label>
             {t("Final version")}
             <textarea
@@ -137,15 +170,16 @@ export function ResumeEditor({
             />
           </label>
         </div>
-        {text.trim() ? (
-          <Preview text={text} template={template} />
-        ) : (
-          <div className="panel">
-            {t(
-              "Start with your name, then add sections using ## and bullets using -.",
+        <div hidden={wide}>
+          <Suspense fallback={<p role="status">{t("Loading editor…")}</p>}>
+            {typeof window === "undefined" ? (
+              <Preview text={text} template={template} layout={layout} />
+            ) : (
+              <RichResume rows={rows} template={template} edit={edit} />
             )}
-          </div>
-        )}
+          </Suspense>
+        </div>
+        {wide && <Preview text={text} template={template} layout={layout} />}
       </div>
     </section>
   );

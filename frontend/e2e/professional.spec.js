@@ -1,6 +1,7 @@
 import { test, expect } from "./signed-in";
 test("edit, export and restore a general resume", async ({ page }) => {
   await page.goto("/#/documents");
+  await page.getByRole("button", { name: "Source text" }).click();
   const final = page.getByLabel("Final version");
   await page.getByText("Load from Library").click();
   await expect(final).not.toHaveValue("");
@@ -18,7 +19,7 @@ test("edit, export and restore a general resume", async ({ page }) => {
   await expect(page.locator(".paper.Classic")).toContainText("Ada Lee");
   await page.getByText("Full preview").click();
   await expect(final).toBeHidden();
-  await expect(page.locator(".paper.Classic")).toBeVisible();
+  await expect(page.locator("article.paper.Classic")).toBeVisible();
   await page.getByText("Back to editor").click();
   await exportTemplate("Classic");
   await page.getByText("Save version").click();

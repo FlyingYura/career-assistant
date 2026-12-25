@@ -222,7 +222,9 @@ export function useInteractions(
     siblings.forEach((el) => (el.inert = true));
     const initial =
       modal.querySelector<HTMLElement>(
-        panel === "settings" ? "button" : "input:not([disabled]), textarea",
+        ["settings", "personalization", "help"].includes(panel)
+          ? "button"
+          : "input:not([disabled]), textarea",
       ) ?? modal.querySelector<HTMLElement>("button");
     initial?.focus({ preventScroll: true });
     function trap(e: KeyboardEvent) {

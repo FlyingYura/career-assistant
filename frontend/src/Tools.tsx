@@ -1,13 +1,14 @@
 import { useText } from "./i18n";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState, useRef } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
 import { Mic, Volume2, Trash2, Upload, ArrowUpRight } from "lucide-react";
 import Markdown from "./components/Markdown";
 import * as api from "./api";
 import { Props, Job, Workspace } from "./model";
 
-import { Export } from "./Export";
+import { Export, asRows, sourceLine, rowText } from "./Export";
+import type { ResumeRow } from "./model";
 import { ResumeEditor } from "./ResumeEditor";
 import type { Template } from "./model";
 import { InterviewStats, Roadmap } from "./Progress";
@@ -79,7 +80,9 @@ function hasProject(text: string | undefined, title: string) {
 
 function removeProject(text: string, title: string) {
   const lines = text.split("\n");
-  const start = lines.findIndex((line) => line.trim() === "### " + title);
+  const start = lines.findIndex(
+    (line) => /^#{2,3}\s/.test(line.trim()) && hasProject(line, title),
+  );
   if (start === -1) return text;
   const end = lines.findIndex((line, i) => i > start && /^#{1,3}\s/.test(line));
   lines.splice(start, (end === -1 ? lines.length : end) - start);
@@ -103,7 +106,7 @@ function Resume({
   const draft = client.getQueryData<{
     text: string;
     template: Template;
-    choices: Record<number, string>;
+    layout: ResumeRow[] | null;
   }>(key);
   const [template, style] = useState<Template>(
     draft?.template ?? job.template ?? "Modern",
@@ -116,63 +119,98 @@ function Resume({
   });
 
   const suggestions = job.suggestions || [];
-  const portfolio = suggestions
-    .map((s, i) => ({ ...s, i }))
-    .filter((s) => s.project);
-  function defaults() {
-    let count = 0;
-    return Object.fromEntries(
-      suggestions.flatMap((s, i) =>
-        s.project &&
-        (job.draft_saved && job.resume
-          ? hasProject(job.resume, s.skill)
-          : ++count <= 3)
-          ? [[i, "Accept"]]
-          : [],
-      ),
+  const portfolio = suggestions.filter((s) => s.project);
+  function compose() {
+    // Only use grounded rewrites for an exact source line. Evidence snippets
+    // without a corresponding résumé line are not standalone paragraphs.
+    const doc = (job.original || "")
+      .split("\n")
+      .map(
+        (line) =>
+          suggestions.find(
+            (s) => !s.project && s.original && s.original === line,
+          )?.text ?? line,
+      )
+      .join("\n");
+    return groupProjects(
+      doc,
+      portfolio
+        .slice(0, 3)
+        .filter((s) => !hasProject(doc, s.skill))
+        .map((s) => s.text),
     );
   }
-  function compose(next: Record<number, string>) {
-    let doc = job.original || "";
-    const extra = new Set<string>(),
-      projects: string[] = [];
-    suggestions.forEach((s, k) => {
-      if (next[k] !== "Accept") return;
-      if (s.project) {
-        if (!hasProject(doc, s.skill)) projects.push(s.text);
-        return;
+  const [{ text, layout }, change] = useState(() => {
+    const useSaved =
+      job.resume && (job.draft_saved !== false || !suggestions.length);
+    return {
+      text: draft?.text ?? (useSaved ? job.resume! : compose()),
+      layout: draft ? draft.layout : useSaved ? (job.layout ?? null) : null,
+    };
+  });
+  // Preserve styled paragraphs when suggestions, project picks or source edits
+  // move lines around. Never apply formatting to an unrelated line by index.
+  function set(next: string | ((text: string) => string)) {
+    change((old) => {
+      const value = typeof next === "string" ? next : next(old.text);
+      if (value === old.text) return old;
+      if (!old.layout) return { text: value, layout: null };
+      const pool = new Map<string, ResumeRow[]>();
+      for (const row of old.layout) {
+        const key = sourceLine(row);
+        if (!pool.has(key)) pool.set(key, []);
+        pool.get(key)!.push(row);
       }
-      if (s.original)
-        doc = doc
-          .split("\n")
-          .map((line) => (line === s.original ? s.text : line))
-          .join("\n");
-      else if (!doc.includes(s.text)) extra.add(s.text);
+      const rows = asRows(value).map(
+        (row) => pool.get(sourceLine(row))?.shift() ?? row,
+      );
+      return { text: value, layout: rows };
     });
-    return groupProjects([doc, ...extra].join("\n\n"), projects);
   }
-  const [choices, choose] = useState<Record<number, string>>(
-    () => draft?.choices ?? defaults(),
-  );
-  const [text, set] = useState(
-    () =>
-      draft?.text ??
-      (job.resume && (job.draft_saved !== false || !suggestions.length)
-        ? job.resume
-        : compose(choices)),
-  );
+  function edit(rows: ResumeRow[]) {
+    const value = rows.map(sourceLine).join("\n");
+    change((old) => {
+      const previous = old.layout ?? asRows(old.text);
+      const same =
+        rows.length === previous.length &&
+        rows.every((r, i) => sourceLine(r) === sourceLine(previous[i]));
+      return {
+        text: same
+          ? old.text
+          : rows.some((r) => rowText(r).trim())
+            ? value
+            : "",
+        layout: rows,
+      };
+    });
+  }
+  const compareLayout = (rows?: ResumeRow[] | null) =>
+    JSON.stringify(rows ?? null, [
+      "kind",
+      "align",
+      "runs",
+      "text",
+      "font",
+      "size",
+      "color",
+      "bold",
+      "italic",
+      "underline",
+    ]);
+  const formatChanged = compareLayout(layout) !== compareLayout(job.layout);
   useEffect(() => {
     const imported = source.data;
-    if (imported?.previous)
+    if (imported?.previous && !layout)
       set((current) =>
         repairLayout(current, imported.previous!, imported.text),
       );
   }, [source.data]);
   useEffect(() => {
     const dirty =
+      formatChanged ||
       text.trim() !== (job.resume ?? "") ||
       template !== (job.template ?? "Modern");
-    if (dirty) client.setQueryData(key, { text, template, choices });
+    if (dirty) client.setQueryData(key, { text, template, layout });
     else client.removeQueries({ queryKey: key, exact: true });
     if (!dirty) return;
     const warn = (e: BeforeUnloadEvent) => {
@@ -181,53 +219,12 @@ function Resume({
     };
     window.addEventListener("beforeunload", warn);
     return () => window.removeEventListener("beforeunload", warn);
-  }, [text, template, choices, job.resume, job.template]);
-  function apply(i: number, value: string) {
-    const next = { ...choices, [i]: value };
-    choose(next);
-    const item = suggestions[i];
-    if (item.project) {
-      set((previous) => {
-        if (value === "Reject") return removeProject(previous, item.skill);
-        if (hasProject(previous, item.skill)) return previous;
-        return groupProjects(previous, [item.text]);
-      });
-    } else {
-      const original = item.original;
-      set((prev) => {
-        if (original)
-          return prev
-            .split("\n")
-            .map((line) =>
-              line === (value === "Accept" ? original : item.text)
-                ? value === "Accept"
-                  ? item.text
-                  : original
-                : line,
-            )
-            .join("\n");
-        if (value === "Accept")
-          return prev.includes(item.text)
-            ? prev
-            : prev.trimEnd() + "\n\n" + item.text;
-        return prev
-          .split("\n")
-          .filter((line) => line !== item.text)
-          .join("\n");
-      });
-    }
-  }
+  }, [text, template, layout, formatChanged, job.resume, job.template]);
   const saved =
+    !formatChanged &&
     text.trim() === job.resume &&
     template === (job.template ?? "Modern") &&
     !job.stale;
-  function defaultsForText(value: string) {
-    return Object.fromEntries(
-      portfolio
-        .filter((s) => hasProject(value, s.skill))
-        .map((s) => [s.i, "Accept"]),
-    );
-  }
   function discard() {
     return !text.trim() || saved || window.confirm(t("Replace unsaved edits?"));
   }
@@ -245,7 +242,7 @@ function Resume({
         {base && source.data?.text && (
           <button
             onClick={() => {
-              if (discard()) set(source.data.text);
+              if (discard()) change({ text: source.data.text, layout: null });
             }}
           >
             {t("Load from Library")}
@@ -255,9 +252,11 @@ function Resume({
           <button
             onClick={() => {
               if (discard()) {
-                set(general.resume!);
+                change({
+                  text: general.resume!,
+                  layout: general.layout ?? null,
+                });
                 style(general.template ?? "Modern");
-                choose(defaultsForText(general.resume!));
               }
             }}
           >
@@ -266,97 +265,68 @@ function Resume({
         )}
         <button
           disabled={!text.trim() || text.length > 40000 || saved}
-          onClick={() => run("resume", { text, template, base, job: job.id })}
+          onClick={() =>
+            run("resume", { text, layout, template, base, job: job.id })
+          }
         >
           {saved ? t("Saved") : t("Save version")}
         </button>
         {text.trim() && (
-          <Export text={text} name="Resume" template={template} />
+          <Export
+            text={text}
+            layout={layout}
+            name="Resume"
+            template={template}
+          />
         )}
       </div>
       {portfolio.length > 0 && (
-        <section className="panel picks">
-          <h2>
+        <details className="picks">
+          <summary>
             {t("Relevant projects")}{" "}
             <small>
-              {portfolio.filter((s) => choices[s.i] === "Accept").length}/
+              {portfolio.filter((s) => hasProject(text, s.skill)).length}/
               {portfolio.length}
             </small>
-          </h2>
+          </summary>
           <div className="repo-picker">
             {portfolio.map((s) => (
               <label key={s.source} className="check" title={s.evidence}>
                 <input
                   type="checkbox"
-                  disabled={hasProject(job.original, s.skill)}
-                  checked={
-                    hasProject(job.original, s.skill) ||
-                    choices[s.i] === "Accept"
-                  }
+                  checked={hasProject(text, s.skill)}
                   onChange={(e) =>
-                    apply(s.i, e.target.checked ? "Accept" : "Reject")
+                    set(
+                      e.target.checked
+                        ? groupProjects(text, [s.text])
+                        : removeProject(text, s.skill),
+                    )
                   }
                 />
                 {s.skill}
               </label>
             ))}
           </div>
-        </section>
+        </details>
       )}
       <ResumeEditor
         doc={job}
+        layout={layout}
+        edit={edit}
         text={text}
         set={set}
         template={template}
         style={style}
-        load={(value, name) => {
+        load={(value, name, rows) => {
           if (!discard()) return;
-          set(value);
+          change({ text: value, layout: rows ?? null });
           style(name);
-          choose(defaultsForText(value));
         }}
       />
       {job.stale && (
         <p className="missing">
           {t("Evidence changed. Review your saved résumé before exporting.")}
         </p>
-      )}
-      {job.suggestions && (
-        <>
-          <p>{t("Review suggestions against your original evidence.")}</p>
-          {job.suggestions.map(
-            (s, i) =>
-              !s.project && (
-                <section key={i} className="panel suggestion">
-                  <h3>{s.skill}</h3>
-                  <div className="grid equal">
-                    <div>
-                      <small>{t("ORIGINAL")}</small>
-                      {s.original || t("Supporting evidence")}
-                    </div>
-                    <div>
-                      <small>{t("SUGGESTION")}</small>
-                      {s.text}
-                    </div>
-                  </div>
-                  <p>
-                    {s.source} · {s.evidence}
-                  </p>
-                  <div className="row">
-                    {["Accept", "Reject"].map((v) => (
-                      <button
-                        className={choices[i] === v ? "primary" : ""}
-                        key={v}
-                        onClick={() => apply(i, v)}
-                      >
-                        {t(v)}
-                      </button>
-                    ))}
-                  </div>
-                </section>
-              ),
-          )}
-        </>
       )}
     </>
   );
@@ -422,43 +392,42 @@ function Letter({
     </section>
   );
 }
-export function Documents({ job, state, run, add }: Props) {
+export function Documents({ job, state, run }: Props) {
   const t = useText();
-  const [base, toggle] = useState(false);
+  const [tab, select] = useState("tailored");
+  const active = job ? tab : "general";
   return (
     <>
       <h1>{t("Documents")}</h1>
       {job && (
-        <div className="row actions">
-          <button aria-pressed={!base} onClick={() => toggle(false)}>
-            {job.vacancy.title}
-          </button>
-          <button aria-pressed={base} onClick={() => toggle(true)}>
-            {t("General résumé")}
-          </button>
+        <div className="document-tabs" role="group" aria-label={t("Documents")}>
+          {Object.entries({
+            tailored: "Tailored résumé",
+            general: "General résumé",
+            letters: "Cover letters",
+          }).map(([id, label]) => (
+            <button
+              key={id}
+              aria-pressed={active === id}
+              onClick={() => select(id)}
+            >
+              {t(label)}
+            </button>
+          ))}
         </div>
       )}
-      {!job || base ? (
-        <>
-          <h2>{t("General résumé")}</h2>
-          <Resume key="base" job={state.base_resume} base run={run} />
-          {!job && <button onClick={add}>{t("Add vacancy")}</button>}
-        </>
-      ) : (
-        <>
-          <p>
-            {t("Based on your")}{" "}
-            <Link to="/library">{t("candidate files")}</Link>{" "}
-            {t("and the active role. Check every claim before sharing.")}
-          </p>
-          <h2>{t("Résumé")}</h2>
-          <Resume
-            key={job.id + job.draft_id}
-            job={job}
-            run={run}
-            general={state.base_resume}
-          />
-          <h2>{t("Cover letters")}</h2>
+      {active === "general" ? (
+        <Resume key="base" job={state.base_resume} base run={run} />
+      ) : job && active === "tailored" ? (
+        <Resume
+          key={job.id + job.draft_id}
+          job={job}
+          run={run}
+          general={state.base_resume}
+        />
+      ) : null}
+      {job && (
+        <div hidden={active !== "letters"}>
           <button className="primary actions" onClick={() => run("letter")}>
             {t("Generate letter")}
           </button>
@@ -470,7 +439,7 @@ export function Documents({ job, state, run, add }: Props) {
                 ),
             )
             .reverse()}
-        </>
+        </div>
       )}
     </>
   );
