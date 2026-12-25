@@ -63,3 +63,7 @@ class DiscoveryTests(unittest.TestCase):
             self.assertEqual(result["jobs"][0]["title"], "PyTorch Engineer")
             self.assertEqual({call.args[1] for call in fetch.call_args_list}, {"AI/ML", "Python"})
             self.assertEqual(sum(not f["available"] for f in result["feeds"]), 2)
+            fetch.reset_mock()
+            result = search.discover(search.Search(portfolio=True, category="DevOps"))
+            self.assertEqual([call.args[1] for call in fetch.call_args_list], ["DevOps", "DevOps"])
+            self.assertIn("PyTorch", result["jobs"][0]["matches"])

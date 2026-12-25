@@ -31,6 +31,8 @@ const json = (body) => ({
 });
 
 export const getStatus = async () => (await request("/api/status")).json();
+export const discoverCategories = async () =>
+  (await request("/api/discover/categories")).json();
 export const discover = async (category, portfolio, signal) =>
   (
     await request("/api/discover", { ...json({ category, portfolio }), signal })

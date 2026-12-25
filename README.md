@@ -50,7 +50,7 @@ Drag the particle Möbius strip on the dashboard to rotate it, or pause its moti
 
 Set **My experience** to the years you have and **Salary target** to your desired monthly USD pay. The salary filter compares the highest published figure with your target. Experience can be estimated from posting text. Clear **Include missing values** to exclude listings with missing information for an active slider.
 
-Expand one filter section at a time. **Search** checks position and company separately. Keywords match the job title and description, and excluded words remove a listing. **City & work format** checks the listed location, including common English and Ukrainian names for the same city. Multiple choices within one group match any selected option. Filters across groups apply together. Some listings omit details such as English level or industry and will disappear when you filter on those fields.
+Open as many filter sections as you need. Each stays open until you close it. **Search** checks position and company separately. Keywords match the job title and description, and excluded words remove a listing. **City & work format** checks the listed location, including common English and Ukrainian names for the same city. Multiple choices within one group match any selected option. Filters across groups apply together. Some listings omit details such as English level or industry and will disappear when you filter on those fields.
 
 ## Quick start
 

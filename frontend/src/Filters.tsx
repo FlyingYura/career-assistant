@@ -142,25 +142,22 @@ function Group({
   name,
   icon: Icon,
   count,
-  open,
-  toggle,
   children,
 }: {
   name: string;
   icon: LucideIcon;
   count: number;
-  open: boolean;
-  toggle: () => void;
   children: ReactNode;
 }) {
   const id = useId();
+  const [open, setOpen] = useState(false);
   return (
     <div className="filter-group">
       <button
         className="filter-trigger"
         aria-expanded={open}
         aria-controls={id}
-        onClick={toggle}
+        onClick={() => setOpen((current) => !current)}
       >
         <Icon size={16} />
         <span>{name}</span>
@@ -203,7 +200,6 @@ export function FilterPanel({
   total: number;
 }) {
   const t = useText();
-  const [expanded, expand] = useState("");
   const allowUnknown = f.years < 11 || (f.salary > 0 && !f.disclosed);
   const cityList = useId();
   const update = (patch: Partial<Filters>) => set({ ...f, ...patch });
@@ -219,13 +215,7 @@ export function FilterPanel({
       return Array.isArray(f[k]) ? f[k].length > 0 : f[k] !== defaults[k];
     }).length;
     return (
-      <Group
-        name={t(name)}
-        icon={icon}
-        count={count}
-        open={expanded === key}
-        toggle={() => expand(expanded === key ? "" : key)}
-      >
+      <Group key={key} name={t(name)} icon={icon} count={count}>
         {children}
       </Group>
     );
@@ -296,16 +286,15 @@ export function FilterPanel({
         </strong>
         <button onClick={() => set(defaults)}>{t("Reset filters")}</button>
       </div>
-      {!portfolio && (
-        <label className="filter-category">
-          {t("Category")}
-          <select value={category} onChange={(e) => choose(e.target.value)}>
-            {categories.map((c) => (
-              <option key={c}>{c}</option>
-            ))}
-          </select>
-        </label>
-      )}
+      <label className="filter-category">
+        {t("Category")}
+        <select value={category} onChange={(e) => choose(e.target.value)}>
+          {portfolio && <option value="">{t("Auto · My portfolio")}</option>}
+          {categories.map((c) => (
+            <option key={c}>{c}</option>
+          ))}
+        </select>
+      </label>
       {group(
         "search",
         "Search",

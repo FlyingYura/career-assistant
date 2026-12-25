@@ -19,6 +19,17 @@ test("discover, filter, match portfolio and save a vacancy", async ({
   await page.getByRole("button", { name: "Reset filters" }).click();
   await page.getByRole("button", { name: "My portfolio" }).click();
   await expect(page.locator(".signals")).toContainText("PostgreSQL");
+  const category = page.getByRole("combobox", { name: "Category" });
+  await expect(category).toHaveValue("");
+  await category.selectOption("DevOps");
+  await expect(jobs.first()).toContainText("DevOps Engineer");
+  await expect(page.locator(".signals")).toContainText("PostgreSQL");
+  await page.getByRole("button", { name: "By category" }).click();
+  await expect(category).toHaveValue("Python");
+  await page.getByRole("button", { name: "My portfolio" }).click();
+  await expect(category).toHaveValue("DevOps");
+  await category.selectOption("");
+  await expect(jobs).toHaveCount(2);
   await page.getByRole("button", { name: /City & work format/ }).click();
   await page.getByRole("button", { name: "Remote", exact: true }).click();
   await expect(jobs).toHaveCount(1);
@@ -53,7 +64,7 @@ test("city, text and job details filter independently on mobile", async ({
   await expect(jobs).toHaveCount(1);
   await page.getByLabel("Company", { exact: true }).clear();
   await group("City & work format").click();
-  await expect(group("Search")).toHaveAttribute("aria-expanded", "false");
+  await expect(group("Search")).toHaveAttribute("aria-expanded", "true");
   await page.getByLabel("City", { exact: true }).fill("Kyiv");
   await expect(jobs).toHaveCount(1);
   await expect(jobs.first()).toContainText("Example");
@@ -62,12 +73,24 @@ test("city, text and job details filter independently on mobile", async ({
   await page.getByRole("button", { name: "Remote", exact: true }).click();
   await expect(jobs).toHaveCount(1);
   await group("Job details").click();
+  await expect(page.getByLabel("Position", { exact: true })).toHaveValue(
+    "Engineer",
+  );
+  await expect(group("Search")).toHaveAttribute("aria-expanded", "true");
+  await expect(group("City & work format")).toHaveAttribute(
+    "aria-expanded",
+    "true",
+  );
+  await group("Search").click();
+  await expect(group("Search")).toHaveAttribute("aria-expanded", "false");
+  await expect(group("Job details")).toHaveAttribute("aria-expanded", "true");
   await page.getByRole("button", { name: "B2" }).click();
   await page.getByLabel("Industry").selectOption("Fintech");
   await page.getByRole("button", { name: "Part-time" }).click();
   await expect(jobs).toHaveCount(0);
   await page.getByRole("button", { name: "Reset filters" }).click();
   await expect(jobs).toHaveCount(2);
+  await expect(group("Job details")).toHaveAttribute("aria-expanded", "true");
   await page.screenshot({ path: "test-results/discover-mobile.png" });
   await group("Show results").click();
   await expect(jobs.first()).toBeInViewport();

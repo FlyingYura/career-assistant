@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import { Bookmark, Check, Radar, RefreshCw, ArrowUpRight } from "lucide-react";
-import { discover } from "./api";
+import { discover, discoverCategories } from "./api";
 import { useText } from "./i18n";
 import type { Props } from "./model";
 import "./discover.css";
@@ -33,12 +33,19 @@ export default function Discover({
 }: Props & { busy: boolean; save: (url: string) => Promise<boolean> }) {
   const t = useText();
   const [portfolio, mode] = useState(false);
-  const [category, choose] = useState("AI/ML");
+  const [manualCategory, setManualCategory] = useState("AI/ML");
+  const [portfolioCategory, setPortfolioCategory] = useState("");
+  const category = portfolio ? portfolioCategory : manualCategory;
+  const { data: categories } = useQuery<string[]>({
+    queryKey: ["discover-categories"],
+    queryFn: discoverCategories,
+    staleTime: Infinity,
+  });
   const [filters, set] = useState(defaults);
 
   const { data, isFetching, isError, refetch } = useQuery<Results>({
     queryKey: ["discover", category, portfolio],
-    queryFn: ({ signal }) => discover(category, portfolio, signal),
+    queryFn: ({ signal }) => discover(category || null, portfolio, signal),
     retry: false,
     refetchInterval: 300000,
     staleTime: 0,
@@ -71,8 +78,8 @@ export default function Discover({
           set={set}
           portfolio={portfolio}
           category={category}
-          choose={choose}
-          categories={data?.categories ?? [category]}
+          choose={portfolio ? setPortfolioCategory : setManualCategory}
+          categories={categories ?? data?.categories ?? [category || "AI/ML"]}
           jobs={data?.jobs ?? []}
           total={jobs.length}
         />

@@ -103,9 +103,14 @@ async def measure(request, call_next):
     return response
 
 
+@app.get("/api/discover/categories")
+def discover_categories():
+    return list(job_search.CATEGORIES)
+
+
 @app.post("/api/discover")
 def discover(query: job_search.Search):
-    if query.category not in job_search.CATEGORIES:
+    if query.category is not None and query.category not in job_search.CATEGORIES:
         raise HTTPException(422, "Unknown category")
     return job_search.discover(query)
 

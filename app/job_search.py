@@ -36,7 +36,7 @@ YEARS = re.compile(r"(?<![\d.,])(\d{1,2}(?:[.,]\d)?)(?:\s*[-–]\s*\d+)?\+?\s*(?
 
 
 class Search(BaseModel):
-    category: str = "AI/ML"
+    category: str | None = None
     portfolio: bool = False
 
 
@@ -213,12 +213,14 @@ def profile():
 def discover(query):
     evidence = profile() if query.portfolio else {}
     known = set().union(*evidence.values())
-    categories = [query.category]
-    if query.portfolio:
+    categories = [query.category or "AI/ML"]
+    if query.portfolio and not known:
+        categories = []
+    elif query.portfolio and query.category is None:
         weights = {key: len(known.intersection(tags.split("|"))) for key, (_, tags) in CATEGORIES.items()}
         categories = [k for k in sorted(weights, key=weights.get, reverse=True) if weights[k]][:2]
-        if known and not categories:
-            categories = [query.category]
+        if not categories:
+            categories = ["AI/ML"]
     window = int(monotonic() // 300)
     tasks = {(source, cat): POOL.submit(fetch, source, cat, window)
              for cat in categories for source in ("DOU", "Djinni")}
