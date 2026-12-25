@@ -1,0 +1,322 @@
+{
+  "Full preview": ["Повний перегляд","Vollansicht","Vista completa","Pełny podgląd"],
+  "Back to editor": ["До редактора","Zurück zum Editor","Volver al editor","Wróć do edytora"],
+  "Template": [
+    "Шаблон",
+    "Vorlage",
+    "Plantilla",
+    "Szablon"
+  ],
+  "Classic": [
+    "Класичний",
+    "Klassisch",
+    "Clásica",
+    "Klasyczny"
+  ],
+  "Compact": [
+    "Компактний",
+    "Kompakt",
+    "Compacta",
+    "Kompaktowy"
+  ],
+  "Modern": [
+    "Сучасний",
+    "Modern",
+    "Moderna",
+    "Nowoczesny"
+  ],
+  "words": [
+    "слів",
+    "Wörter",
+    "palabras",
+    "słów"
+  ],
+  "Version history": [
+    "Історія версій",
+    "Versionsverlauf",
+    "Historial de versiones",
+    "Historia wersji"
+  ],
+  "Load into editor": [
+    "Відкрити в редакторі",
+    "Im Editor öffnen",
+    "Abrir en el editor",
+    "Otwórz w edytorze"
+  ],
+  "Section title": [
+    "Назва розділу",
+    "Abschnittstitel",
+    "Título de sección",
+    "Tytuł sekcji"
+  ],
+  "Add section": [
+    "Додати розділ",
+    "Abschnitt hinzufügen",
+    "Añadir sección",
+    "Dodaj sekcję"
+  ],
+  "Reorder sections": [
+    "Порядок розділів",
+    "Abschnitte sortieren",
+    "Reordenar secciones",
+    "Zmień kolejność sekcji"
+  ],
+  "Move up": [
+    "Підняти",
+    "Nach oben",
+    "Subir",
+    "W górę"
+  ],
+  "Move down": [
+    "Опустити",
+    "Nach unten",
+    "Bajar",
+    "W dół"
+  ],
+  "General résumé": [
+    "Основне резюме",
+    "Allgemeiner Lebenslauf",
+    "CV general",
+    "Ogólne CV"
+  ],
+  "Replace unsaved edits?": [
+    "Замінити незбережені зміни?",
+    "Ungespeicherte Änderungen ersetzen?",
+    "¿Reemplazar los cambios sin guardar?",
+    "Zastąpić niezapisane zmiany?"
+  ],
+  "Start with your name, then add sections using ## and bullets using -.": [
+    "Введіть ім’я, додайте розділи через ## та пункти через -.",
+    "Beginne mit deinem Namen. Nutze ## für Abschnitte und - für Listen.",
+    "Empieza con tu nombre. Usa ## para secciones y - para listas.",
+    "Zacznij od imienia. Użyj ## do sekcji i - do list."
+  ],
+  "Review suggestions against your original evidence.": [
+    "Звірте пропозиції з вихідними даними.",
+    "Prüfe die Vorschläge anhand deiner Nachweise.",
+    "Revisa las sugerencias con tus datos originales.",
+    "Porównaj sugestie z materiałami źródłowymi."
+  ],
+  "Priority": [
+    "Пріоритет",
+    "Priorität",
+    "Prioridad",
+    "Priorytet"
+  ],
+  "High": [
+    "Високий",
+    "Hoch",
+    "Alta",
+    "Wysoki"
+  ],
+  "Normal": [
+    "Звичайний",
+    "Normal",
+    "Normal",
+    "Normalny"
+  ],
+  "Low": [
+    "Низький",
+    "Niedrig",
+    "Baja",
+    "Niski"
+  ],
+  "Interview date": [
+    "Дата співбесіди",
+    "Gesprächsdatum",
+    "Fecha de entrevista",
+    "Data rozmowy"
+  ],
+  "Recruiter contact": [
+    "Контакт рекрутера",
+    "Recruiting-Kontakt",
+    "Contacto del reclutador",
+    "Kontakt do rekrutera"
+  ],
+  "Next action": [
+    "Наступна дія",
+    "Nächster Schritt",
+    "Próxima acción",
+    "Następny krok"
+  ],
+  "Stage history": [
+    "Історія етапів",
+    "Phasenverlauf",
+    "Historial de etapas",
+    "Historia etapów"
+  ],
+  "Search applications": [
+    "Пошук заявок",
+    "Bewerbungen suchen",
+    "Buscar solicitudes",
+    "Szukaj aplikacji"
+  ],
+  "High priority": [
+    "Високий пріоритет",
+    "Hohe Priorität",
+    "Prioridad alta",
+    "Wysoki priorytet"
+  ],
+  "Follow-ups due": [
+    "Час нагадати",
+    "Fällige Rückfragen",
+    "Seguimientos pendientes",
+    "Zaległe przypomnienia"
+  ],
+  "Upcoming interviews": [
+    "Майбутні співбесіди",
+    "Nächste Gespräche",
+    "Próximas entrevistas",
+    "Nadchodzące rozmowy"
+  ],
+  "All": [
+    "Усі",
+    "Alle",
+    "Todas",
+    "Wszystkie"
+  ],
+  "Adaptive follow-ups": [
+    "Адаптивні уточнення",
+    "Adaptive Folgefragen",
+    "Preguntas adaptativas",
+    "Pytania adaptacyjne"
+  ],
+  "Interview analytics": [
+    "Аналітика співбесід",
+    "Gesprächsanalyse",
+    "Análisis de entrevistas",
+    "Analiza rozmów"
+  ],
+  "Question": [
+    "Запитання",
+    "Frage",
+    "Pregunta",
+    "Pytanie"
+  ],
+  "Review": [
+    "Повторення",
+    "Wiederholung",
+    "Repaso",
+    "Powtórka"
+  ],
+  "Apply": [
+    "Практика",
+    "Anwendung",
+    "Aplicación",
+    "Zastosowanie"
+  ],
+  "Challenge": [
+    "Складне завдання",
+    "Vertiefung",
+    "Desafío",
+    "Wyzwanie"
+  ],
+  "Active role": [
+    "Активна вакансія",
+    "Aktive Stelle",
+    "Puesto activo",
+    "Aktywna oferta"
+  ],
+  "General": [
+    "Загальні",
+    "Allgemein",
+    "General",
+    "Ogólne"
+  ],
+  "All roles": [
+    "Усі вакансії",
+    "Alle Stellen",
+    "Todos los puestos",
+    "Wszystkie oferty"
+  ],
+  "Score an answer to see your progress.": [
+    "Оцініть відповідь, щоб побачити прогрес.",
+    "Lass eine Antwort bewerten, um Fortschritte zu sehen.",
+    "Evalúa una respuesta para ver tu progreso.",
+    "Oceń odpowiedź, aby zobaczyć postęp."
+  ],
+  "Answers": [
+    "Відповіді",
+    "Antworten",
+    "Respuestas",
+    "Odpowiedzi"
+  ],
+  "Average": [
+    "Середнє",
+    "Mittelwert",
+    "Promedio",
+    "Średnia"
+  ],
+  "Best": [
+    "Найкраще",
+    "Bestwert",
+    "Mejor",
+    "Najlepszy"
+  ],
+  "Change": [
+    "Зміна",
+    "Änderung",
+    "Cambio",
+    "Zmiana"
+  ],
+  "Recent scores": [
+    "Останні оцінки",
+    "Letzte Ergebnisse",
+    "Últimos resultados",
+    "Ostatnie wyniki"
+  ],
+  "Practice by topic": [
+    "Практика за темами",
+    "Nach Thema üben",
+    "Practicar por tema",
+    "Ćwicz według tematu"
+  ],
+  "Practice": [
+    "Практикувати",
+    "Üben",
+    "Practicar",
+    "Ćwicz"
+  ],
+  "Topics per week": [
+    "Тем на тиждень",
+    "Themen pro Woche",
+    "Temas por semana",
+    "Tematy na tydzień"
+  ],
+  "Next up": [
+    "Далі",
+    "Als Nächstes",
+    "Siguiente",
+    "Dalej"
+  ],
+  "Roadmap complete": [
+    "План виконано",
+    "Lernplan abgeschlossen",
+    "Plan completado",
+    "Plan ukończony"
+  ],
+  "topics complete": [
+    "тем завершено",
+    "Themen abgeschlossen",
+    "temas completados",
+    "ukończonych tematów"
+  ],
+  "Week": [
+    "Тиждень",
+    "Woche",
+    "Semana",
+    "Tydzień"
+  ],
+  "Load from Library": [
+    "Завантажити з бібліотеки",
+    "Aus Bibliothek laden",
+    "Cargar de la biblioteca",
+    "Wczytaj z biblioteki"
+  ],
+  "Use general résumé": [
+    "Взяти основне резюме",
+    "Allgemeinen Lebenslauf verwenden",
+    "Usar CV general",
+    "Użyj ogólnego CV"
+  ]
+}

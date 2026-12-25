@@ -3,7 +3,9 @@ import workspace from "./workspace.json";
 import tools from "./tools.json";
 import discover from "./discover.json";
 import profile from "./profile.json";
+import professional from "./professional.json";
 const strings: Record<string, string[]> = {
+  ...professional,
   ...profile,
   ...workspace,
   ...tools,

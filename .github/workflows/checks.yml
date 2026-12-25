@@ -32,6 +32,7 @@ jobs:
       - run: python -m unittest discover -s tests -p test_auth.py
       - run: PGPASSWORD=ephemeral_ci psql -h localhost -U postgres -d copilot_test -c "CREATE EXTENSION vector"
       - run: python -m unittest discover -s tests -p test_matching.py
+      - run: python -m unittest discover -s tests -p test_professional.py
       - run: python -m unittest discover -s tests -p test_postgres.py
         env:
           COPILOT_DATABASE_URL: postgresql+psycopg://postgres:ephemeral_ci@localhost/copilot_test

@@ -78,6 +78,37 @@
 .letter .salutation {
   font-weight: bold;
 }
+.cv.Classic {
+  font-family: Georgia, serif;
+  color: #242424;
+}
+.Classic :is(.name, .contact, .link) {
+  text-align: center;
+}
+.Classic :is(.section, .link a, .bullet::before) {
+  color: #242424;
+  border-color: #515151;
+}
+.cv.Compact {
+  font:
+    10pt/1.18 Arial,
+    sans-serif;
+}
+.Compact > div {
+  margin-bottom: 1.8pt;
+}
+.Compact .name {
+  font-size: 18pt;
+}
+.Compact .section,
+.Compact .project {
+  font-size: 10.5pt;
+  margin: 5pt 0 2pt;
+  border: 0;
+}
+.Compact :is(.section, .link a, .bullet::before) {
+  color: #244c96;
+}
 @page {
   size: A4;
   margin: 17mm 19mm;

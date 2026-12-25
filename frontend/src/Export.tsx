@@ -12,7 +12,8 @@ type Kind =
   | "link"
   | "salutation";
 type Block = { kind: Kind; value: string; label?: string };
-type Props = { text: string; name: string };
+import type { Template } from "./model";
+type Props = { text: string; name: string; template?: Template };
 export function blocks(text: string, resume = true) {
   const rows: Block[] = [];
   const plain = (line: string) =>
@@ -20,6 +21,7 @@ export function blocks(text: string, resume = true) {
       .replace(/\[([^\]]+)\]\((https?:\/\/[^)]+)\)/g, "$1 ($2)")
       .replace(/\*\*|__|\x60/g, "")
       .trim();
+  let inContact = false;
   for (const raw of text.split(/\r?\n/)) {
     let line = raw.trim();
     if (!line || /^[-_*]{3,}$/.test(line)) continue;
@@ -30,7 +32,7 @@ export function blocks(text: string, resume = true) {
     else if (/^###/.test(line)) kind = "project";
     else if (
       /^#{1,2}\s/.test(line) ||
-      /^(experience|projects|education|skills|professional summary|languages|certifications|contact|technical skills|work experience|summary):?$/i.test(
+      /^(profile|experience|projects|relevant projects?|education|skills|professional summary|languages|certifications|contact(?: information)?|technical skills|soft skills|work experience|summary):?$/i.test(
         line,
       )
     )
@@ -42,7 +44,10 @@ export function blocks(text: string, resume = true) {
     line = plain(line.replace(/^(?:#{1,6}|[-*•])\s+/, ""));
     if (kind === "name")
       line = line.replace(/\s*[-–—|]\s*(resume|résumé|cv)$/i, "");
-    if (kind === "section" && /^contacts?$/i.test(line)) continue;
+    if (kind === "section") {
+      inContact = resume && /^contacts?(?: information)?$/i.test(line);
+      if (inContact) continue;
+    } else if (inContact && kind === "body") kind = "contact";
     if (kind === "contact")
       line = line
         .replace(
@@ -50,6 +55,13 @@ export function blocks(text: string, resume = true) {
           "   |   ",
         )
         .replace(/^(?:Email|E-mail):\s*/i, "");
+    if (inContact && kind === "contact" && rows.at(-1)?.kind === "contact") {
+      const last = rows[rows.length - 1];
+      if (last.value.length + line.length < 88) {
+        last.value += "   |   " + line;
+        continue;
+      }
+    }
     const lead =
       kind === "bullet" || kind === "body"
         ? line.match(/^([^:]{2,32}:)\s+/)?.[0]
@@ -63,11 +75,11 @@ export function blocks(text: string, resume = true) {
   return rows;
 }
 
-function Paper({ text, name }: Props) {
-  const t = useText();
-
+function Paper({ text, name, template = "Modern" }: Props) {
   return (
-    <article className={"paper " + (name === "Resume" ? "cv" : "letter")}>
+    <article
+      className={"paper " + (name === "Resume" ? "cv " + template : "letter")}
+    >
       {blocks(text, name === "Resume").map(({ kind, value, label }, i) => (
         <div className={kind} key={i}>
           {label && <strong>{label}</strong>}
@@ -77,17 +89,20 @@ function Paper({ text, name }: Props) {
     </article>
   );
 }
-export function Preview({ text }: { text: string }) {
+export function Preview({ text, template }: Pick<Props, "text" | "template">) {
   const t = useText();
 
   return (
     <details className="preview" open>
       <summary>{t("Document preview")}</summary>
-      <Paper name="Resume" text={text} />
+      <Paper name="Resume" text={text} template={template} />
     </details>
   );
 }
-export function Export({ text, name }: Props) {
+export function Export({ text, name, template = "Modern" }: Props) {
+  const classic = template === "Classic",
+    compact = template === "Compact";
+  const accent = classic ? "242424" : compact ? "244C96" : "116660";
   const t = useText();
 
   async function doc() {
@@ -99,6 +114,7 @@ export function Export({ text, name }: Props) {
       ExternalHyperlink,
       HeadingLevel,
       BorderStyle,
+      AlignmentType,
     } = await import("docx");
     const children = blocks(text, name === "Resume").map(
       ({ kind, value, label }) => {
@@ -108,9 +124,28 @@ export function Export({ text, name }: Props) {
           link = kind === "link",
           small = kind === "contact" || link;
         const style = {
-          font: "Calibri",
-          size: title ? 46 : section ? 23 : project ? 23 : small ? 19 : 22,
-          color: section || link ? "116660" : small ? "435967" : "182D3A",
+          font: classic ? "Georgia" : compact ? "Arial" : "Calibri",
+          size: title
+            ? compact
+              ? 36
+              : 46
+            : section || project
+              ? compact
+                ? 21
+                : 23
+              : small
+                ? 19
+                : compact
+                  ? 20
+                  : 22,
+          color:
+            section || link
+              ? accent
+              : classic
+                ? "242424"
+                : small
+                  ? "435967"
+                  : "182D3A",
           bold: title || section || project || kind === "salutation",
         };
         const run = new TextRun({
@@ -118,6 +153,10 @@ export function Export({ text, name }: Props) {
           text: section ? value.toUpperCase() : value,
         });
         return new Paragraph({
+          alignment:
+            classic && (title || small)
+              ? AlignmentType.CENTER
+              : AlignmentType.LEFT,
           heading: title
             ? HeadingLevel.TITLE
             : section
@@ -138,20 +177,29 @@ export function Export({ text, name }: Props) {
           keepNext: title || section || project || link,
           keepLines: small || kind === "bullet",
           widowControl: true,
-          border: section
-            ? {
-                bottom: {
-                  color: "BCD6D4",
-                  style: BorderStyle.SINGLE,
-                  size: 6,
-                  space: 3,
-                },
-              }
-            : { bottom: { style: BorderStyle.NONE } },
+          border:
+            section && !compact
+              ? {
+                  bottom: {
+                    color: classic ? "515151" : "BCD6D4",
+                    style: BorderStyle.SINGLE,
+                    size: 6,
+                    space: 3,
+                  },
+                }
+              : { bottom: { style: BorderStyle.NONE } },
           spacing: {
-            before: section ? 190 : project ? 120 : 0,
-            after: section ? 115 : name === "Resume" ? 65 : 175,
-            line: 280,
+            before: section
+              ? compact
+                ? 90
+                : 190
+              : project
+                ? compact
+                  ? 60
+                  : 120
+                : 0,
+            after: compact ? 35 : section ? 115 : name === "Resume" ? 65 : 175,
+            line: compact ? 245 : 280,
           },
         });
       },
@@ -181,7 +229,9 @@ export function Export({ text, name }: Props) {
   function print() {
     const target = document.createElement("div");
     target.id = "print";
-    target.innerHTML = renderToStaticMarkup(<Paper name={name} text={text} />);
+    target.innerHTML = renderToStaticMarkup(
+      <Paper name={name} text={text} template={template} />,
+    );
     document.body.append(target);
     try {
       window.print();

@@ -462,17 +462,21 @@ def candidate_text() -> str:
     return "\n".join(parts)
 
 
-def _resume_text() -> str:
+def resume_source() -> dict:
     folder = config.kb_dir() / "candidate"
     files = [p for p in sorted(folder.glob("*")) if p.suffix.lower() in (".md", ".txt") and p.name != "github_projects.md"]
     preferred = [p for p in files if any(k in p.stem.lower() for k in ("resume", "cv"))]
     if preferred:
-        return preferred[0].read_text(encoding="utf-8", errors="ignore")
+        return {"text": preferred[0].read_text(encoding="utf-8", errors="ignore")}
     pdf = next((p for p in sorted(folder.glob("*")) if p.suffix.lower() == ".pdf"), None)
     if pdf:
-        from .rag import _read_pdf
-        return _read_pdf(pdf)
-    return files[0].read_text(encoding="utf-8", errors="ignore") if files else ""
+        from .resume_layout import read_resume_pdf
+        return read_resume_pdf(pdf)
+    return {"text": files[0].read_text(encoding="utf-8", errors="ignore") if files else ""}
+
+
+def _resume_text() -> str:
+    return resume_source()["text"]
 
 
 def candidate_profile() -> dict:

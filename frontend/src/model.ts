@@ -6,7 +6,26 @@ export type Requirement = {
   reason: string;
   evidence: string;
 };
-export type Job = {
+export type Template = "Modern" | "Classic" | "Compact";
+export type ResumeData = {
+  resume?: string;
+  template?: Template;
+  versions?: {
+    text: string;
+    template: Template;
+    saved: string;
+    evidence: string;
+  }[];
+  resume_version?: string;
+};
+export type Job = ResumeData & {
+  tracking?: {
+    contact: string;
+    next_step: string;
+    priority: string;
+    interview_date: string | null;
+  };
+  timeline?: { previous: string; stage: string; at: string }[];
   id: string;
   stage: string;
   notes: string;
@@ -25,7 +44,6 @@ export type Job = {
   draft_id?: string;
   draft_saved?: boolean;
   stale?: boolean;
-  resume?: string;
   original?: string;
   suggestions?: {
     project?: boolean;
@@ -57,8 +75,19 @@ export type Workspace = {
   jobs: Job[];
   active: string;
   language: string;
-  interview: { current_question: string; scores: number[] };
+  base_resume: ResumeData;
+  weekly_topics: number;
+  interview: {
+    current_question: string;
+    scores: number[];
+    mode?: string;
+    topic?: string;
+  };
   history: {
+    topic?: string;
+    at?: string;
+    mode?: string;
+    missing?: string[];
     question: string;
     answer: string;
     feedback: string;

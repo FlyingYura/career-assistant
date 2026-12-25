@@ -51,6 +51,34 @@ class PostgresTests(unittest.IsolatedAsyncioTestCase):
             connection.exec_driver_sql("DROP SCHEMA " + self.schema + " CASCADE")
         self.admin.dispose()
 
+    def test_career_tools_round_trip(self):
+        from app.workflow import Command, execute
+        self.pg.initialize()
+        config.account.set("a" * 64)
+        state = storage.restore("main")
+        state.add({"title": "Engineer"})
+        for action, fields in [
+            ("resume", dict(base=True, text="Base", template="Classic")),
+            ("resume", dict(text="Role draft")),
+            ("resume", dict(text="Role revision", template="Compact")),
+            ("update", dict(stage="Applied", tracking={"priority": "High", "contact": "Recruiter"})),
+            ("plan", dict(weekly_topics=1, topic="Python")),
+        ]:
+            execute(state, Command(session_id="main", action=action, **fields))
+        storage.save(state)
+        restored = storage.restore("main")
+        job = restored.jobs[restored.active]
+        self.assertEqual([v["text"] for v in job["versions"]], ["Role draft", "Role revision"])
+        self.assertEqual(job["tracking"]["priority"], "High")
+        self.assertEqual(job["timeline"][0]["stage"], "Applied")
+        self.assertEqual(restored.weekly_topics, 1)
+        self.assertTrue(restored.learning_plan)
+        self.assertEqual(restored.base_resume["template"], "Classic")
+        config.account.set("b" * 64)
+        other = storage.restore("main")
+        self.assertEqual(other.base_resume, {})
+        self.assertFalse(other.jobs)
+
     def test_vector_cache(self):
         from app import matching
         self.pg.initialize()

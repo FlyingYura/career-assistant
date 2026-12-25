@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { StaticRouter } from "react-router-dom";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { createServer } from "vite";
 
 const server = await createServer({
@@ -10,7 +11,9 @@ const server = await createServer({
   appType: "custom",
 });
 after(() => server.close());
-const { Documents } = await server.ssrLoadModule("/src/Tools.tsx");
+const { Documents, repairLayout } =
+  await server.ssrLoadModule("/src/Tools.tsx");
+const { blocks } = await server.ssrLoadModule("/src/Export.tsx");
 const { Vacancies } = await server.ssrLoadModule("/src/Board.tsx");
 const { gaps } = await server.ssrLoadModule("/src/model.ts");
 const role = { id: "a", vacancy: { title: "Example", requirements: [] } };
@@ -19,7 +22,11 @@ function render(Component, state) {
     createElement(
       StaticRouter,
       { location: "/" },
-      createElement(Component, { state, job: role }),
+      createElement(
+        QueryClientProvider,
+        { client: new QueryClient() },
+        createElement(Component, { state, job: role }),
+      ),
     ),
   );
 }
@@ -44,6 +51,28 @@ test("review warnings and inactive roles never enable letter exports", () => {
     /DOCX/,
   );
 });
+test("repair only untouched PDF prefixes, retaining extra projects", () => {
+  const raw = "LEE\nADA\nBuilds tools.\nPROFILE\nLANGUAGES";
+  const fixed =
+    "# LEE ADA\n## Contact\nEmail: a@example.org\nKyiv\n## Profile\nBuilds tools.\n## Relevant projects\n### Web\n- Built an app.\n## Languages\n- English";
+  const extra = "\n\n## Relevant projects\n### CLI\n- Built a tool.";
+  const result = repairLayout(raw + extra, raw, fixed);
+  const rows = blocks(result);
+  assert.equal(rows[0].value, "LEE ADA");
+  assert.equal(rows[1].kind, "contact");
+  assert.deepEqual(
+    rows.filter((r) => r.kind === "section").map((r) => r.value),
+    ["Profile", "Relevant projects", "Languages"],
+  );
+  assert.deepEqual(
+    rows.filter((r) => r.kind === "project").map((r) => r.value),
+    ["Web", "CLI"],
+  );
+  assert.ok(result.indexOf("### CLI") < result.indexOf("## Languages"));
+  const edited = raw.replace("tools", "bridges");
+  assert.equal(repairLayout(edited, raw, fixed), edited);
+});
+
 test("comparison orders checked roles and excludes unchecked roles", () => {
   const item = { skill: "SQL", verdict: "partial", kind: "must" };
   const jobs = [

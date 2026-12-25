@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import re
+from datetime import datetime, timezone
 
 from . import analysis, github_import, learning
 
@@ -67,12 +68,52 @@ def store_letter(state, letter, problems):
     return f"Cover letter saved to {path}\n\n{letter}"
 
 
-def ask_question(state, topic: str) -> str:
+def adaptive_question(state, topic):
+    previous = next((h for h in reversed(state.history) if h.get("job") == state.active
+                     and (not topic or (h.get("topic") or "").casefold() == topic.casefold())), None)
+    if not previous or previous.get("mode") or not previous.get("reference"):
+        return None
+    score = previous["score"]
+    if score < 6:
+        mode = "Review"
+        prompt = "Try again in smaller steps. Explain the core idea first, then walk through one example."
+        rubric = "Explain the core idea accurately and give a concrete example."
+    elif score < 8:
+        mode = "Apply"
+        prompt = "Apply your answer to a real project. What would you implement and how would you check it?"
+        rubric = "Describe an implementation, a test and its expected result."
+    else:
+        mode = "Challenge"
+        prompt = "What could go wrong in production? Compare two mitigations and explain how you would verify your choice."
+        rubric = "Explain a failure mode, compare alternatives, justify a trade-off and propose a test."
+    # Only name concepts from the canonical skill list, never copy an answer key into a question.
+    missed = analysis.scan_keywords(" ".join(previous.get("missing", [])))
+    if missed and score < 8:
+        prompt += f" Where does {missed[0]} fit in?"
+        rubric += f" Explain the connection to {missed[0]}."
+    question = previous["question"] + " " + prompt
+    if question in state.asked:
+        return None
+    return dict(question=question, reference=previous["reference"] + " " + rubric,
+                topic=previous.get("topic") or topic, category=previous.get("category", ""), mode=mode)
+
+
+def ask_question(state, topic: str, *, adaptive=False) -> str:
     topics = (topic or "").strip()
+    qa = adaptive_question(state, topics) if adaptive else None
+    if not topics and adaptive:
+        recent = {}
+        for h in state.history:
+            if h.get("job") == state.active and h.get("topic"):
+                recent[h["topic"]] = h["score"]
+        if recent and min(recent.values()) < 7:
+            topics = min(recent, key=recent.get)
     if not topics and state.gap_report:
         weak = [i["skill"] for i in state.gap_report["items"] if i["verdict"] != "match" and i["kind"] == "must"]
         topics = weak[0] if weak else ""
-    qa = analysis.next_question(topics, state.asked, search)
+    qa = qa or analysis.next_question(topics, state.asked, search)
+    if qa is None and adaptive and not topic:
+        qa = analysis.next_question("", state.asked, search)
     if qa is None:
         return "No more unused questions for that topic. Try another topic or say 'any topic'."
     state.current_question = qa
@@ -92,7 +133,9 @@ def grade_answer(state, answer: str) -> str:
         hint = learning.quick_links(qa.get("category", ""), qa["question"])
         text += "\n\n" + (hint or "Ask for a learning plan to get study materials.")
     state.history.append(dict(job=state.active, question=qa["question"], answer=answer, feedback=text,
-                              topic=qa.get("topic"), score=evaluation["score"]))
+                              topic=qa.get("topic"), score=evaluation["score"], mode=qa.get("mode"),
+                              category=qa.get("category"), reference=qa.get("reference"),
+                              at=datetime.now(timezone.utc).isoformat(), missing=evaluation.get("missing", [])))
     state.current_question = None
     return text
 

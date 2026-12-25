@@ -25,6 +25,8 @@ class AppState:
     jobs: dict = field(default_factory=dict)
     active: str = ""
     version: str = ""
+    base_resume: dict = field(default_factory=dict)
+    weekly_topics: int = 2
     profile: dict = field(default_factory=dict)
     preferences: dict = field(default_factory=dict)
     onboarded: bool = False
@@ -81,11 +83,14 @@ class AppState:
             "projects": self.projects, "active": self.active, "practice": self.practice, "history": self.history,
             "transcript": self.transcript, "language": self.language,
             "profile": self.profile, "preferences": self.preferences, "onboarded": self.onboarded,
+            "base_resume": self.base_resume, "weekly_topics": self.weekly_topics,
             "vacancy": vacancy,
             "gap_report": self.gap_report,
             "letters": self.letters,
             "learning_plan": self.learning_plan,
             "interview": {
+                "mode": (self.current_question or {}).get("mode"),
+                "topic": (self.current_question or {}).get("topic"),
                 "asked": len(self.asked),
                 "scores": self.scores,
                 "current_question": (self.current_question or {}).get("question"),

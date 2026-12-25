@@ -33,7 +33,7 @@ function Score({ job }: { job: Job }) {
     </span>
   );
 }
-function Empty({ add }: { add: () => void }) {
+function Empty({ add }: { add?: () => void }) {
   const t = useText();
 
   return (
@@ -41,10 +41,12 @@ function Empty({ add }: { add: () => void }) {
       <Layers />
       <h3>{t("No vacancies yet")}</h3>
       <p>{t("Save a role to track its progress and check your match.")}</p>
-      <button onClick={add}>
-        <Plus />
-        {t("Add vacancy")}
-      </button>
+      {add && (
+        <button onClick={add}>
+          <Plus />
+          {t("Add vacancy")}
+        </button>
+      )}
     </div>
   );
 }
@@ -343,6 +345,16 @@ function Notes({ job, run }: Props & { job: Job }) {
   const t = useText();
 
   const [text, set] = useState(job.notes);
+  const original = job.tracking ?? {
+    contact: "",
+    priority: "Normal",
+    next_step: "",
+    interview_date: null,
+  };
+  const [tracking, edit] = useState(original);
+  const changed = (Object.keys(original) as (keyof typeof original)[]).some(
+    (key) => original[key] !== tracking[key],
+  );
   return (
     <div className="panel">
       <h2>{job.vacancy.title}</h2>
@@ -360,32 +372,136 @@ function Notes({ job, run }: Props & { job: Job }) {
           </label>
         ))}
       </div>
+      <div className="tracking">
+        <label>
+          {t("Priority")}
+          <select
+            value={tracking.priority}
+            onChange={(e) => edit({ ...tracking, priority: e.target.value })}
+          >
+            {["High", "Normal", "Low"].map((s) => (
+              <option key={s} value={s}>
+                {t(s)}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          {t("Interview date")}
+          <input
+            type="date"
+            value={tracking.interview_date || ""}
+            onChange={(e) =>
+              edit({ ...tracking, interview_date: e.target.value || null })
+            }
+          />
+        </label>
+      </div>
+      <label>
+        {t("Recruiter contact")}
+        <input
+          maxLength={250}
+          value={tracking.contact}
+          onChange={(e) => edit({ ...tracking, contact: e.target.value })}
+        />
+      </label>
+      <label>
+        {t("Next action")}
+        <input
+          maxLength={500}
+          value={tracking.next_step}
+          onChange={(e) => edit({ ...tracking, next_step: e.target.value })}
+        />
+      </label>
       <label>
         {t("Notes")}
         <textarea value={text} onChange={(e) => set(e.target.value)} />
       </label>
       <button
-        disabled={text === job.notes}
-        onClick={() => run("update", { text })}
+        disabled={text === job.notes && !changed}
+        onClick={() => run("update", { text, tracking, job: job.id })}
       >
         {t("Save notes")}
       </button>
+      <h3>{t("Stage history")}</h3>
+      {job.timeline
+        ?.slice()
+        .reverse()
+        .map((event, i) => (
+          <p className="event" key={i}>
+            {t(event.previous)} → {t(event.stage)}{" "}
+            <small>{new Date(event.at).toLocaleString()}</small>
+          </p>
+        ))}
+      <small>
+        {t("Saved")} · {job.created}
+      </small>
     </div>
   );
 }
 export function Applications(props: Props) {
   const t = useText();
 
-  const { state, job, run, add } = props;
+  const { state, job, run } = props;
+  const [query, search] = useState("");
+  const [filter, select] = useState("");
+  const visible = state.jobs.filter(
+    (j) =>
+      [
+        j.vacancy.title,
+        j.vacancy.company,
+        j.tracking?.contact,
+        j.tracking?.next_step,
+        j.notes,
+      ]
+        .join(" ")
+        .toLowerCase()
+        .includes(query.trim().toLowerCase()) &&
+      (!filter ||
+        (filter === "High" && j.tracking?.priority === "High") ||
+        (filter === "Due" &&
+          j.stage !== "Closed" &&
+          j.reminder &&
+          j.reminder <= today()) ||
+        (filter === "Upcoming" &&
+          j.stage !== "Closed" &&
+          j.tracking?.interview_date &&
+          j.tracking.interview_date >= today())),
+  );
   const data = stages.map((stage) => ({
     stage,
-    count: state.jobs.filter((j) => j.stage === stage).length,
+    count: visible.filter((j) => j.stage === stage).length,
   }));
   return (
     <>
       <h1>{t("Applications")}</h1>
       {job ? (
         <>
+          <div className="row actions">
+            <input
+              placeholder={t("Search applications")}
+              aria-label={t("Search applications")}
+              value={query}
+              onChange={(e) => search(e.target.value)}
+            />
+            {[
+              ["", "All"],
+              ["High", "High priority"],
+              ["Due", "Follow-ups due"],
+              ["Upcoming", "Upcoming interviews"],
+            ].map(([key, label]) => (
+              <button
+                key={key}
+                aria-pressed={key === filter}
+                onClick={() => select(key)}
+              >
+                {t(label)}
+              </button>
+            ))}
+            <small>
+              {visible.length} / {state.jobs.length}
+            </small>
+          </div>
           <div className="kanban">
             {stages.map((stage) => (
               <section
@@ -401,7 +517,7 @@ export function Applications(props: Props) {
                   {t(stage)}{" "}
                   <small>{data.find((d) => d.stage === stage)?.count}</small>
                 </h3>
-                {state.jobs
+                {visible
                   .filter((j) => j.stage === stage)
                   .map((j) => (
                     <article
@@ -416,6 +532,22 @@ export function Applications(props: Props) {
                       <small>
                         {j.vacancy.company} <Score job={j} />
                       </small>
+                      {j.tracking?.priority === "High" && (
+                        <small className="priority">
+                          ↑ {t("High priority")}
+                        </small>
+                      )}
+                      {j.tracking?.next_step && <p>{j.tracking.next_step}</p>}
+                      {j.tracking?.interview_date && (
+                        <small>
+                          {t("Interview")} · {j.tracking.interview_date}
+                        </small>
+                      )}
+                      {j.reminder && (
+                        <small>
+                          {t("Follow-up reminder")} · {j.reminder}
+                        </small>
+                      )}
                       <select
                         aria-label={t("Stage for") + " " + j.vacancy.title}
                         value={stage}
@@ -447,7 +579,7 @@ export function Applications(props: Props) {
           </div>
         </>
       ) : (
-        <Empty add={add} />
+        <Empty />
       )}
     </>
   );

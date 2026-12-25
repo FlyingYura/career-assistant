@@ -1,0 +1,217 @@
+.plan-controls {
+  display: grid;
+  grid-template-columns: minmax(160px, 290px) auto auto;
+  justify-content: start;
+  gap: 12px;
+}
+.plan-controls > * {
+  height: 46px;
+  margin: 0;
+}
+.weekly-pace {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 0 10px 0 14px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--muted);
+  font-size: 14px;
+  cursor: pointer;
+  transition: border-color 180ms ease;
+}
+.weekly-pace:hover,
+.weekly-pace:focus-within {
+  border-color: var(--accent);
+}
+.weekly-pace select {
+  margin: 0;
+  padding: 0 6px 0 14px;
+  border: 0;
+  border-left: 1px solid var(--line);
+  border-radius: 0;
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 600;
+  cursor: pointer;
+}
+@media (max-width: 760px) {
+  .plan-controls {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+}
+.studio,
+.insights,
+.journey,
+.versions {
+  margin: 20px 0 32px;
+}
+.studio-grid,
+.tracking {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  align-items: start;
+}
+.studio-grid {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  margin-top: 18px;
+}
+.studio-grid.wide {
+  display: block;
+}
+.studio-grid.wide .preview .paper {
+  padding: clamp(16px, 5vw, 17mm) clamp(16px, 5vw, 19mm);
+  min-height: min(297mm, 120vw);
+}
+.studio-grid .paper .contact {
+  line-height: 1.4;
+}
+.studio form input {
+  flex: 1;
+  min-width: 130px;
+}
+.studio textarea {
+  line-height: 1.6;
+  width: 100%;
+  resize: vertical;
+}
+.studio .preview {
+  min-width: 0;
+}
+.studio .preview .paper {
+  padding: clamp(18px, 3vw, 48px);
+  margin-top: 12px;
+  min-height: 460px;
+}
+.section-order,
+.event,
+.topic-line,
+.versions .row {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.section-order span,
+.topic-line strong {
+  flex: 1;
+  min-width: 100px;
+  overflow-wrap: anywhere;
+}
+.studio summary,
+.insights summary {
+  cursor: pointer;
+  color: var(--accent);
+}
+.section-order .row {
+  margin-top: 8px;
+}
+.actions button[aria-pressed="true"],
+.studio button[aria-pressed="true"],
+.insights button[aria-pressed="true"] {
+  color: var(--base);
+  background: var(--accent);
+}
+.tracking :is(input, select) {
+  width: 100%;
+  min-width: 0;
+}
+.lane article {
+  overflow-wrap: anywhere;
+}
+.lane article small {
+  display: block;
+  margin: 6px 0;
+}
+.lane article .priority,
+.metrics b {
+  color: var(--accent);
+}
+.insights h2,
+.journey h2 {
+  margin: 0;
+}
+.metrics {
+  margin: 24px 0;
+  gap: clamp(16px, 3vw, 44px);
+}
+.metrics b {
+  display: block;
+  font-size: clamp(20px, 2vw, 32px);
+  letter-spacing: -0.055em;
+}
+.trend {
+  flex: 1;
+  min-width: 185px;
+  display: flex;
+  gap: 6px;
+  align-items: flex-end;
+  justify-content: flex-end;
+}
+.trend div {
+  flex: 1;
+  max-width: 35px;
+  text-align: center;
+  font-size: 11px;
+}
+.trend i {
+  display: block;
+  background: var(--accent);
+  opacity: 0.7;
+  margin-top: 6px;
+  border-radius: 3px 3px 0 0;
+}
+.trend div:last-child i {
+  opacity: 1;
+}
+.journey progress {
+  width: 100%;
+  accent-color: var(--accent);
+  height: 6px;
+  margin: 16px 0;
+}
+.weeks {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(190px, 100%), 1fr));
+  gap: 16px;
+}
+.weeks section {
+  border-left: 2px solid var(--line);
+  padding-left: 14px;
+  min-width: 0;
+}
+.weeks button {
+  display: block;
+  margin-top: 6px;
+  text-align: left;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+  white-space: normal;
+}
+[id^="lesson-"] {
+  scroll-margin-top: 16px;
+  min-width: 0;
+}
+@media (max-width: 900px) {
+  .studio-grid,
+  .tracking {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .trend {
+    justify-content: flex-start;
+  }
+  .tracking {
+    gap: 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .trend i {
+    transition: height 0.35s ease-out;
+  }
+  .weeks section {
+    animation: reveal-profile 0.35s ease both;
+  }
+}

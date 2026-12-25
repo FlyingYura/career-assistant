@@ -42,6 +42,14 @@ Career Copilot gives each Firebase account its own local job search workspace. S
 
 Drag the particle Möbius strip on the dashboard to rotate it, or pause its motion. The assistant drawer is available on every page. **Settings** switches the interface between English, Ukrainian, German, Spanish and Polish. The assistant, dictation and generated documents use English.
 
+### Professional career tools
+
+- **Documents** opens a general résumé even before you save your first vacancy. Load the résumé from Library or start with your name. Use `##` for sections, `###` for roles or projects, and `-` for bullets. Reorder sections and compare Modern, Classic and Compact in the live preview. Both Print / PDF and DOCX use your selected style.
+- **Save version** stores the text and template in your workspace. General and role-specific résumés have independent histories. **Load into editor** lets you review an older version before saving it as a new revision. Save important edits before leaving the page. A saved general résumé can be copied into a vacancy without changing the evidence files in Library.
+- **Applications** records stage changes and dates. Save recruiter contact details, priority, interview date and next action alongside your notes. Search by role, company, contact or notes and filter by priority, overdue follow-ups or upcoming interviews.
+- **Interview** adapts the next question to your last scored answer for the current role. Scores below 6 revisit the fundamentals, 6–7 ask you to apply the idea and 8–10 explore production trade-offs. Analytics show recent scores and topic averages for the active role or all roles. Scoring uses your configured local model.
+- **Learning** combines requested topics, gaps from the current vacancy, recent weak interview topics and profile goals. Choose one to five topics per week and build a plan. Click a topic to jump to its exercise. Complete all three study checks to finish a topic. Rebuild the plan after new interview results to update priorities.
+
 ### Finding jobs
 
 **Discover** checks the latest DOU RSS entries and the first public Djinni results page for each selected category. It refreshes every five minutes while open. Follow a board link to see more listings or check whether a role is still open.

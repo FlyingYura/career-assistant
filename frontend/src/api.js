@@ -30,6 +30,8 @@ const json = (body) => ({
   body: JSON.stringify(body),
 });
 
+export const resumeSource = async () =>
+  (await request("/api/resume/source")).json();
 export const getStatus = async () => (await request("/api/status")).json();
 export const discoverCategories = async () =>
   (await request("/api/discover/categories")).json();

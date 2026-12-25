@@ -1,4 +1,4 @@
-from datetime import date
+from datetime import date, datetime, timezone
 from typing import Literal
 from uuid import uuid4
 
@@ -43,7 +43,19 @@ class Preferences(BaseModel):
     hideSaved: bool = False
 
 
+class Tracking(BaseModel):
+    contact: str = Field("", max_length=250)
+    next_step: str = Field("", max_length=500)
+    priority: Literal["Normal", "High", "Low"] = "Normal"
+    interview_date: date | None = None
+
+
 class Command(BaseModel):
+    tracking: Tracking | None = None
+    template: Literal["Modern", "Classic", "Compact"] = "Modern"
+    base: bool = False
+    adaptive: bool = False
+    weekly_topics: int = Field(2, ge=1, le=5)
     profile: Profile | None = None
     preferences: Preferences | None = None
     session_id: str
@@ -112,8 +124,52 @@ def assignment(topic):
     return exercises.get(topic.lower(), f"Use {topic} to solve a small problem. Include reproducible steps and test one failure case.")
 
 
+def save_version(target, text, template, evidence):
+    if not text:
+        raise ValueError("Enter résumé content before saving.")
+    versions = target.setdefault("versions", [])
+    if target.get("resume") and not versions:
+        versions.append(dict(text=target["resume"], template=target.get("template", "Modern"), saved="",
+                             evidence=target.get("resume_version", "")))
+    if not versions or (versions[-1]["text"], versions[-1]["template"], versions[-1]["evidence"]) != (
+            text, template, evidence):
+        versions.append(dict(text=text, template=template, saved=datetime.now(timezone.utc).isoformat(),
+                             evidence=evidence))
+    target.update(resume=text, template=template, draft_saved=True, resume_version=evidence, stale=False)
+
+
+def roadmap(state, topic):
+    # Use the latest attempt per topic so a successful retry retires the old weakness.
+    latest = {}
+    for attempt in state.history:
+        if attempt.get("job") == state.active and attempt.get("topic"):
+            latest[attempt["topic"].casefold()] = attempt
+    weak = [dict(category=h["topic"], question=h["question"], score=h["score"])
+            for h in latest.values() if h["score"] < 7]
+    ranked = learning.collect_topics(state.gap_report, weak, [topic])
+    goals = " ".join(state.profile.get(k, "") for k in ("role", "goals"))
+    known = set(analysis.scan_keywords(state.profile.get("skills", "")))
+    targets = sorted(set(analysis.scan_keywords(goals)) - known)
+    if not targets and not ranked and state.profile.get("role"):
+        targets = [state.profile["role"][:120]]
+    for item in learning.collect_topics(None, [], targets):
+        if not any(entry["label"].casefold() == item["label"].casefold() for entry in ranked):
+            item["reasons"] = ["Career goal"]
+            ranked.append(item)
+    ranked.sort(key=lambda item: len(state.practice.get(item["label"], {}).get("checks", [])) >= 3)
+    if not ranked:
+        raise ValueError("Enter a skill, add a target role or check a vacancy first.")
+    plan = learning.build_plan(ranked, max_topics=8, online=False)
+    for item in plan:
+        item["assignment"] = assignment(item["topic"])
+    return plan
+
+
 def execute(state, cmd):
     a, text, topic = cmd.action, cmd.text.strip(), cmd.topic.strip()
+    if a == "resume" and cmd.base:
+        save_version(state.base_resume, text, cmd.template, "")
+        return
     if cmd.job and cmd.job not in state.jobs:
         raise ValueError("Unknown application")
     job = state.jobs.get(cmd.job or state.active)
@@ -138,10 +194,16 @@ def execute(state, cmd):
     elif a == "select":
         state.select(job["id"])
     elif a == "update":
+        before = job["stage"]
+        if cmd.tracking is not None:
+            job["tracking"] = cmd.tracking.model_dump(mode="json")
         if cmd.stage:
             job["stage"] = cmd.stage
             if cmd.stage == "Applied" and not job["applied"]:
                 job["applied"] = date.today().isoformat()
+        if job["stage"] != before:
+            job.setdefault("timeline", []).append(dict(previous=before, stage=job["stage"],
+                                                       at=datetime.now(timezone.utc).isoformat()))
         for field in ("reminder", "applied"):
             if field in cmd.model_fields_set:
                 job[field] = str(getattr(cmd, field) or "")
@@ -169,7 +231,7 @@ def execute(state, cmd):
             actions.run_skill_gap(state)
         tailor(state, job)
     elif a == "resume":
-        job.update(resume=text, draft_saved=True, resume_version=state.version, stale=False)
+        save_version(job, text, cmd.template, state.version)
     elif a == "sync":
         state.projects = projects.sync(text, cmd.selected)
         rag.current().build()
@@ -187,19 +249,15 @@ def execute(state, cmd):
             state.current_question = dict(question=text, topic=topic, category=topic,
                 reference="Explain personal implementation, a trade-off, a concrete test and outcome.")
             state.asked.append(text)
-        elif not actions.ask_question(state, topic).startswith("Interview question"):
+        elif not actions.ask_question(state, topic, adaptive=cmd.adaptive).startswith("Interview question"):
             raise ValueError("No unused question found. Try another topic.")
     elif a == "answer":
         if not text or not state.current_question:
             raise ValueError("A question and answer are required.")
         actions.grade_answer(state, text)
     elif a == "plan":
-        ranked = learning.collect_topics(state.gap_report, state.weak_topics, [topic])
-        if not ranked:
-            raise ValueError("Enter a skill or check a vacancy first.")
-        state.learning_plan = learning.build_plan(ranked, max_topics=8, online=False)
-        for item in state.learning_plan:
-            item["assignment"] = assignment(item["topic"])
+        state.learning_plan = roadmap(state, topic)
+        state.weekly_topics = cmd.weekly_topics
     elif a in ("task", "evaluate"):
         item = state.practice.setdefault(topic, {"checks": []})
         if cmd.checks is not None:

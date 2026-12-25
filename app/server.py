@@ -14,7 +14,7 @@ from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, PlainTex
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from . import actions, auth, config, github_import, llm, rag
+from . import actions, analysis, auth, config, github_import, llm, rag
 from . import storage, workflow, projects, job_search
 from .state import AppState
 from .vacancy import VacancyError
@@ -114,6 +114,12 @@ def discover(query: job_search.Search):
         raise HTTPException(422, "Unknown category")
     state = get_state(query.session_id)
     return job_search.discover(query, state.profile, state.projects)
+
+
+@app.get("/api/resume/source")
+def resume_source():
+    source = analysis.resume_source()
+    return source if source["text"] else {"text": workflow.resume_text()}
 
 
 @app.get("/api/profile/skills")

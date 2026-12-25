@@ -33,7 +33,23 @@ test("save, compare, track and restore a vacancy", async ({ page }) => {
   await page.getByText("Load vacancy").click();
   await page.getByText("Check match").click();
   await expect(page.getByText("Recheck")).toBeVisible();
-  await page.getByRole("link", { name: "Applications", exact: true }).click();
+  await expect(page.getByLabel("Active vacancy")).toBeVisible();
+  const addVacancy = page.getByRole("button", { name: "Add vacancy" });
+  await expect(addVacancy).toBeVisible();
+  for (const name of [
+    "Interview",
+    "Learning",
+    "Discover",
+    "Library",
+    "Profile",
+    "Applications",
+  ]) {
+    await page.getByRole("link", { name, exact: true }).click();
+    await expect(addVacancy).toHaveCount(0);
+    await expect(page.getByLabel("Active vacancy")).toHaveCount(
+      ["Interview", "Learning"].includes(name) ? 1 : 0,
+    );
+  }
   await page.getByLabel(/Stage for/).selectOption("Applied");
   await expect(page.getByLabel("Application date")).not.toHaveValue("");
   await page.reload();

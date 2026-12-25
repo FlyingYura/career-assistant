@@ -92,6 +92,14 @@ export default function App({ user, logout, GithubLink }) {
   const [menu, toggle] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
+  const page = location.pathname.toLowerCase().replace(/\/$/, "");
+  const showVacancyControls = ![
+    "/discover",
+    "/applications",
+    "/library",
+    "/profile",
+  ].includes(page);
+  const showAddVacancy = !["/interview", "/learning"].includes(page);
   const job = appState.jobs.find((j) => j.id === appState.active);
   const initial = useQuery({
     queryKey: ["workspace", sessionId],
@@ -368,25 +376,29 @@ export default function App({ user, logout, GithubLink }) {
                     "Overview",
                 ).toUpperCase()}
               </span>
-              <div className="row">
-                {job && (
-                  <select
-                    aria-label={t("Active vacancy")}
-                    value={job.id}
-                    onChange={(e) => run("select", { job: e.target.value })}
-                  >
-                    {appState.jobs.map((j) => (
-                      <option key={j.id} value={j.id}>
-                        {j.vacancy.title} · {j.vacancy.company || j.created}
-                      </option>
-                    ))}
-                  </select>
-                )}
-                <button className="primary" onClick={add}>
-                  <Plus />
-                  {t("Add vacancy")}
-                </button>
-              </div>
+              {showVacancyControls && (
+                <div className="row">
+                  {job && (
+                    <select
+                      aria-label={t("Active vacancy")}
+                      value={job.id}
+                      onChange={(e) => run("select", { job: e.target.value })}
+                    >
+                      {appState.jobs.map((j) => (
+                        <option key={j.id} value={j.id}>
+                          {j.vacancy.title} · {j.vacancy.company || j.created}
+                        </option>
+                      ))}
+                    </select>
+                  )}
+                  {showAddVacancy && (
+                    <button className="primary" onClick={add}>
+                      <Plus />
+                      {t("Add vacancy")}
+                    </button>
+                  )}
+                </div>
+              )}
             </div>
           )}
           {appState.onboarded !== undefined && (
