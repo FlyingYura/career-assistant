@@ -6,10 +6,50 @@ from pydantic import BaseModel, Field
 from . import actions, analysis, config, learning, llm, projects, rag
 
 
+class Profile(BaseModel):
+    model_config = {"str_strip_whitespace": True, "str_max_length": 500, "extra": "forbid"}
+    name: str = ""
+    role: str = ""
+    goals: str = ""
+    education: str = ""
+    skills: str = ""
+    city: str = ""
+    include_remote: bool = False
+    years: float | None = Field(None, ge=0, le=80)
+    salary: int | None = Field(None, ge=0, le=1000000)
+    english: Literal["", "None", "A1", "A2", "B1", "B2", "C1", "C2"] = ""
+
+
+class Preferences(BaseModel):
+    model_config = {"str_max_length": 500, "extra": "forbid"}
+    portfolio: bool = False
+    manualCategory: str = "AI/ML"
+    portfolioCategory: str = ""
+    position: str = ""
+    words: str = ""
+    company: str = ""
+    exclude: str = ""
+    city: str = ""
+    formats: list[str] = Field(default_factory=list, max_length=5)
+    salary: int = Field(0, ge=0, le=1000000)
+    years: int = Field(11, ge=0, le=11)
+    unknown: bool = True
+    disclosed: bool = False
+    employment: list[str] = Field(default_factory=list, max_length=10)
+    english: list[str] = Field(default_factory=list, max_length=10)
+    industry: str = ""
+    source: str = ""
+    days: int = Field(0, ge=0, le=365)
+    hideSaved: bool = False
+
+
 class Command(BaseModel):
+    profile: Profile | None = None
+    preferences: Preferences | None = None
     session_id: str
     action: Literal["select", "update", "match", "letter", "review", "tailor", "resume", "question",
-                    "answer", "plan", "task", "evaluate", "confirm", "sync", "reset", "language"]
+                    "answer", "plan", "task", "evaluate", "confirm", "sync", "reset", "language",
+                    "profile", "preferences", "skip_setup"]
     job: str = ""
     text: str = Field("", max_length=40000)
     topic: str = Field("", max_length=180)
@@ -81,7 +121,21 @@ def execute(state, cmd):
         raise ValueError("Load a vacancy first.")
     if cmd.job and cmd.job != state.active and a not in ("select", "update"):
         raise ValueError("Select this vacancy first.")
-    if a == "select":
+    if a == "profile":
+        if cmd.profile is None:
+            raise ValueError("Missing profile")
+        state.profile = cmd.profile.model_dump()
+        state.onboarded = True
+    elif a == "skip_setup":
+        state.onboarded = True
+    elif a == "preferences":
+        from .job_search import CATEGORIES
+        prefs = cmd.preferences
+        if not prefs or prefs.manualCategory not in CATEGORIES or (
+                prefs.portfolioCategory and prefs.portfolioCategory not in CATEGORIES):
+            raise ValueError("Invalid search preferences")
+        state.preferences = prefs.model_dump()
+    elif a == "select":
         state.select(job["id"])
     elif a == "update":
         if cmd.stage:

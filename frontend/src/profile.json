@@ -1,0 +1,172 @@
+{
+  "Include remote jobs outside my city": [
+    "Включати віддалені вакансії за межами мого міста",
+    "Remote-Stellen außerhalb meiner Stadt einbeziehen",
+    "Incluir trabajos remotos fuera de mi ciudad",
+    "Uwzględnij oferty zdalne spoza mojego miasta"
+  ],
+  "Entry-level roles only. Jobs requiring experience are hidden.": [
+    "Лише стартові позиції. Вакансії з вимогами до досвіду приховано.",
+    "Nur Einstiegsstellen. Angebote mit erforderlicher Berufserfahrung sind ausgeblendet.",
+    "Solo puestos iniciales. Se ocultan las ofertas que requieren experiencia.",
+    "Tylko stanowiska początkowe. Oferty wymagające doświadczenia są ukryte."
+  ],
+  "Profile experience limit": [
+    "Ліміт досвіду з профілю",
+    "Erfahrungsgrenze im Profil",
+    "Límite de experiencia del perfil",
+    "Limit doświadczenia z profilu"
+  ],
+  "Profile": ["Профіль", "Profil", "Perfil", "Profil"],
+  "Name": ["Ім’я", "Name", "Nombre", "Imię"],
+  "Target role": [
+    "Бажана посада",
+    "Wunschposition",
+    "Puesto deseado",
+    "Docelowe stanowisko"
+  ],
+  "Years of experience": [
+    "Роки досвіду",
+    "Berufserfahrung in Jahren",
+    "Años de experiencia",
+    "Lata doświadczenia"
+  ],
+  "Preferred city": [
+    "Бажане місто",
+    "Wunschort",
+    "Ciudad preferida",
+    "Preferowane miasto"
+  ],
+  "Monthly salary · USD": [
+    "Місячна зарплата · USD",
+    "Monatsgehalt · USD",
+    "Salario mensual · USD",
+    "Pensja miesięczna · USD"
+  ],
+  "Skills (comma separated)": [
+    "Навички через кому",
+    "Kenntnisse (kommagetrennt)",
+    "Habilidades (separadas por comas)",
+    "Umiejętności (po przecinku)"
+  ],
+  "Education": ["Освіта", "Ausbildung", "Formación", "Wykształcenie"],
+  "Career goals": [
+    "Кар’єрні цілі",
+    "Karriereziele",
+    "Objetivos profesionales",
+    "Cele zawodowe"
+  ],
+  "Set up your profile": [
+    "Налаштуйте профіль",
+    "Profil einrichten",
+    "Configura tu perfil",
+    "Skonfiguruj profil"
+  ],
+  "Skip setup": ["Пропустити", "Überspringen", "Omitir", "Pomiń"],
+  "Upload your résumé to extract skills for matching.": [
+    "Додайте резюме, щоб знайти навички для підбору вакансій.",
+    "Lade deinen Lebenslauf zum Abgleich deiner Kenntnisse hoch.",
+    "Sube tu CV para identificar tus habilidades.",
+    "Prześlij CV, aby wykryć umiejętności do dopasowania ofert."
+  ],
+  "Continue": ["Далі", "Weiter", "Continuar", "Dalej"],
+  "Save profile": [
+    "Зберегти профіль",
+    "Profil speichern",
+    "Guardar perfil",
+    "Zapisz profil"
+  ],
+  "Profile saved": [
+    "Профіль збережено",
+    "Profil gespeichert",
+    "Perfil guardado",
+    "Zapisano profil"
+  ],
+  "Recommended vacancies": [
+    "Рекомендовані вакансії",
+    "Empfohlene Stellen",
+    "Vacantes recomendadas",
+    "Polecane oferty"
+  ],
+  "No new matches": [
+    "Нових збігів немає",
+    "Keine neuen Treffer",
+    "Sin resultados nuevos",
+    "Brak nowych ofert"
+  ],
+  "Save filters": [
+    "Зберегти фільтри",
+    "Filter speichern",
+    "Guardar filtros",
+    "Zapisz filtry"
+  ],
+  "Filters saved": [
+    "Фільтри збережено",
+    "Filter gespeichert",
+    "Filtros guardados",
+    "Zapisano filtry"
+  ],
+  "Match details": [
+    "Деталі відповідності",
+    "Details zur Passung",
+    "Detalles del ajuste",
+    "Szczegóły dopasowania"
+  ],
+  "Missing evidence": [
+    "Немає підтвердження",
+    "Fehlende Nachweise",
+    "Sin evidencia",
+    "Brak potwierdzenia"
+  ],
+  "Only known criteria count. This score estimates fit, not hiring odds.": [
+    "Враховано лише відомі критерії. Оцінка показує відповідність вакансії, а не шанси на працевлаштування.",
+    "Nur bekannte Kriterien zählen. Der Wert zeigt die Passung und sagt keine Einstellung voraus.",
+    "Solo cuentan los criterios conocidos. Se estima la compatibilidad, no la probabilidad de contratación.",
+    "Uwzględniamy tylko znane kryteria. Wynik opisuje dopasowanie, a nie szanse zatrudnienia."
+  ],
+  "Skills": ["Навички", "Kenntnisse", "Habilidades", "Umiejętności"],
+  "Portfolio relevance": [
+    "Відповідність портфоліо",
+    "Portfoliorelevanz",
+    "Relevancia del portafolio",
+    "Trafność portfolio"
+  ],
+  "Project overlap": [
+    "Збіг проєктів",
+    "Projektbezug",
+    "Proyectos afines",
+    "Zbieżność projektów"
+  ],
+  "Experience": ["Досвід", "Erfahrung", "Experiencia", "Doświadczenie"],
+  "Source files": [
+    "Вихідні файли",
+    "Quelldateien",
+    "Archivos fuente",
+    "Pliki źródłowe"
+  ],
+  "A question mark means no evidence in the scanned files.": [
+    "Знак питання означає, що у перевірених файлах немає підтверджень.",
+    "Bei einem Fragezeichen fehlt ein Nachweis in den geprüften Dateien.",
+    "La interrogación indica que no se hallaron indicios en los archivos analizados.",
+    "Znak zapytania oznacza brak potwierdzenia w przejrzanych plikach."
+  ],
+  "Partial scan": [
+    "Часткова перевірка",
+    "Teilprüfung",
+    "Análisis parcial",
+    "Analiza częściowa"
+  ],
+  "Documentation": [
+    "Документація",
+    "Dokumentation",
+    "Documentación",
+    "Dokumentacja"
+  ],
+  "Database migrations": [
+    "Міграції бази даних",
+    "Datenbankmigrationen",
+    "Migraciones de base de datos",
+    "Migracje bazy danych"
+  ],
+  "Testing": ["Тестування", "Tests", "Pruebas", "Testy"]
+}

@@ -688,7 +688,14 @@ type LibraryProps = Props & {
   refresh: (fn: () => Promise<unknown>) => void;
   githubId?: string;
 };
-export function Library({ state, run, kb, refresh, githubId }: LibraryProps) {
+export function Library({
+  state,
+  run,
+  kb,
+  refresh,
+  githubId,
+  setup,
+}: LibraryProps & { setup?: boolean }) {
   const t = useText();
 
   const [draft, setDraft] = useState<string>();
@@ -712,54 +719,56 @@ export function Library({ state, run, kb, refresh, githubId }: LibraryProps) {
   }
   return (
     <>
-      <h1>{t("Library")}</h1>
-      <div className="grid equal">
-        <section className="panel">
-          <h2>{t("Knowledge base")}</h2>
-          {Object.entries(kb?.files || {}).map(([folder, files]) => (
-            <div key={folder}>
-              <h3>{t(folder)}</h3>
-              {files.map((f) => (
-                <div key={f.name} className="row spread">
-                  {f.name}
-                  <button
-                    className="icon"
-                    aria-label={t("Delete") + " " + f.name}
-                    onClick={() => {
-                      if (
-                        confirm(
-                          t("Delete") +
-                            " " +
-                            f.name +
-                            " " +
-                            t("from the knowledge base?"),
+      {!setup && <h1>{t("Library")}</h1>}
+      <div className={setup ? "" : "grid equal"}>
+        {!setup && (
+          <section className="panel">
+            <h2>{t("Knowledge base")}</h2>
+            {Object.entries(kb?.files || {}).map(([folder, files]) => (
+              <div key={folder}>
+                <h3>{t(folder)}</h3>
+                {files.map((f) => (
+                  <div key={f.name} className="row spread">
+                    {f.name}
+                    <button
+                      className="icon"
+                      aria-label={t("Delete") + " " + f.name}
+                      onClick={() => {
+                        if (
+                          confirm(
+                            t("Delete") +
+                              " " +
+                              f.name +
+                              " " +
+                              t("from the knowledge base?"),
+                          )
                         )
-                      )
-                        refresh(() => api.deleteKbFile(folder, f.name));
+                          refresh(() => api.deleteKbFile(folder, f.name));
+                      }}
+                    >
+                      <Trash2 />
+                    </button>
+                  </div>
+                ))}
+                <label className="upload">
+                  <Upload /> {t("Add file")}
+                  <input
+                    type="file"
+                    accept=".md,.txt,.pdf"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      if (file) refresh(() => api.uploadKbFile(folder, file));
+                      e.target.value = "";
                     }}
-                  >
-                    <Trash2 />
-                  </button>
-                </div>
-              ))}
-              <label className="upload">
-                <Upload /> {t("Add file")}
-                <input
-                  type="file"
-                  accept=".md,.txt,.pdf"
-                  onChange={(e) => {
-                    const file = e.target.files?.[0];
-                    if (file) refresh(() => api.uploadKbFile(folder, file));
-                    e.target.value = "";
-                  }}
-                />
-              </label>
-            </div>
-          ))}
-          <button onClick={() => refresh(api.reindexKb)}>
-            {t("Rebuild index")}
-          </button>
-        </section>
+                  />
+                </label>
+              </div>
+            ))}
+            <button onClick={() => refresh(api.reindexKb)}>
+              {t("Rebuild index")}
+            </button>
+          </section>
+        )}
         <section className="panel">
           <h2>{t("GitHub projects")}</h2>
           <p>
@@ -838,6 +847,31 @@ export function Library({ state, run, kb, refresh, githubId }: LibraryProps) {
           {state.projects.map((p) => (
             <details key={p.url}>
               <summary>{p.name}</summary>
+              {p.summary && <p>{p.summary}</p>}
+              {p.checks && (
+                <>
+                  <small>
+                    {t("Source files")} ·{" "}
+                    {Object.entries(p.languages ?? {})
+                      .map(([lang, n]) => lang + " × " + n)
+                      .join(" / ")}
+                  </small>
+                  <div className="row">
+                    {Object.entries(p.checks).map(([label, found]) => (
+                      <span key={label} className="tag">
+                        {found ? "✓ " : "? "}
+                        {t(label)}
+                      </span>
+                    ))}
+                  </div>
+                  <p>
+                    {t(
+                      "A question mark means no evidence in the scanned files.",
+                    )}{" "}
+                    {p.truncated && t("Partial scan")}
+                  </p>
+                </>
+              )}
               <a href={p.url} target="_blank" rel="noreferrer">
                 {t("Repository")}
               </a>

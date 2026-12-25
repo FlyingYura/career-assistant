@@ -25,6 +25,9 @@ class AppState:
     jobs: dict = field(default_factory=dict)
     active: str = ""
     version: str = ""
+    profile: dict = field(default_factory=dict)
+    preferences: dict = field(default_factory=dict)
+    onboarded: bool = False
     projects: list = field(default_factory=list)
     practice: dict = field(default_factory=dict)
     history: list = field(default_factory=list)
@@ -77,6 +80,7 @@ class AppState:
             "jobs": [{k: v for k, v in job.items() if k != "question"} for job in self.jobs.values()],
             "projects": self.projects, "active": self.active, "practice": self.practice, "history": self.history,
             "transcript": self.transcript, "language": self.language,
+            "profile": self.profile, "preferences": self.preferences, "onboarded": self.onboarded,
             "vacancy": vacancy,
             "gap_report": self.gap_report,
             "letters": self.letters,

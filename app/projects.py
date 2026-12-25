@@ -1,5 +1,6 @@
 """Inspect a bounded selection of public files. Never execute repository content."""
 import ast
+from collections import Counter
 import hashlib
 import logging
 import json
@@ -57,7 +58,7 @@ def inspect(user, repo):
             add("configuration", path, "Docker")
         elif path.startswith(".github/workflows/"):
             add("configuration", path, "CI/CD")
-        elif "/tests/" in "/" + path or base.startswith("test_"):
+        elif re.search(r"(^|/)(__tests__|tests?|e2e)/|(^|/)test_|[._](test|spec)\.", path, re.I):
             add("tests", path, "Testing")
         elif base in ("package.json", "requirements.txt", "pyproject.toml"):
             candidates.insert(0, (path, "dependency"))
@@ -73,9 +74,21 @@ def inspect(user, repo):
             text = "\n".join(re.findall(r"(?m)^\s*(?:import |from |(?:const|let) .+require\().*$", text))
         for skill in analysis.scan_keywords(text):
             add(kind, path, skill)
+    languages = {"py": "Python", "ts": "TypeScript", "tsx": "TypeScript", "js": "JavaScript",
+                 "jsx": "JavaScript", "rs": "Rust", "go": "Go", "java": "Java", "cpp": "C++",
+                 "cs": "C#", "php": "PHP", "rb": "Ruby", "ipynb": "Jupyter", "sql": "SQL"}
+    counts = Counter(languages[ext] for file in files
+                     if (ext := file.rsplit(".", 1)[-1].lower()) in languages)
+    checks = {label: any(s["label"] == label for s in signals)
+              for label in ("Testing", "CI/CD", "Docker")}
+    checks["Documentation"] = any(re.search(r"(^|/)(readme[.]|docs/)", f, re.I) for f in files)
+    checks["Database migrations"] = any(re.search(r"(^|/)(alembic|migrations)/", f) for f in files)
+    readme = gh.clean_readme(gh.fetch_readme(user, name, rev))
     return dict(name=name, url=url, language=repo.get("language"), pushed=repo["pushed_at"],
+                checks=checks, languages=dict(counts.most_common()), truncated=bool(tree.get("truncated")),
+                summary=" ".join(readme_highlights(readme)[:3])[:600] or repo.get("description") or "",
                 description=repo.get("description"), topics=repo.get("topics", []), signals=signals[:100],
-                readme=gh.clean_readme(gh.fetch_readme(user, name, rev)))
+                readme=readme)
 
 
 def sync(source, selected):
@@ -88,7 +101,7 @@ def sync(source, selected):
         if name not in selected:
             continue
         key = f"{user}/{name}"
-        if cache.get(key, {}).get("pushed") != repo["pushed_at"]:
+        if cache.get(key, {}).get("pushed") != repo["pushed_at"] or "checks" not in cache[key]:
             cache[key] = inspect(user, repo)
         entries.append(cache[key])
     if not entries or len(entries) != len(set(selected)):

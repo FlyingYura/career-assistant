@@ -2,7 +2,13 @@ import { createContext, useContext } from "react";
 import workspace from "./workspace.json";
 import tools from "./tools.json";
 import discover from "./discover.json";
-const strings: Record<string, string[]> = { ...workspace, ...tools, ...discover };
+import profile from "./profile.json";
+const strings: Record<string, string[]> = {
+  ...profile,
+  ...workspace,
+  ...tools,
+  ...discover,
+};
 export const Language = createContext("English");
 export const languages = [
   "English",

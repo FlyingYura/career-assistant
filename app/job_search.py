@@ -13,7 +13,7 @@ import requests
 from bs4 import BeautifulSoup
 from pydantic import BaseModel
 
-from . import analysis, config, github_import
+from . import analysis, config, github_import, matching
 
 CATEGORIES = {
     "AI/ML": ("ML AI", "Machine Learning|Deep Learning|PyTorch|TensorFlow|Keras|Computer Vision|NLP|LLM|RAG|LangChain|Hugging Face|MLOps"),
@@ -32,23 +32,59 @@ DOU = "https://jobs.dou.ua/vacancies/"
 DJINNI = "https://djinni.co/jobs/"
 POOL = ThreadPoolExecutor(max_workers=4)
 SKIP = re.compile(r"\b(?:igaming|gambling|casino|betting|sportsbook|казино|букмекер\w*|vaping|tobacco)\b", re.I)
-YEARS = re.compile(r"(?<![\d.,])(\d{1,2}(?:[.,]\d)?)(?:\s*[-–]\s*\d+)?\+?\s*(?:years?|yrs?|років|роки|рік)\+?\s+(?:of\s+)?(?:\w+\s+){0,3}(?:experience|досвіду)", re.I)
+DURATION = re.compile(
+    r"(?<![\d.,])(\d{1,2}(?:[.,]\d)?)(?:\s*(?:[-–—]|to|до)\s*\d+(?:[.,]\d)?)?"
+    r"\s*\+?\s*(years?|yrs?|yoe|років|роки|рік|року|months?|місяц(?:і|ів|я)|місяць)\b\+?", re.I)
+NO_EXPERIENCE = re.compile(
+    r"без (?:комерційного )?досвіду|досвід не (?:потрібен|обов'язковий)|"
+    r"no (?:prior |previous |professional |commercial )*experience (?:is )?(?:needed|required|necessary)", re.I)
+ADVANCED = re.compile(
+    r"\b(?:lead(?![\s-]+gen(?:eration)?\b)|team[\s-]?lead|techlead|senior|sr|middle|mid(?:dle)?[- ]?level|mid|"
+    r"principal|staff|head|director|architect|chief|vp|керівник\w*|старши[йя]|сеньйор|мідл|тімлід)\b", re.I)
+ENTRY = re.compile(
+    r"\b(?:intern(?:ship)?|trainee|jr|junior|entry[- ]level|(?:new |fresh )?graduate|"
+    r"стажер\w*|стажуванн\w*|джуніор|початків\w*|молодши[йя])\b", re.I)
 
 
 class Search(BaseModel):
+    session_id: str = "default"
     category: str | None = None
     portfolio: bool = False
 
 
-def experience(text):
-    match = YEARS.search(text)
-    if not match:
-        match = re.search(r"\b(?:досвід\w*|experience)\s*(?:роботи\s*)?(?:від|[:–-])?\s*(\d{1,2})\+?\s*(?:років|роки|рік|years?)", text, re.I)
-    if match:
-        return float(match[1].replace(",", "."))
-    if re.search(r"без досвіду|no experience (?:needed|required)", text, re.I):
-        return 0
-    return None
+def experience(text, *, metadata=False):
+    """Read minimum requirements, ignoring company ages and internship lengths."""
+    minimums = []
+    numbers = ("one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten")
+    text = re.sub(r"\b(" + "|".join(numbers) + r")(?=\s+(?:years?|months?)\b)",
+                  lambda m: str(numbers.index(m[0].lower()) + 1), text, flags=re.I)
+    for match in DURATION.finditer(text):
+        before = text[max(0, match.start()-65):match.start()].lower()
+        after = text[match.end():match.end()+85].lower()
+        if re.match(r"\s*(?:ago|on the market|in business|на ринку|тому)\b", after):
+            continue
+        if (re.search(r"(?:experience|досвід\w*|required|minimum|at least|мінімум|від)\b[^.!?;]{0,40}$", before)
+                or re.match(r"['’]?\s*(?:(?:of\s+)?(?:[\w.+#/-]+\s+){0,5}(?:experience|досвід\w*)"
+                            r"|(?:in|with|as|working|working with|using|роботи|у|з)\s)", after)
+                or metadata or match[2].lower() == "yoe" or "+" in match[0]):
+            value = float(match[1].replace(",", "."))
+            minimums.append(value / 12 if match[2].lower().startswith(("month", "міся")) else value)
+    return max(minimums, default=0 if NO_EXPERIENCE.search(text) else None)
+
+
+def experience_fields(row):
+    """Merge structured and written requirements without modifying cached feed rows."""
+    title, body = row["title"], row["description"]
+    values = (row.get("years"), experience(title, metadata=True), experience(body))
+    years = max((v for v in values if v is not None), default=None)
+    beginner = ENTRY.search(title) or re.search(
+        r"\b(?:entry[- ]level|open to beginners|готові взяти студента)\b", body, re.I)
+    experienced = ADVANCED.search(title) or re.search(
+        r"\b(?:(?:several|multiple|a few)\s+years (?:of )?(?:\w+ ){0,3}experience|"
+        r"кілька років досвіду|(?:looking for|seeking|шукаємо) (?:an? )?(?:senior|middle|lead|experienced)\b)",
+        body, re.I)
+    entry = not experienced and (years == 0 or (years is None and bool(beginner)))
+    return dict(years=years, entry_level=entry)
 
 
 def listing_fields(metadata, body, remote, employment=None):
@@ -133,7 +169,7 @@ def djinni_jobs(content):
             location = loc.get_text(strip=True) if loc else ""
             location = ", ".join(filter(None, [location] + [c for c in cities if c not in location]))
             remote = item.get("jobLocationType") == "TELECOMMUTE"
-            body = item.get("description") or ""
+            body = BeautifulSoup(item.get("description") or "", "html.parser").get_text(" ", strip=True)
             industry = item.get("industry") or ""
             if not isinstance(industry, str) or SKIP.search(industry) or industry.lower() == "adult":
                 continue
@@ -142,14 +178,20 @@ def djinni_jobs(content):
             low = high = None
             if pay.get("currency") == "USD" and value.get("unitText") == "MONTH":
                 low, high = value.get("minValue"), value.get("maxValue")
-            months = (item.get("experienceRequirements") or {}).get("monthsOfExperience")
+            requirements = item.get("experienceRequirements") or {}
+            months = requirements.get("monthsOfExperience") if isinstance(requirements, dict) else None
+            meta = metadata.get_text(" ", strip=True) if metadata else ""
+            durations = [experience(meta, metadata=True)]
+            if isinstance(requirements, str):
+                durations.append(experience(requirements, metadata=True))
+            if months is not None:
+                durations.append(float(months) / 12)
             yield dict(url=item["url"].split("?")[0], title=item["title"],
                        company=item["hiringOrganization"]["name"], location=location, cities=cities,
                        remote=remote, industry=industry.replace("_", " ").capitalize(),
-                       **listing_fields(metadata.get_text(" ", strip=True) if metadata else "", body,
-                                        remote, item.get("employmentType")),
+                       **listing_fields(meta, body, remote, item.get("employmentType")),
                        salary=("$%s–%s" % (low, high) if low and high else "≤ $%s" % high if high else "$%s+" % low if low else ""),
-                       ceiling=high or low, years=months / 12 if months is not None else None,
+                       ceiling=high or low, years=max((n for n in durations if n is not None), default=None),
                        description=body, date=item.get("datePosted", "")[:10])
         if not entries or any(i.get("@type") == "JobPosting" for i in entries):
             return
@@ -210,20 +252,75 @@ def profile():
     return {"resume": sorted(extract(analysis._resume_text())), "github": sorted(extract(github))}
 
 
-def discover(query):
-    evidence = profile() if query.portfolio else {}
+def portfolio_skills(person, projects):
+    evidence = profile()
+    manual = {s.strip() for s in person.get("skills", "").split(",") if s.strip()}
+    evidence["manual"] = sorted(set().union(*(skills(s) or {s} for s in manual)))
+    repo_labels = {s["label"] for p in projects for s in p.get("signals", [])}
+    repo_labels.update(lang for p in projects for lang in p.get("languages", {}) if lang != "Jupyter")
+    if not (config.kb_dir() / "candidate" / github_import.OUTPUT_NAME).is_file():
+        repo_labels.clear()
+    evidence["github"] = sorted(set(evidence["github"]) | repo_labels)
+    return evidence
+
+
+CITY_NAMES = """kyiv kiev київ киев
+lviv львів львов
+kharkiv kharkov харків харьков
+dnipro дніпро днепр
+odesa odessa одеса одесса
+vinnytsia vinnitsa вінниця
+ivano-frankivsk івано-франківськ
+chernivtsi чернівці
+ternopil тернопіль
+lutsk луцьк
+rivne рівне
+uzhhorod ужгород
+zhytomyr житомир
+cherkasy черкаси
+khmelnytskyi хмельницький
+zaporizhzhia запоріжжя
+poltava полтава
+mykolaiv миколаїв
+warsaw warszawa варшава
+krakow kraków краків
+wroclaw wrocław вроцлав
+prague praha прага
+""".splitlines()
+CITY_ALIASES = {name: group.split()[0] for group in CITY_NAMES for name in group.split()}
+
+
+def city_key(value):
+    name = value.partition("(")[0].strip().casefold()
+    return CITY_ALIASES.get(name, name)
+
+
+def matches_city(row, preferred, include_remote):
+    if not preferred or (include_remote and row.get("remote")):
+        return True
+    return any(city_key(city) == preferred for city in row.get("cities", []))
+
+
+def discover(query, person=None, projects=()):
+    person = person or {}
+    evidence = portfolio_skills(person, projects) if query.portfolio else {}
     known = set().union(*evidence.values())
     categories = [query.category or "AI/ML"]
-    if query.portfolio and not known:
+    target = person.get("role", "")
+    if query.portfolio and not known and not target:
         categories = []
     elif query.portfolio and query.category is None:
-        weights = {key: len(known.intersection(tags.split("|"))) for key, (_, tags) in CATEGORIES.items()}
+        desired = skills(target)
+        weights = {key: len(known.intersection(tags.split("|"))) +
+                   100 * (key.lower() in target.lower() or bool(desired.intersection(tags.split("|"))))
+                   for key, (_, tags) in CATEGORIES.items()}
         categories = [k for k in sorted(weights, key=weights.get, reverse=True) if weights[k]][:2]
         if not categories:
             categories = ["AI/ML"]
     window = int(monotonic() // 300)
     tasks = {(source, cat): POOL.submit(fetch, source, cat, window)
              for cat in categories for source in ("DOU", "Djinni")}
+    preferred = city_key(person.get("city", "")) if query.portfolio else ""
     results, feeds = {}, []
     for (source, cat), future in tasks.items():
         feed = dict(source=source, category=cat, url=urls(source, cat)[0], available=True)
@@ -236,10 +333,22 @@ def discover(query):
         for row in rows:
             if row["url"] in results:
                 continue
-            title = skills(row["title"]) & known if known else set()
-            hits = (skills(row["description"]) & known) | title if known else set()
-            if known and not hits:
+            if not matches_city(row, preferred, person.get("include_remote", False)):
                 continue
-            results[row["url"]] = dict(row, matches=sorted(hits), rank=len(hits) + 2 * len(title))
+            criteria = experience_fields(row)
+            limit = person.get("years") if query.portfolio else None
+            if limit is not None:
+                if limit == 0 and not criteria["entry_level"]:
+                    continue
+                if criteria["years"] is not None and criteria["years"] > limit:
+                    continue
+            results[row["url"]] = dict(row, matches=[], rank=0, **criteria)
+    jobs = list(results.values())
+    if query.portfolio:
+        def scan(body):
+            extra = {s for s in evidence["manual"] if re.search(
+                r"(?<!\w)" + re.escape(s) + r"(?!\w)", body, re.I)}
+            return skills(body) | extra
+        jobs = matching.rank(jobs, evidence, person, projects if evidence["github"] else (), scan)
     return dict(categories=list(CATEGORIES), feeds=feeds, profile=evidence,
-                jobs=sorted(results.values(), key=lambda j: (j["rank"], j["date"]), reverse=True))
+                jobs=sorted(jobs, key=lambda j: (j["rank"], len(j["matches"]), j["date"]), reverse=True))

@@ -32,7 +32,7 @@ class PostgresTests(unittest.IsolatedAsyncioTestCase):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         root = Path(tmp.name)
-        options = base.update_query_dict({"options": "-csearch_path=" + self.schema})
+        options = base.update_query_dict({"options": "-csearch_path=" + self.schema + ",public"})
         settings = patch.multiple(config, PG_URL=options, USE_POSTGRES=True,
                                   DATA_DIR=root, DATABASE_ROOT=str(root / "docker"))
         settings.start()
@@ -51,6 +51,18 @@ class PostgresTests(unittest.IsolatedAsyncioTestCase):
             connection.exec_driver_sql("DROP SCHEMA " + self.schema + " CASCADE")
         self.admin.dispose()
 
+    def test_vector_cache(self):
+        from app import matching
+        self.pg.initialize()
+        unit = [1.] + [0.] * 383
+        other = [0., 1.] + [0.] * 382
+        with patch.dict(os.environ, CAREER_MINILM="1"), patch.object(
+                matching, "encode", side_effect=[[unit, unit], [other]]) as encode:
+            jobs = {"url": "Public job text"}
+            self.assertAlmostEqual(matching.similarities("first candidate", jobs)["url"], 1)
+            self.assertAlmostEqual(matching.similarities("second candidate", jobs)["url"], 0)
+            encode.assert_called_with(["second candidate"])
+
     async def test_account_scope_and_agent_memory(self):
         self.pg.initialize()
         for key in ("a" * 64, "b" * 64):
@@ -58,6 +70,8 @@ class PostgresTests(unittest.IsolatedAsyncioTestCase):
             state = storage.restore("main")
             self.assertFalse(state.jobs)
             state.add({"title": key})
+            state.profile = {"role": key}
+            state.preferences = {"words": key}
             state.projects = [{"name": key}]
             state.history = [{"score": 8}]
             state.letters = [{"text": key}]
@@ -71,6 +85,8 @@ class PostgresTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(state.vacancy["title"], "a" * 64)
         self.assertEqual(state.letters[0]["text"], "a" * 64)
         self.assertEqual(state.history, [{"score": 8}])
+        self.assertEqual(state.profile["role"], "a" * 64)
+        self.assertEqual(state.preferences["words"], "a" * 64)
         state.transcript.clear()
         state.jobs[state.active]["stage"] = "Interview"
         storage.save(state)

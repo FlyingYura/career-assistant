@@ -54,11 +54,13 @@ export function Dashboard({
   add,
   light,
   assistant,
+  suggestions,
   chooseProjects,
   status,
 }: Props & {
   light: boolean;
   assistant: () => void;
+  suggestions?: React.ReactNode;
   chooseProjects?: () => void;
   status?: { lmstudio: boolean };
 }) {
@@ -101,6 +103,7 @@ export function Dashboard({
           </div>
         </div>
       </section>
+      {suggestions}
       <div className="stats">
         {stages.slice(0, 4).map((stage, i) => {
           const Icon = icons[i];

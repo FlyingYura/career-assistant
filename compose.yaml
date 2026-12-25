@@ -1,6 +1,6 @@
 services:
   postgres:
-    image: postgres:17
+    image: pgvector/pgvector:pg17-trixie
     ports:
       - "127.0.0.1:5433:5432"
     entrypoint: ["bash", "/start-postgres.sh"]

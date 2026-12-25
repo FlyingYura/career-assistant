@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { Bookmark, Check, Radar, RefreshCw, ArrowUpRight } from "lucide-react";
 import { discover, discoverCategories } from "./api";
 import { useText } from "./i18n";
@@ -30,35 +30,81 @@ export default function Discover({
   run,
   busy,
   save,
-}: Props & { busy: boolean; save: (url: string) => Promise<boolean> }) {
+  sessionId,
+}: Props & {
+  sessionId: string;
+  busy: boolean;
+  save: (url: string) => Promise<boolean>;
+}) {
   const t = useText();
-  const [portfolio, mode] = useState(false);
-  const [manualCategory, setManualCategory] = useState("AI/ML");
-  const [portfolioCategory, setPortfolioCategory] = useState("");
+  const {
+    portfolio: preferred = false,
+    manualCategory: manual = "AI/ML",
+    portfolioCategory: auto = "",
+    ...saved
+  } = state.preferences ?? {};
+  const location = useLocation();
+  const [portfolio, mode] = useState(
+    location.search.includes("portfolio") || preferred,
+  );
+  const [manualCategory, setManualCategory] = useState(manual);
+  const [portfolioCategory, setPortfolioCategory] = useState(auto);
   const category = portfolio ? portfolioCategory : manualCategory;
   const { data: categories } = useQuery<string[]>({
     queryKey: ["discover-categories"],
     queryFn: discoverCategories,
     staleTime: Infinity,
   });
-  const [filters, set] = useState(defaults);
+  const profileYears = state.profile?.years;
+  const [filters, set] = useState({
+    ...defaults,
+    city: state.profile?.city || "",
+    salary: state.profile?.salary || 0,
+    years: profileYears === 0 ? 0 : defaults.years,
+    ...saved,
+  });
+  const preferences = {
+    ...filters,
+    portfolio,
+    manualCategory,
+    portfolioCategory,
+  };
+  const unchanged =
+    !!state.preferences?.manualCategory &&
+    preferred === portfolio &&
+    manual === manualCategory &&
+    auto === portfolioCategory &&
+    JSON.stringify(filters) === JSON.stringify({ ...defaults, ...saved });
 
   const { data, isFetching, isError, refetch } = useQuery<Results>({
-    queryKey: ["discover", category, portfolio],
-    queryFn: ({ signal }) => discover(category || null, portfolio, signal),
+    queryKey: ["discover", sessionId, category, portfolio, state.profile],
+    queryFn: ({ signal }) =>
+      discover(category || null, portfolio, signal, sessionId),
     retry: false,
     refetchInterval: 300000,
     staleTime: 0,
     gcTime: 0,
   });
   const savedUrls = new Set(state.jobs.map((j) => canonical(j.vacancy.url)));
-  const jobs = filterJobs(data?.jobs ?? [], filters, savedUrls);
+  // Portfolio results already respect the profile city and its remote exception.
+  const profileCity = portfolio ? state.profile?.city : "";
+  const jobs = filterJobs(
+    data?.jobs ?? [],
+    profileCity ? { ...filters, city: "" } : filters,
+    savedUrls,
+  );
   const emptyProfile = portfolio && data?.feeds.length === 0;
   return (
     <section className="discover">
       <div className="row spread">
         <h1>{t("Discover")}</h1>
         <div className="row">
+          <button
+            disabled={busy || unchanged}
+            onClick={() => run("preferences", { preferences })}
+          >
+            {t(unchanged ? "Filters saved" : "Save filters")}
+          </button>
           {["By category", "My portfolio"].map((label, i) => (
             <button
               key={label}
@@ -75,6 +121,7 @@ export default function Discover({
       <div className="finder">
         <FilterPanel
           filters={filters}
+          profileCity={profileCity}
           set={set}
           portfolio={portfolio}
           category={category}
@@ -100,6 +147,25 @@ export default function Discover({
             </button>
           </div>
           <small>{t("Recent listings · refreshed every 5 minutes")}</small>
+          {profileCity && (
+            <p>
+              <Link to="/profile">
+                {t("Preferred city")} · {profileCity}
+              </Link>
+              {state.profile?.include_remote && " + " + t("Remote")}
+            </p>
+          )}
+          {filters.years === 0 || (portfolio && profileYears === 0) ? (
+            <p>
+              {t(
+                "Entry-level roles only. Jobs requiring experience are hidden.",
+              )}
+            </p>
+          ) : portfolio && profileYears != null ? (
+            <p>
+              {t("Profile experience limit")} · {profileYears} {t("years")}
+            </p>
+          ) : null}
           {portfolio && (
             <div className="panel signals">
               <strong>{t("Local skill matches")}</strong>
@@ -111,8 +177,10 @@ export default function Discover({
               ) : (
                 Object.entries(data?.profile ?? {}).map(([key, list]) => (
                   <small key={key}>
-                    {key === "github" ? "GitHub" : t("Résumé")} ·{" "}
-                    {list.join(", ") || "—"}
+                    {key === "github"
+                      ? "GitHub"
+                      : t(key === "manual" ? "Profile" : "Résumé")}{" "}
+                    · {list.join(", ") || "—"}
                   </small>
                 ))
               )}
@@ -171,6 +239,35 @@ export default function Discover({
                   {j.description.slice(0, 230)}
                   {j.description.length > 230 ? "…" : ""}
                 </p>
+                {j.breakdown && (
+                  <details className="fit">
+                    <summary>
+                      {j.rank}% · {t("Match details")}
+                    </summary>
+                    {Object.entries(j.breakdown).map(([label, p]) => (
+                      <div key={label} className="row spread">
+                        <span>
+                          {t(label)} · {p.weight}/
+                          {Object.values(j.breakdown!).reduce(
+                            (n, v) => n + v.weight,
+                            0,
+                          )}
+                        </span>
+                        <b>{p.score}%</b>
+                      </div>
+                    ))}
+                    {!!j.gaps?.length && (
+                      <p>
+                        {t("Missing evidence")} · {j.gaps.join(", ")}
+                      </p>
+                    )}
+                    <small>
+                      {t(
+                        "Only known criteria count. This score estimates fit, not hiring odds.",
+                      )}
+                    </small>
+                  </details>
+                )}
                 <div className="row spread">
                   <div className="row">
                     {j.matches.map((skill) => (

@@ -39,6 +39,20 @@ export type Job = {
 };
 export const stages = ["Saved", "Applied", "Interview", "Offer", "Closed"];
 export type Workspace = {
+  profile?: {
+    role?: string;
+    name?: string;
+    salary?: number;
+    city?: string;
+    include_remote?: boolean;
+    years?: number;
+  };
+  preferences?: Partial<typeof import("./Filters").defaults> & {
+    portfolio?: boolean;
+    manualCategory?: string;
+    portfolioCategory?: string;
+  };
+  onboarded?: boolean;
   loaded?: number;
   jobs: Job[];
   active: string;
@@ -71,6 +85,10 @@ export type Workspace = {
   projects: {
     name: string;
     url: string;
+    summary?: string;
+    languages?: Record<string, number>;
+    checks?: Record<string, boolean>;
+    truncated?: boolean;
     signals: { path: string; url: string; kind: string; label: string }[];
   }[];
 };

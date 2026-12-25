@@ -24,6 +24,7 @@ import {
 import { Dashboard, Applications, Vacancies } from "./Board";
 import { Documents, Interview, Learning, Library } from "./Tools";
 const Discover = lazy(() => import("./Discover"));
+import { Profile, Suggestions } from "./Profile";
 const pages = [
   "Overview",
   "Discover",
@@ -33,6 +34,7 @@ const pages = [
   "Interview",
   "Learning",
   "Library",
+  "Profile",
 ];
 const route = (p) => (p === "Overview" ? "/" : "/" + p.toLowerCase());
 
@@ -387,62 +389,89 @@ export default function App({ user, logout, GithubLink }) {
               </div>
             </div>
           )}
-          <Routes>
-            <Route
-              path="/"
-              element={
-                <Dashboard
-                  {...props}
-                  light={light}
-                  assistant={() => open("chat")}
-                  chooseProjects={
-                    githubId ? () => navigate("/library") : undefined
-                  }
-                  status={status}
-                />
-              }
-            />
-            <Route
-              path="/discover"
-              element={
-                <Suspense fallback={<p role="status">{t("Searching…")}</p>}>
-                  <Discover
-                    {...props}
-                    busy={busy}
-                    save={(url) =>
-                      perform(async () => {
-                        const result = await api.loadVacancy(sessionId, url);
-                        if (result.failures?.length)
-                          throw new Error(result.failures[0].error);
-                        setAppState(result);
-                      })
+          {appState.onboarded !== undefined && (
+            <Routes>
+              <Route
+                path="/"
+                element={
+                  <Dashboard
+                    suggestions={
+                      <Suggestions
+                        {...props}
+                        sessionId={sessionId}
+                        busy={busy}
+                      />
                     }
+                    {...props}
+                    light={light}
+                    assistant={() => open("chat")}
+                    chooseProjects={
+                      githubId ? () => navigate("/library") : undefined
+                    }
+                    status={status}
                   />
-                </Suspense>
-              }
-            />
-            <Route path="/vacancies" element={<Vacancies {...props} />} />
-            <Route path="/applications" element={<Applications {...props} />} />
-            <Route path="/documents" element={<Documents {...props} />} />
-            <Route path="/interview" element={<Interview {...props} />} />
-            <Route path="/learning" element={<Learning {...props} />} />
-            <Route
-              path="/library"
-              element={
-                <Library
-                  {...props}
-                  kb={kb}
-                  refresh={refresh}
-                  githubId={githubId}
-                  key={githubId}
-                />
-              }
-            />
-            <Route
-              path="*"
-              element={<NavLink to="/">{t("Back to overview")}</NavLink>}
-            />
-          </Routes>
+                }
+              />
+              <Route
+                path="/discover"
+                element={
+                  <Suspense fallback={<p role="status">{t("Searching…")}</p>}>
+                    <Discover
+                      sessionId={sessionId}
+                      {...props}
+                      busy={busy}
+                      save={(url) =>
+                        perform(async () => {
+                          const result = await api.loadVacancy(sessionId, url);
+                          if (result.failures?.length)
+                            throw new Error(result.failures[0].error);
+                          setAppState(result);
+                        })
+                      }
+                    />
+                  </Suspense>
+                }
+              />
+              <Route path="/vacancies" element={<Vacancies {...props} />} />
+              <Route
+                path="/applications"
+                element={<Applications {...props} />}
+              />
+              <Route path="/documents" element={<Documents {...props} />} />
+              <Route path="/interview" element={<Interview {...props} />} />
+              <Route path="/learning" element={<Learning {...props} />} />
+              <Route
+                path="/profile"
+                element={
+                  <Profile
+                    {...props}
+                    sessionId={sessionId}
+                    kb={kb}
+                    refresh={refresh}
+                    githubId={githubId}
+                    user={user}
+                    busy={busy}
+                  />
+                }
+              />
+              <Route
+                path="/library"
+                element={
+                  <Library
+                    {...props}
+                    kb={kb}
+                    refresh={refresh}
+                    githubId={githubId}
+                    key={githubId}
+                  />
+                }
+              />
+              <Route
+                path="*"
+                element={<NavLink to="/">{t("Back to overview")}</NavLink>}
+              />
+            </Routes>
+          )}
         </div>
         {panel && (
           <div

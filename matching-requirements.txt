@@ -1,0 +1,2 @@
+# Chroma's MiniLM tokenizer uses enable_truncation, removed in 0.23.
+tokenizers==0.22.2

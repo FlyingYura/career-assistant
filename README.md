@@ -46,7 +46,17 @@ Drag the particle Möbius strip on the dashboard to rotate it, or pause its moti
 
 **Discover** checks the latest DOU RSS entries and the first public Djinni results page for each selected category. It refreshes every five minutes while open. Follow a board link to see more listings or check whether a role is still open.
 
-**My portfolio** picks up to two categories from skills in your résumé and imported GitHub projects. Only category names go to the boards during search. Keyword filtering and ranking run locally without LM Studio. Matching job titles get extra weight. Skill tags show overlap, including technologies mentioned in project documentation. Use **Check match** to review the evidence.
+**Profile** guides you through an optional résumé upload, GitHub selection and career goals. Reopen setup from Profile at any time. Sync existing projects again to see language file counts, README highlights, tests, CI, documentation, Docker and migrations in Library. These signals describe the repository. Confirm your own contributions separately.
+
+**My portfolio** picks up to two categories from your target role and skills. Only category names go to the boards during search. **Save filters** remembers your mode, categories and filters for your workspace. Saved salary filters take precedence over the profile salary default. Overview recommends up to three matching vacancies you haven't saved.
+
+**Preferred city** in Profile limits Overview and My portfolio to jobs listing that city, even if Discover has a different saved city. Check **Include remote jobs outside my city** to include jobs explicitly marked remote, including ones without a listed city. Hybrid and office jobs still need a local match. Leave the city blank to use your Discover filters.
+
+**Experience limits** apply before ranking. Overview and My portfolio exclude roles that ask for more experience than your profile lists. At zero years, only roles with a zero minimum or a clear beginner signal qualify. Senior titles and positive requirements take precedence over beginner labels. Set the Discover slider to zero to use the same entry-level rule in category searches.
+
+**Match details** shows a weighted score for skill coverage (35), portfolio similarity (25), experience (20), English (10) and target title (10). Missing criteria are omitted and the remaining weights are normalized. A high score with limited evidence deserves a closer look. Use **Check match** on the full vacancy to review supporting evidence.
+
+Docker bundles MiniLM for local semantic matching. PostgreSQL uses pgvector for cosine similarity and caches only public listing embeddings, pruning entries older than seven days on subsequent searches. Chroma continues to handle document retrieval. Without MiniLM, ranking uses skill and project overlap. Native users can install `matching-requirements.txt` alongside the main dependencies and set `CAREER_MINILM=1` to enable the model. The first use downloads the model.
 
 Set **My experience** to the years you have and **Salary target** to your desired monthly USD pay. The salary filter compares the highest published figure with your target. Experience can be estimated from posting text. Clear **Include missing values** to exclude listings with missing information for an active slider.
 
@@ -54,7 +64,18 @@ Open as many filter sections as you need. Each stays open until you close it. **
 
 ## Quick start
 
+On a fresh checkout, copy [firebase.example.ts](frontend/src/firebase.example.ts) to `frontend/src/firebase.ts` before building. Enter your Firebase web app configuration in the copy and set `PROJECT` in [app/auth.py](app/auth.py) to the same project ID. Git ignores the local copy. If you already have a configured file, keep it.
+
 ### Docker Desktop
+
+**Upgrading an existing PostgreSQL 17 volume** — Back up the database first. Before starting the updated app, run these commands once to enable pgvector. Fresh volumes enable it automatically.
+
+```sh
+docker compose up -d --wait postgres
+docker compose exec -T postgres psql -U postgres -d career -c "CREATE EXTENSION IF NOT EXISTS vector"
+```
+
+For an external PostgreSQL server, provision the vector extension in the target database before running Alembic.
 
 Start Docker Desktop. From the repository root, run `docker compose up -d --build` and open [Career Copilot](http://localhost:8000). For later sessions, press **Start** on the **career-assistant** group. The group runs the website and API together in **copilot** and PostgreSQL 17 in **postgres**. LM Studio runs separately on the host.
 
@@ -89,7 +110,7 @@ Open **[127.0.0.1:8000](http://127.0.0.1:8000)** after startup. FastAPI serves t
 
 Open **[localhost:8000](http://localhost:8000)** and use GitHub, Google or email and password. Use **Settings** to find your Firebase UID or sign out. Firebase handles sign-in and password reset. The API checks each ID token against Google's public signing keys. Internet access is required for sign-in and key refresh.
 
-For your own deployment, replace the public web configuration in [firebase.ts](frontend/src/firebase.ts) and the matching project ID in [auth.py](app/auth.py). Enable the desired providers in **Firebase Authentication → Sign-in method** and authorize your hostname under **Settings → Authorized domains**. For GitHub, use the callback shown by Firebase and enter the OAuth secret only in the Firebase console.
+Enable the desired providers in **Firebase Authentication → Sign-in method** and authorize your hostname under **Settings → Authorized domains**. For GitHub, use the callback shown by Firebase and enter the OAuth secret only in the Firebase console.
 
 **Returning from the single-user version** — New accounts start with an empty personal workspace and the bundled interview questions. To access the original local files, sign in, copy your UID from Settings and add `FIREBASE_OWNER_UID=your-uid` to the repository's local `.env`. Run `docker compose up -d` and refresh the same browser and address you used before authentication. This switches that account to the original storage and browser session. It does not merge data. Removing the setting and recreating the container restores access to the separate account workspace.
 

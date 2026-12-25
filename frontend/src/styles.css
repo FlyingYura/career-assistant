@@ -924,6 +924,7 @@ nav {
   gap: 1.15vw;
 }
 nav a {
+  white-space: nowrap;
   font-size: 13px;
 }
 .panel h2,
@@ -980,10 +981,11 @@ nav a {
   white-space: pre-wrap;
 }
 @media (min-width: 1271px) and (max-width: 1500px) {
-  html:is([lang="de"], [lang="es"], [lang="pl"]) nav {
+  nav {
     gap: 10px;
   }
-  html:is([lang="de"], [lang="es"], [lang="pl"]) .assistant span {
+  .bar .tight { flex-wrap: nowrap; }
+  .assistant span {
     display: none;
   }
 }

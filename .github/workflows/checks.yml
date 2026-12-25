@@ -7,7 +7,7 @@ jobs:
     runs-on: ubuntu-latest
     services:
       postgres:
-        image: postgres:17
+        image: pgvector/pgvector:pg17-trixie
         env:
           POSTGRES_DB: copilot_test
           POSTGRES_PASSWORD: ephemeral_ci
@@ -30,11 +30,14 @@ jobs:
       - run: python tests/test_workspace.py
       - run: python -m unittest discover -s tests -p test_search.py
       - run: python -m unittest discover -s tests -p test_auth.py
+      - run: PGPASSWORD=ephemeral_ci psql -h localhost -U postgres -d copilot_test -c "CREATE EXTENSION vector"
+      - run: python -m unittest discover -s tests -p test_matching.py
       - run: python -m unittest discover -s tests -p test_postgres.py
         env:
           COPILOT_DATABASE_URL: postgresql+psycopg://postgres:ephemeral_ci@localhost/copilot_test
           COPILOT_TEST_DATABASE: copilot_test
       - run: python -m evaluations.run
+      - run: cp frontend/src/firebase.example.ts frontend/src/firebase.ts
       - run: npm ci && npm run build && npx playwright install --with-deps chromium && npm test
         working-directory: frontend
       - run: docker compose build

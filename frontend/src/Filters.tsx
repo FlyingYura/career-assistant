@@ -12,6 +12,9 @@ import {
 import { useText } from "./i18n";
 
 export type Listing = {
+  rank: number;
+  breakdown?: Record<string, { score: number; weight: number }>;
+  gaps?: string[];
   title: string;
   company: string;
   url: string;
@@ -23,6 +26,7 @@ export type Listing = {
   salary: string;
   ceiling: number | null;
   years: number | null;
+  entry_level: boolean;
   remote: boolean;
   cities: string[];
   formats: string[];
@@ -115,6 +119,7 @@ export function filterJobs(jobs: Listing[], f: Filters, saved: Set<string>) {
     if (f.disclosed && j.ceiling === null) return false;
     if (f.salary && (j.ceiling === null ? !f.unknown : j.ceiling < f.salary))
       return false;
+    if (f.years === 0 && !j.entry_level) return false;
     if (f.years < 11 && (j.years === null ? !f.unknown : j.years > f.years))
       return false;
     if (city && !j.cities.some((c) => cityMatch(c, city))) return false;
@@ -182,6 +187,7 @@ function Group({
 
 export function FilterPanel({
   filters: f,
+  profileCity,
   set,
   category,
   choose,
@@ -191,6 +197,7 @@ export function FilterPanel({
   total,
 }: {
   filters: Filters;
+  profileCity?: string;
   set: (next: Filters) => void;
   category: string;
   choose: (c: string) => void;
@@ -211,6 +218,7 @@ export function FilterPanel({
     children: ReactNode,
   ) => {
     const count = fields.filter((k) => {
+      if (k === "city" && profileCity) return true;
       if (k === "unknown" && !allowUnknown) return false;
       return Array.isArray(f[k]) ? f[k].length > 0 : f[k] !== defaults[k];
     }).length;
@@ -313,7 +321,13 @@ export function FilterPanel({
         MapPin,
         ["city", "formats"],
         <>
-          {input("city", "City", "Kyiv / Київ")}
+          {profileCity ? (
+            <small>
+              {t("Preferred city")} · {profileCity}
+            </small>
+          ) : (
+            input("city", "City", "Kyiv / Київ")
+          )}
           <datalist id={cityList}>
             {Array.from(new Set(jobs.flatMap((j) => j.cities)))
               .sort()

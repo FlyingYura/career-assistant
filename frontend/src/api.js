@@ -33,9 +33,18 @@ const json = (body) => ({
 export const getStatus = async () => (await request("/api/status")).json();
 export const discoverCategories = async () =>
   (await request("/api/discover/categories")).json();
-export const discover = async (category, portfolio, signal) =>
+export const portfolioSkills = async (sessionId) =>
   (
-    await request("/api/discover", { ...json({ category, portfolio }), signal })
+    await request(
+      "/api/profile/skills?session_id=" + encodeURIComponent(sessionId),
+    )
+  ).json();
+export const discover = async (category, portfolio, signal, session_id) =>
+  (
+    await request("/api/discover", {
+      ...json({ category, portfolio, session_id }),
+      signal,
+    })
   ).json();
 export const getState = async (sessionId) =>
   (

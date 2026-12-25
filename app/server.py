@@ -112,7 +112,14 @@ def discover_categories():
 def discover(query: job_search.Search):
     if query.category is not None and query.category not in job_search.CATEGORIES:
         raise HTTPException(422, "Unknown category")
-    return job_search.discover(query)
+    state = get_state(query.session_id)
+    return job_search.discover(query, state.profile, state.projects)
+
+
+@app.get("/api/profile/skills")
+def portfolio_skills(session_id: str):
+    state = get_state(session_id)
+    return job_search.portfolio_skills(state.profile, state.projects)
 
 
 @app.get("/api/projects")

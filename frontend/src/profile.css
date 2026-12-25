@@ -1,0 +1,118 @@
+.profile-grid,
+.fields,
+.steps {
+  display: grid;
+  gap: 20px;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+}
+.identity .panel,
+.suggestions,
+.fit {
+  overflow-wrap: anywhere;
+}
+.fields {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 22px 0;
+}
+.identity .tag {
+  padding: 4px 9px;
+  border-radius: 5px;
+  border: 1px solid var(--line);
+  color: var(--accent);
+}
+.fields label {
+  margin: 0;
+  display: grid;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.fields label:last-child {
+  grid-column: 1/-1;
+}
+.fields :is(input, select, textarea) {
+  margin: 0;
+  width: 100%;
+  min-width: 0;
+}
+.fields {
+  align-items: start;
+}
+.fields .remote-choice {
+  display: flex;
+  align-items: center;
+  margin-top: 10px;
+  cursor: pointer;
+}
+.remote-choice input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  accent-color: var(--accent);
+}
+.identity progress {
+  width: 100%;
+  accent-color: var(--accent);
+  height: 6px;
+}
+.steps {
+  grid-template-columns: repeat(3, 1fr);
+  margin-bottom: 20px;
+}
+.steps [aria-current],
+.fit summary,
+.pick b {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+.setup-step > .primary {
+  margin-top: 18px;
+}
+.suggestions {
+  margin: 20px 0;
+}
+.suggestions h2 {
+  margin: 0;
+}
+.pick {
+  display: grid;
+  grid-template-columns: 4ch 1fr auto;
+  gap: 18px;
+  border-top: 1px solid var(--line);
+  margin-top: 16px;
+  padding-top: 16px;
+}
+.fit {
+  margin: 14px 0;
+}
+.fit summary {
+  cursor: pointer;
+  margin-bottom: 10px;
+}
+@media (max-width: 850px) {
+  .profile-grid,
+  .fields {
+    grid-template-columns: 1fr;
+  }
+  .steps {
+    gap: 4px;
+  }
+  .steps button {
+    padding: 8px 4px;
+    font-size: 11px;
+    white-space: normal;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .setup-step,
+  .profile-grid,
+  .fit[open] > *:not(summary) {
+    animation: reveal-profile 0.32s ease-out both;
+  }
+}
+@keyframes reveal-profile {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
