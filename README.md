@@ -87,6 +87,18 @@ Press **Ctrl + K** or **⌘ + K** anywhere. Search across roles, projects, docum
 
 For a longer task, open the **assistant** from the terminal icon. Try “Prepare me for my next interview” or “Rank vacancies”. Reopen a conversation to continue a workflow, or edit **Memory** to change the context shared across chats. You decide what to send. Copilot never submits applications or contacts recruiters.
 
+### Find & prepare
+
+Open a new assistant chat and choose **Find & prepare**, or ask “Find remote Python jobs, compare them, tailor my résumé and prepare interview questions.”
+
+Copilot checks up to three new DOU or Djinni postings against your portfolio. The percentage measures how much of the posting your evidence supports. Review the ranking, gaps, résumé edits and interview questions in the chat. Choose **Save top match** to add the leading role to Vacancies, then **Use in editor** or **Start interview**. If you haven't uploaded a résumé, you can still compare roles and practice.
+
+### Coaching
+
+Open the daily briefing or ask “What should I do next?” The briefing highlights a saved, unsent role scoring at least 70% with verified skills and no résumé draft. It also suggests practice when at least two of your last three attempts on a topic in the same interview mode scored below 7/10, including the latest attempt. It looks back over your 30 most recent answers.
+
+Snooze a suggestion for 24 hours, dismiss it, or adjust notification categories in **Daily briefing → Settings**. Scheduled job searches use your existing automatic check settings.
+
 ## Data and backups
 
 Each Firebase account has a separate workspace. PostgreSQL stores applications, documents, interview history and conversations. Uploaded files and caches live under `data/users/`. Chroma indexes live in the `indexes` volume. Keep the app on localhost and protect local files and backups.

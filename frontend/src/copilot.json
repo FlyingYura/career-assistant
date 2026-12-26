@@ -1,4 +1,64 @@
 {
+  "Find & prepare": [
+    "Знайти й підготуватися",
+    "Suchen und vorbereiten",
+    "Buscar y preparar",
+    "Znajdź i przygotuj się"
+  ],
+  "Compare up to 3 new roles, tailor your résumé and prepare interview questions.": [
+    "Порівняйте до 3 нових вакансій, адаптуйте резюме та підготуйте запитання для співбесіди.",
+    "Bis zu 3 neue Stellen vergleichen, Lebenslauf anpassen und Interviewfragen vorbereiten.",
+    "Compara hasta 3 vacantes, adapta tu currículum y prepara preguntas de entrevista.",
+    "Porównaj do 3 ofert, dostosuj CV i przygotuj pytania na rozmowę."
+  ],
+  "Save top match": [
+    "Зберегти найкращий варіант",
+    "Beste Stelle speichern",
+    "Guardar mejor oferta",
+    "Zapisz najlepszą ofertę"
+  ],
+  "Save the top match to use the drafts below.": [
+    "Збережіть вакансію, щоб використати матеріали нижче.",
+    "Speichere die Stelle, um die Entwürfe zu verwenden.",
+    "Guarda la oferta para usar los borradores.",
+    "Zapisz ofertę, aby skorzystać z materiałów."
+  ],
+  "Opportunity coaching": [
+    "Поради щодо вакансій",
+    "Stellenempfehlungen",
+    "Recomendaciones de empleo",
+    "Rekomendacje ofert"
+  ],
+  "Strong saved match": [
+    "Перспективна збережена вакансія",
+    "Passende gespeicherte Stelle",
+    "Buena coincidencia guardada",
+    "Dopasowana zapisana oferta"
+  ],
+  "Verified skills": [
+    "Підтверджені навички",
+    "Belegte Fähigkeiten",
+    "Habilidades verificadas",
+    "Potwierdzone umiejętności"
+  ],
+  "Recurring weak topic": [
+    "Тема для повторення",
+    "Wiederholungsbedarf",
+    "Tema para repasar",
+    "Temat do powtórki"
+  ],
+  "below 7/10": [
+    "нижче 7/10",
+    "unter 7/10",
+    "por debajo de 7/10",
+    "poniżej 7/10"
+  ],
+  "Repeatedly missing": [
+    "Повторювані прогалини",
+    "Wiederholte Lücken",
+    "Omisiones recurrentes",
+    "Powtarzające się braki"
+  ],
   "What would you like to review?": [
     "Що перевірити?",
     "Was möchtest du prüfen?",

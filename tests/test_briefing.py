@@ -106,3 +106,24 @@ class BriefingTests(unittest.TestCase):
         self.assertEqual(data["interviews"],1)
         self.assertEqual({i["kind"] for i in data["items"]},{"interviews","learning","projects"})
         self.assertFalse(b.view(AppState("other"))["items"])
+    def test_coaching_requires_repeated_evidence_and_stops_after_improvement(self):
+        self.s.history = [dict(topic="Python",score=score,missing=["Tests","Tests"]) for score in [4,6]]
+        item = b.view(self.s)["items"][0]
+        self.assertEqual(item["repeated"],["Tests"])
+        self.assertEqual(item["below"],2)
+        self.change("snooze",key=item["key"])
+        self.assertFalse(b.view(self.s)["items"])
+        self.change("restore")
+        self.s.history.append(dict(topic="Python",score=8))
+        self.assertFalse(b.view(self.s)["items"])
+
+    def test_coaching_only_recommends_unsent_roles_with_verified_matches(self):
+        self.s.add(dict(title="Engineer"))
+        job = self.s.jobs[self.s.active]
+        job["report"] = dict(score=82,items=[dict(skill="SQL",verdict="match")])
+        self.assertEqual(b.view(self.s)["items"][0]["evidence"],["SQL"])
+        self.change("settings",muted=["coaching"])
+        self.assertFalse(b.view(self.s)["items"])
+        self.change("settings",muted=[])
+        job["stage"] = "Applied"
+        self.assertFalse(b.view(self.s)["items"])

@@ -6,11 +6,13 @@ from copy import copy
 from datetime import date, timedelta
 from uuid import uuid4
 
-from . import actions, analysis, interviews, job_search, projects, workflow
+from . import actions, analysis, briefing, interviews, job_search, projects, workflow
+from .vacancy import VacancyError
 
 PLANS = {
     "package": ["Check requirements", "Prepare résumé edits", "Draft cover letter", "Prepare questions"],
     "prep": ["Check requirements", "Review weak answers", "Prepare questions"],
+    "pipeline": ["Search DOU and Djinni", "Shortlist new matches"],
     "hunt": ["Search DOU and Djinni", "Shortlist new matches"],
     "fit": ["Check requirements", "Identify gaps"],
     "audit": ["Review projects", "Identify gaps"],
@@ -79,7 +81,7 @@ def execute(state, cmd):
         raise ValueError("Conversation changed. Refresh and try again.")
     if cmd.action == "flow":
         kind = cmd.topic
-        job = cmd.job or state.active
+        job = "" if kind == "pipeline" else cmd.job or state.active
         if kind not in PLANS or (job and job not in state.jobs):
             raise ValueError("Unknown workflow or vacancy.")
         if not job and kind in ("prep", "package", "tailor", "fit"):
@@ -126,7 +128,11 @@ def execute(state, cmd):
     draft.vacancy = job["vacancy"] if job else None
     draft.gap_report = flow.get("report") or (job or {}).get("report")
     updated = {**flow, "summary": list(flow["summary"])}
-    advance(draft, updated, flow["steps"][cmd.step])
+    step = flow["steps"][cmd.step]
+    if flow["kind"] == "pipeline":
+        prepare_best(draft, updated, step)
+    else:
+        advance(draft, updated, step)
     updated["step"] += 1
     flow.update(updated)
     if flow["kind"] == "fit" and flow.get("report"):
@@ -136,6 +142,24 @@ def execute(state, cmd):
 
 
 def accept(state, job, flow, key):
+    if flow["kind"] == "pipeline":
+        if flow["step"] != len(flow["steps"]) or not flow.get("winner"):
+            raise ValueError("Finish comparing vacancies first.")
+        if key == "winner":
+            if flow["job"]:
+                raise ValueError("Already saved.")
+            vacancy = flow["winner"]
+            url = briefing.canonical(vacancy["url"])
+            existing = next((j for j in state.jobs.values() if briefing.canonical(j["vacancy"].get("url")) == url), None)
+            if existing:
+                raise ValueError("Already saved. Select that vacancy and prepare a fresh draft.")
+            state.add(vacancy)
+            state.gap_report = flow["report"]
+            state.snapshot()
+            flow["job"] = state.active
+            state.chats[state.chat_id]["job"] = state.active
+            flow["accepted"].append(key)
+            return
     if key in flow["accepted"] or key not in flow or key not in ("resume", "letter", "plan", "questions"):
         raise ValueError("Draft unavailable.")
     if flow["job"] != state.active or (key != "plan" and not job):
@@ -181,6 +205,71 @@ def role_advice(report):
         yield f"Matched · {item['skill']} · {source} — {item.get('evidence', '')[:180]}"
 
 
+def prepare_best(s, f, step):
+    """Keep only the winning posting and its report. No workspace writes until acceptance."""
+    if step in PLANS["pipeline"]:
+        advance(s, f, step)
+        if step == "Shortlist new matches" and f["listings"]:
+            seen = {briefing.identity(j["vacancy"]) for j in s.jobs.values()}
+            candidates = []
+            for row in f["listings"]:
+                key = briefing.identity(row)
+                if key not in seen and briefing.BOARD.fullmatch(briefing.canonical(row["url"])):
+                    candidates.append(row)
+                    seen.add(key)
+                if len(candidates) == 3:
+                    break
+            f["listings"] = []
+            if not candidates:
+                f["summary"].append("No new, supported vacancy links to compare.")
+                return
+            f["candidates"] = candidates
+            f["steps"] = [*f["steps"], *(["Compare requirements"] * len(candidates)),
+                          "Prepare résumé edits", "Prepare questions"]
+        return
+
+    if step == "Compare requirements":
+        index = f["step"] - len(PLANS["pipeline"])
+        row = f["candidates"][index]
+        try:
+            vacancy = analysis.load_and_extract(row["url"], s.emit)
+            if not vacancy.get("requirements"):
+                raise VacancyError("No requirements found.")
+        except (VacancyError, ValueError):
+            f["summary"].append(f"Skipped {row['title']} · posting unavailable or no requirements found.")
+        else:
+            vacancy.update(title=row["title"], company=row.get("company") or vacancy.get("company", ""),
+                           url=row["url"])
+            s.vacancy, s.gap_report = vacancy, None
+            actions.run_skill_gap(s)
+            report = s.gap_report
+            gaps = [i["skill"] for i in report["items"] if i["verdict"] != "match"]
+            result = dict(title=vacancy["title"], company=vacancy["company"], url=row["url"],
+                          score=report["score"], gaps=gaps[:4], total=len(report["items"]))
+            f["comparison"] = sorted([*f.get("comparison", []), result], key=lambda r: -r["score"])
+            if f["comparison"][0] is result:
+                f["winner"], f["report"] = vacancy, report
+        if index + 1 == len(f["candidates"]):
+            if not f.get("winner"):
+                f["steps"] = f["steps"][:f["step"]+1]
+                f["summary"].append("No full postings could be compared. Try a different search.")
+            else:
+                f["summary"].append(f"Best match · {f['winner']['title']} · {f['report']['score']}%")
+        return
+
+    s.vacancy = f["winner"]
+    if step == "Prepare questions":
+        # Prefer uncovered must-haves when choosing the first practice question.
+        f["weakest_skill"] = next((i["skill"] for i in f["report"]["items"]
+                                   if i.get("kind") == "must" and i["verdict"] != "match"), "")
+    try:
+        advance(s, f, step)
+    except ValueError as error:
+        # A missing résumé or exhausted question bank must not discard the comparison.
+        f.pop("resume" if step == "Prepare résumé edits" else "questions", None)
+        f["summary"].append(str(error))
+
+
 def advance(s, f, step):
     out = f["summary"].append
     if f["kind"] == "fit":
@@ -211,7 +300,7 @@ def advance(s, f, step):
     elif step == "Prepare questions":
         s.asked = list(s.asked)
         f["questions"] = []
-        for topic in [f.get("weakest", ""), "", ""]:
+        for topic in [f.get("weakest_skill") or f.get("weakest", ""), "", ""]:
             q = interviews.pick(s, "vacancy", topic, "") or interviews.pick(s, "vacancy", "", "")
             if not q or q["question"] in s.asked:
                 break
@@ -310,6 +399,8 @@ def advance(s, f, step):
         if previous and not any((category, levels, cities, mode, "any " in query)):
             raise ValueError("I couldn't identify that filter. Try a city from Discover or a new search.")
         category = category or previous.get("category")
+        if f["kind"] == "pipeline" and not category and s.preferences.get("portfolio") is False:
+            category = s.preferences.get("manualCategory")
         levels = [] if "any level" in query else levels or previous.get("levels", [])
         anywhere = bool(re.search(r"\bany (?:location|city)\b", query))
         ignore_city = anywhere or (not cities and previous.get("ignore_city", False))
@@ -365,7 +456,9 @@ def advance(s, f, step):
         f["listings"] = [j for j in listings if j["url"] not in saved][:50]
     elif step == "Shortlist new matches":
         saved = {j["vacancy"].get("url") for j in s.jobs.values()}
-        f["listings"] = [j for j in f["listings"] if j["url"] not in saved][:6]
+        limit = 50 if f["kind"] == "pipeline" else 6
+        saved_urls = {briefing.canonical(url) for url in saved}
+        f["listings"] = [j for j in f["listings"] if briefing.canonical(j["url"]) not in saved_urls][:limit]
         if not f["listings"]:
             if f.get("all_saved"):
                 out("All matching jobs are already saved in Vacancies.")

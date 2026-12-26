@@ -145,3 +145,31 @@ test("search refinements survive reload and stay in one conversation", async ({
   await expect(cards).toHaveCount(5);
   await expect(cards.last()).toContainText("Weekly review");
 });
+test("find and prepare compares full postings and waits for approval", async ({
+  page,
+}) => {
+  await page.goto("/#/assistant");
+  await expect(
+    page.getByRole("button", { name: "Find & prepare" }),
+  ).toBeVisible();
+  const input = page.locator(".chat-write textarea");
+  await input.fill(
+    "Find Python jobs, compare them, tailor my resume and prepare interview questions",
+  );
+  await input.press("Enter");
+  const card = page.locator(".work-card").last();
+  await expect(card).toContainText("6 / 6", { timeout: 25000 });
+  await expect(card.locator(".compared-role")).toHaveCount(2);
+  await expect(card.locator(".listing-actions")).toHaveCount(0);
+  await expect(card).toContainText("Review résumé edits");
+  await expect(card).toContainText("Interview questions");
+  await page.reload();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await card.getByText("Review résumé edits").click();
+  await expect(card.getByText("Use in editor")).toHaveCount(0);
+  await card.getByRole("button", { name: "Save top match" }).click();
+  await expect(card.getByText("Use in editor")).toBeVisible();
+  await card.getByText("Interview questions", { exact: true }).last().click();
+  await card.getByText("Start interview").click();
+  await expect(page).toHaveURL(/interview/);
+});

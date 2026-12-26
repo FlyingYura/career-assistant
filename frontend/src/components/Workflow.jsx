@@ -93,7 +93,7 @@ export default function Workflow({
     plan: "/learning",
   };
   function apply(key, label) {
-    if (f.cancelled) return null;
+    if (f.cancelled || (f.kind === "pipeline" && !f.job)) return null;
     if (f.accepted.includes(key)) return <small>{t("Accepted")}</small>;
     if (f.job !== state.active && role)
       return (
@@ -170,7 +170,34 @@ export default function Workflow({
       {f.summary.map((line, i) => (
         <p key={i}>{line}</p>
       ))}
-      {done && role && f.kind === "fit" && (
+      {f.comparison?.map((r, index) => (
+        <div className="work-result compared-role" key={r.url}>
+          <div className="row spread">
+            <a href={r.url} target="_blank" rel="noreferrer">
+              {index + 1}. {r.title} · {r.company} ↗
+            </a>
+            <b>{r.score}%</b>
+          </div>
+          <small>
+            {r.total} {t("requirements")}
+            {!!r.gaps.length &&
+              " · " + t("Missing evidence") + " · " + r.gaps.join(", ")}
+          </small>
+        </div>
+      ))}
+      {done && !f.cancelled && f.winner && !f.job && (
+        <div className="save-winner">
+          <p>{t("Save the top match to use the drafts below.")}</p>
+          <button
+            className="primary"
+            disabled={busy}
+            onClick={() => run("accept", { ...data, topic: "winner" })}
+          >
+            {t("Save top match")}
+          </button>
+        </div>
+      )}
+      {done && role && ["fit", "pipeline"].includes(f.kind) && (
         <button
           disabled={busy}
           onClick={() => run("select", { job: f.job }, "/vacancies")}
@@ -226,19 +253,23 @@ export default function Workflow({
               {j.title} · {j.company}
             </strong>
             <p>
-              {j.location} · {j.matches.join(" · ")}
+              {[j.location, ...(j.matches || [])].filter(Boolean).join(" · ")}
             </p>
-            {/^https?:\/\//i.test(j.url) && (
-              <a href={j.url} target="_blank" rel="noreferrer">
-                {t("View details")} ↗
-              </a>
-            )}
-            <button
-              disabled={busy || state.jobs.some((x) => x.vacancy.url === j.url)}
-              onClick={() => actions.captureUrl(j.url)}
-            >
-              {t("Save")}
-            </button>
+            <div className="row listing-actions">
+              {/^https?:\/\//i.test(j.url) && (
+                <a href={j.url} target="_blank" rel="noreferrer">
+                  {t("View details")} ↗
+                </a>
+              )}
+              <button
+                disabled={
+                  busy || state.jobs.some((x) => x.vacancy.url === j.url)
+                }
+                onClick={() => actions.captureUrl(j.url)}
+              >
+                {t("Save")}
+              </button>
+            </div>
           </div>
         ))}
       {f.resume && (

@@ -30,7 +30,7 @@ class Request(BaseModel):
     session_id: str
     action: Literal["settings", "scan", "dismiss", "snooze", "restore"]
     hours: Literal[0, 6, 12, 24] = 0
-    muted: list[Literal["jobs", "deadlines", "learning", "interviews", "projects", "closures"]] = Field(default_factory=list)
+    muted: list[Literal["jobs", "deadlines", "learning", "interviews", "projects", "closures", "coaching"]] = Field(default_factory=list)
     key: str = Field("", max_length=120)
 
 
@@ -259,12 +259,50 @@ def view(state):
             continue
         gaps.update({i["skill"] for i in (job.get("report") or {}).get("items", [])
                      if i.get("verdict") != "match"})
+    # Recommend one checked, unsent opportunity with concrete evidence.
+    opportunities = []
+    for key, job in state.jobs.items():
+        report = job.get("report") or {}
+        if (job["stage"] != "Saved" or job.get("applied") or key in watch.get("closed", [])
+                or job.get("draft_id") or job.get("resume") or report.get("score", 0) < 70):
+            continue
+        skills = [item["skill"] for item in report.get("items", []) if item.get("verdict") == "match"]
+        if skills:
+            opportunities.append((report["score"], key, skills))
+    if opportunities:
+        score, key, skills = max(opportunities, key=lambda entry: entry[0])
+        vacancy = state.jobs[key]["vacancy"]
+        add("coaching", f"ready:{key}:{score}", label="Strong saved match", job=key,
+            title=vacancy["title"], company=vacancy.get("company"), score=score, evidence=skills[:4])
+
     scores = {}
+    recent = {}
+    for answer in state.history[-30:]:
+        topic = (answer.get("topic") or answer.get("category") or "").strip()
+        if topic:
+            recent.setdefault((topic.casefold(), answer.get("track") or "technical"), []).append(answer)
+    recurring = set()
+    for (name, track), attempts in recent.items():
+        window = attempts[-3:]
+        weak = [a for a in window if a["score"] < 7]
+        if len(weak) < 2 or window[-1]["score"] >= 7:
+            continue
+        topic = window[-1].get("topic") or window[-1]["category"]
+        recurring.add(name)
+        missing = Counter()
+        for answer in weak:
+            missing.update({point.strip() for point in answer.get("missing") or []
+                            if isinstance(point, str) and point.strip()})
+        repeated = sorted(point for point, n in missing.items() if n >= 2)
+        add("interviews", f"practice:{track}:{name[:55]}", label="Recurring weak topic",
+            title=topic, topic=topic, track=track, scores=[a["score"] for a in window],
+            below=len(weak), repeated=repeated[:2], project=window[-1].get("project") or "",
+            role=window[-1].get("job") or "")
     for answer in state.history:
         if answer.get("topic"):
             scores.setdefault(answer["topic"], []).append(answer["score"])
     for topic, values in scores.items():
-        if len(values) >= 2 and values[-1] < values[-2]:
+        if topic.casefold() not in recurring and len(values) >= 2 and values[-1] < values[-2]:
             add("interviews", f"score:{topic[:80]}:{len(values)}", label="Score decreased",
                 topic=topic, title=topic, before=values[-2], score=values[-1])
     unfinished = [lesson["topic"] for lesson in state.learning_plan or []
@@ -286,7 +324,7 @@ def view(state):
                 url=project["url"])
     stale = bool(watch.get("criteria") and watch["criteria"] != signature(state.profile, state.preferences, state.version))
     saved_ids = {identity(j["vacancy"]) for j in state.jobs.values()}
-    for item in watch.get("fresh", []):
+    for item in sorted(watch.get("fresh", []), key=lambda row: -(row.get("rank") or 0)):
         if not stale and item["id"] not in saved_ids and canonical(item["url"]) not in saved and stamp-item["first"] < 7*86400:
             add("jobs", "match:"+item["id"], label="New match", **item)
     return dict(items=items, due=due, interviews=interviews, lessons=len(unfinished),

@@ -174,6 +174,7 @@ export function registry({
     package: "Prepare application",
     prep: "Prepare interview",
     hunt: "Job hunt",
+    pipeline: "Find & prepare",
     fit: "Check match",
     rank: "Rank vacancies",
     audit: "Portfolio audit",
@@ -190,7 +191,13 @@ export function registry({
       t(flows[kind]),
       Sparkles,
       () => workflow(kind, query, target?.id),
-      needs ? target?.vacancy.title || missing : t("Ask Copilot"),
+      needs
+        ? target?.vacancy.title || missing
+        : t(
+            kind === "pipeline"
+              ? "Compare up to 3 new roles, tailor your résumé and prepare interview questions."
+              : "Ask Copilot",
+          ),
       needs && !target ? missing : "",
       "flow:" + kind,
     );

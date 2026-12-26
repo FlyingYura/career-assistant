@@ -206,3 +206,44 @@ class Workflows(unittest.TestCase):
             self.step(f)
         self.assertEqual([j["title"] for j in f["listings"]], ["Junior ML"])
         self.assertEqual(len(self.state.jobs), 1)
+    def test_pipeline_ranks_without_mutating_workspace(self):
+        active = self.state.active
+        listings = [dict(title="Role " + str(i), company="Acme",
+                         url=f"https://djinni.co/jobs/{i}-python/", remote=True)
+                    for i in range(1, 6)]
+        def load(url, emit):
+            if "/1-" in url:
+                raise copilot.VacancyError("Unavailable")
+            return dict(title="Engineer", url=url, requirements=[dict(skill="SQL", kind="must")])
+        def score(state):
+            state.gap_report = dict(score=85 if "/3-" in state.vacancy["url"] else 45,
+                                    items=[dict(skill="SQL", verdict="match")])
+        with patch.object(copilot.job_search, "discover", return_value=dict(
+                feeds=[dict(available=True)], jobs=listings)), patch.object(
+                copilot.analysis, "load_and_extract", side_effect=load) as read, patch.object(
+                copilot.actions, "run_skill_gap", side_effect=score), patch.object(
+                workflow, "tailor", side_effect=ValueError("Missing résumé")):
+            f = self.start("pipeline")
+            while f["step"] < len(f["steps"]):
+                self.step(f)
+            self.assertEqual(read.call_count, 3)
+        self.assertEqual(self.state.active, active)
+        self.assertEqual(len(self.state.jobs), 1)
+        self.assertEqual([item["score"] for item in f["comparison"]], [85,45])
+        self.assertIn("Missing résumé", f["summary"])
+        self.assertNotIn("resume", f)
+        self.assertIn("Role 3", f["questions"][0]["question"])
+        self.command("accept", flow_id=f["id"], step=f["step"], topic="winner")
+        self.assertEqual(self.state.gap_report["score"],85)
+        self.assertEqual(len(self.state.jobs), 2)
+        with self.assertRaises(ValueError):
+            self.command("accept", flow_id=f["id"], step=f["step"], topic="winner")
+
+    def test_pipeline_empty_results_stop_without_generation(self):
+        with patch.object(copilot.job_search,"discover",return_value=dict(
+                feeds=[dict(available=True)],jobs=[])):
+            f=self.start("pipeline")
+            self.step(f)
+            self.step(f)
+            self.assertEqual(len(f["steps"]),f["step"])
+            self.assertNotIn("winner", f)

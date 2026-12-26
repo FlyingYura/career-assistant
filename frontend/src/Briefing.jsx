@@ -98,6 +98,7 @@ const kinds = {
   projects: "Projects",
   interviews: "Interview scores",
   closures: "Unavailable listings",
+  coaching: "Opportunity coaching",
 };
 const time = (stamp) =>
   new Date(stamp * 1000).toLocaleString(undefined, {
@@ -167,7 +168,25 @@ function Notice({ item: i, feed, actions, run, go, close, busy }) {
           {t("Repository scan found no evidence for")} {i.skills.join(", ")}
         </p>
       )}
-      {i.kind === "interviews" && (
+      {i.kind === "coaching" && (
+        <p>
+          {i.score}% · {t("Verified skills")} · {i.evidence.join(", ")}
+        </p>
+      )}
+      {i.scores && (
+        <>
+          <p>
+            {i.scores.map((n) => n + "/10").join(" → ")} · {i.below}/
+            {i.scores.length} {t("below 7/10")}
+          </p>
+          {!!i.repeated.length && (
+            <p>
+              {t("Repeatedly missing")} · {i.repeated.join(" · ")}
+            </p>
+          )}
+        </>
+      )}
+      {i.kind === "interviews" && !i.scores && (
         <p>
           {i.before}/10 → {i.score}/10
         </p>
@@ -194,13 +213,32 @@ function Notice({ item: i, feed, actions, run, go, close, busy }) {
           button("Review projects", () =>
             go("/library?repo=" + encodeURIComponent(i.url)),
           )}
+        {i.kind === "coaching" &&
+          button("Prepare application", () =>
+            actions.workflow("package", t("Prepare application"), i.job),
+          )}
         {i.kind === "interviews" &&
-          button("Practice", () =>
-            run(
+          button("Practice", async () => {
+            if (
+              i.track === "vacancy" &&
+              i.role &&
+              !(await run("select", { job: i.role }))
+            )
+              return;
+            await run(
               "question",
-              { topic: i.topic, adaptive: true, track: "technical" },
+              {
+                topic: i.topic,
+                adaptive: true,
+                track: i.track || "technical",
+                project: i.project || "",
+              },
               "/interview",
-            ),
+            );
+          })}
+        {i.scores &&
+          button("Build plan", () =>
+            go("/learning?topic=" + encodeURIComponent(i.topic)),
           )}
         {i.kind === "learning" &&
           button(i.station ? "Continue learning" : "Build plan", () =>

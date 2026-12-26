@@ -806,6 +806,7 @@ export default function App({ user, logout, GithubLink }) {
                   path="/assistant"
                   element={
                     <Chat
+                      coaching={feed.data?.items[0]}
                       showBrief={showBrief}
                       startTour={startTour}
                       sessionId={sessionId}

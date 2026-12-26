@@ -44,3 +44,23 @@ test("briefing checks feeds, displays the sample and persists hidden alerts", as
   await page.locator(".chat-write").getByText("Daily briefing").click();
   await expect(panel).toBeVisible();
 });
+test("coaching highlights strong saved roles and respects snooze", async ({
+  page,
+}) => {
+  await page.goto("/#/discover");
+  await page.getByRole("button", { name: "Save vacancy" }).first().click();
+  await page.getByRole("button", { name: "View saved" }).first().click();
+  await page.getByText("Check match", { exact: true }).click();
+  await expect(page.getByText("Recheck")).toBeVisible();
+  await page.goto("/#/assistant");
+  const prompt = page.locator(".coach-prompt");
+  await expect(prompt).toContainText("Strong saved match");
+  await prompt.click();
+  const notice = page
+    .locator(".notice")
+    .filter({ hasText: "Strong saved match" });
+  await expect(notice).toContainText("Python");
+  await expect(notice.getByText("Prepare application")).toBeVisible();
+  await notice.getByLabel("Snooze 24 hours").click();
+  await expect(notice).toHaveCount(0);
+});

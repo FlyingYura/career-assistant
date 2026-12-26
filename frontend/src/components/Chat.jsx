@@ -94,6 +94,7 @@ export default function Chat({
   status,
   onSend,
   showBrief,
+  coaching,
   running,
   cancel,
   state,
@@ -176,7 +177,7 @@ export default function Chat({
       return;
     }
     if (
-      /^(?:show (?:me )?)?(?:my )?(?:daily briefing|today.s briefing|notifications)[?.!]?$/i.test(
+      /^(?:show (?:me )?)?(?:my )?(?:daily briefing|today.s briefing|notifications|what should i do next|what should i prioritize today|coach me)[?.!]?$/i.test(
         draft.trim(),
       )
     ) {
@@ -247,7 +248,7 @@ export default function Chat({
     write("");
   }
   function command(key) {
-    const item = actions.commands.find((c) => c.id === key);
+    const item = actions.commands.find((c) => c.id === "flow:" + key);
     return (
       item && (
         <button
@@ -452,15 +453,29 @@ export default function Chat({
               <h1>{t("What are we working on?")}</h1>
               <div className="chat-actions">
                 {(job
-                  ? ["package", "prep", "rank", "weekly"]
-                  : ["hunt", "audit", "weekly", "plan"]
+                  ? ["pipeline", "package", "prep", "rank"]
+                  : ["pipeline", "hunt", "audit", "plan"]
                 ).map(command)}
               </div>
+              <p className="pipeline-hint">
+                {t(
+                  "Compare up to 3 new roles, tailor your résumé and prepare interview questions.",
+                )}
+              </p>
+              {coaching && (
+                <button className="coach-prompt" onClick={showBrief}>
+                  <small>
+                    {t("Up next")} · {t(coaching.label)}
+                  </small>
+                  <strong>{coaching.title}</strong>
+                  <ChevronRight />
+                </button>
+              )}
             </div>
           ) : (
             <div className="thread-copy">
               {active.map((m, i) => (
-                <article key={m.id} tabIndex={-1}>
+                <article key={m.flow?.id || m.id} tabIndex={-1}>
                   {m.role === "bot" && (
                     <small className="bot-label">
                       <SquareTerminal /> Career Copilot

@@ -9,6 +9,23 @@ export function workflowIntent(raw, hasRole) {
     .replace(/^(?:please |can you |could you |would you )+/, "");
   if (!q || q.includes("\n") || q.length > 500 || /https?:\/\//.test(q)) return;
   if (/^(?:don't|do not|never|stop|cancel)\b/.test(q)) return;
+  const sourcing =
+    /^(?:help me )?(?:find|search|look for|recommend|show|hunt for)\b/.test(q);
+  const preparation =
+    /\b(?:tailor|customize|adapt|prepare|prep|draft|generate|rewrite)\b/.test(
+      q,
+    ) &&
+    /(?:résumé|\b(?:resume|cv|application|interviews?|questions)\b)/.test(q);
+  if (
+    /^find (?:&|and) prepare$/.test(q) ||
+    (sourcing &&
+      preparation &&
+      !/\b(?:don't|without|do not|saved)\b/.test(q) &&
+      /\b(?:jobs?|vacanc(?:y|ies)|roles?|positions?|openings?|developer|engineer|matches)\b/.test(
+        q,
+      ))
+  )
+    return "pipeline";
   const current =
     /\b(?:this|the current|current|selected|active|that|the selected|my current|this specific) (?:job|role|vacancy|position|opening|posting)\b/.test(
       q,
