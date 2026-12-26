@@ -291,7 +291,7 @@ export function registry({
       "repo",
       p.name,
       FolderGit2,
-      () => palette("/interview github " + p.name),
+      route("/library?repo=" + encodeURIComponent(p.url)),
       p.summary || p.url,
       "",
       "repo:" + p.url,
@@ -321,7 +321,7 @@ export function registry({
         ),
         [h.topic, h.score + "/10"].join(" · "),
         "",
-        "answer:" + i,
+        "answer:" + (state.history.length - 1 - i),
       ),
     );
   projects.forEach((entry, i) => {
@@ -332,6 +332,9 @@ export function registry({
       Object.keys(p.languages || {}).join(" · "),
     ];
     entry.buttons = [
+      act("practice", t("Mock interview"), Mic, () =>
+        palette("/interview github " + p.name),
+      ),
       act("review", t("Ask Copilot"), Sparkles, () =>
         ask(
           "Review my imported repository " +
@@ -373,6 +376,151 @@ export function registry({
       ),
     ];
   });
+  function workspace(client, source) {
+    const docs = [],
+      lessons = [];
+    function document(j) {
+      const base = !j,
+        id = j?.id || "base",
+        data = j || state.base_resume || {};
+      const draft = client.getQueryData([
+        "resume-draft",
+        id,
+        data.draft_id || "",
+      ]);
+      const body =
+        draft?.text ??
+        (data.draft_saved === false && data.suggestions?.length
+          ? [data.original, ...data.suggestions.map((s) => s.text)].join("\n")
+          : data.resume);
+      if (!body) return;
+      const title = base
+        ? t("General résumé")
+        : t("Tailored résumé") + " · " + j.vacancy.title;
+      const path = "/documents?view=" + (base ? "general" : "tailored");
+      const record = act(
+        "resume",
+        title,
+        FileText,
+        base ? route(path) : direct("select", { job: id }, path),
+        j?.vacancy.company || data.template || "",
+        "",
+        "doc:" + id,
+      );
+      record.body = body;
+      record.preview = [body.slice(0, 300)];
+      record.buttons = [
+        act("improve", t("Ask Copilot"), Sparkles, () =>
+          ask("Review this résumé excerpt:\n" + body.slice(0, 3500)),
+        ),
+      ];
+      docs.push(record);
+    }
+    document(null);
+    if (source && source.trim() !== docs[0]?.body?.trim()) {
+      const original = act(
+        "resume",
+        t("Original résumé"),
+        FileText,
+        route("/documents?view=general&source=1"),
+        t("Library"),
+        "",
+        "doc:source",
+      );
+      original.body = source;
+      original.preview = [source.slice(0, 300)];
+      docs.push(original);
+    }
+    function plan(items, id, detail) {
+      for (const item of items || []) {
+        const dest = "/learning?station=" + encodeURIComponent(item.topic);
+        const lesson = act(
+          "station",
+          item.topic,
+          BookOpen,
+          id === state.active
+            ? route(dest)
+            : direct("select", { job: id }, dest),
+          [detail, (state.practice[item.topic]?.checks?.length || 0) + "/3"]
+            .filter(Boolean)
+            .join(" · "),
+          "",
+          "lesson:" + id + ":" + item.topic,
+        );
+        lesson.body = [
+          item.assignment,
+          ...(item.resources || []).map((r) => r.title),
+          state.practice[item.topic]?.solution,
+        ].join(" ");
+        lesson.preview = [
+          item.assignment,
+          ...(item.resources || []).map((r) => r.title),
+        ];
+        lesson.buttons = skill.find(
+          (s) => s.id === "learn:" + item.topic,
+        )?.buttons;
+        lessons.push(lesson);
+      }
+    }
+    if (!state.active) plan(state.learning_plan, "", "");
+    state.jobs.forEach((j, i) => {
+      document(j);
+      roles[i].body = [
+        j.vacancy.text,
+        j.notes,
+        j.tracking?.contact,
+        j.tracking?.next_step,
+        ...(j.vacancy.requirements || []).map((r) => r.skill),
+      ].join(" ");
+      plan(j.plan, j.id, j.vacancy.company || j.vacancy.title);
+    });
+    state.letters.forEach((l, i) => {
+      if (!state.jobs.some((j) => j.id === l.job)) return;
+      const letter = act(
+        "letter",
+        t("Cover letter") + " · " + l.title,
+        FileText,
+        direct("select", { job: l.job }, "/documents?view=letters&letter=" + i),
+        l.company || "",
+        "",
+        "letter:" + i,
+      );
+      letter.body = l.text;
+      letter.preview = [l.text.slice(0, 300)];
+      docs.push(letter);
+    });
+    const records = [
+      ...roles,
+      ...projects,
+      ...history,
+      ...lessons,
+      ...docs,
+      ...chats,
+    ];
+    const group = {
+      job: "Vacancies",
+      repo: "Projects",
+      answer: "Interview history",
+      station: "Learning",
+      resume: "Documents",
+      letter: "Documents",
+      chat: "Conversations",
+    };
+    return records.map((r) => ({
+      ...r,
+      group: group[r.key],
+      preview: r.preview || [r.detail],
+      openMessage:
+        r.key === "chat"
+          ? (i) =>
+              run(
+                "chat_open",
+                { thread: r.id.slice(5) },
+                "/assistant?message=" + i,
+              )
+          : undefined,
+    }));
+  }
   const contextual =
     {
       "/interview": ["weaknesses", "interview"],
@@ -676,14 +824,7 @@ export function registry({
         ? skill
         : /^[/>]/.test(value)
           ? commands
-          : [
-              ...commands,
-              ...roles,
-              ...skill,
-              ...projects,
-              ...history,
-              ...chats,
-            ];
+          : commands;
     const query = normalize(value.replace(/^[#@/>]/, ""));
     if (!query) return source;
     return source
@@ -703,5 +844,14 @@ export function registry({
       .sort((a, b) => b[1] - a[1])
       .map(([c]) => c);
   }
-  return { results, commands, contextual, intent, workflow, captureUrl, ask };
+  return {
+    workspace,
+    results,
+    commands,
+    contextual,
+    intent,
+    workflow,
+    captureUrl,
+    ask,
+  };
 }

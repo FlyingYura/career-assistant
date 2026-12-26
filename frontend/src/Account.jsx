@@ -150,7 +150,7 @@ export function Help({ open }) {
     <div className="quick-help">
       <button onClick={() => open("commands")}>
         <Search />
-        {t("Search commands or roles")}
+        {t("Universal search")}
         <kbd>
           {/Mac|iPhone|iPad/.test(navigator.platform) ? "⌘ K" : "Ctrl K"}
         </kbd>

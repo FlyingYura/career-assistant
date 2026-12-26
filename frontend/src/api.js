@@ -111,6 +111,14 @@ export async function streamChat(sessionId, message, onEvent, thread) {
   }
 }
 
+export const searchWorkspace = async (session_id, message, signal) =>
+  (
+    await request("/api/workspace/search", {
+      ...json({ session_id, message }),
+      signal,
+    })
+  ).json();
+
 export const searchChats = async (session_id, message, signal) =>
   (
     await request("/api/chats/search", {

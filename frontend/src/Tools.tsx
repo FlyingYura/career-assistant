@@ -273,8 +273,8 @@ function Resume({
           </button>
         )}
         <button
-            data-command="save-version"
-            disabled={!text.trim() || text.length > 40000 || saved}
+          data-command="save-version"
+          disabled={!text.trim() || text.length > 40000 || saved}
           onClick={() =>
             run("resume", { text, layout, template, base, job: job.id })
           }
@@ -405,13 +405,18 @@ function Letter({
 export function Documents({ job, state, run }: Props) {
   const t = useText();
   const [params] = useSearchParams();
-  const [tab, select] = useState(
-    params.get("view") === "letters" ? "letters" : "tailored",
-  );
+  const view = params.get("view");
+  const [tab, select] = useState(view || "tailored");
   useEffect(() => {
-    select(params.get("view") === "letters" ? "letters" : "tailored");
+    select(view === "letters" || view === "general" ? view : "tailored");
   }, [params]);
   const active = job ? tab : "general";
+  const original = useQuery({
+    queryKey: ["resume-source"],
+    queryFn: api.resumeSource,
+    enabled: params.has("source"),
+    gcTime: 0,
+  });
   return (
     <>
       <h1>{t("Documents")}</h1>
@@ -432,6 +437,14 @@ export function Documents({ job, state, run }: Props) {
           ))}
         </div>
       )}
+      {active === "general" && params.has("source") && (
+        <details open className="panel">
+          <summary>{t("Original résumé")}</summary>
+          <pre style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>
+            {original.data?.text || original.error?.message || t("Searching…")}
+          </pre>
+        </details>
+      )}
       {active === "general" ? (
         <Resume key="base" job={state.base_resume} base run={run} />
       ) : job && active === "tailored" ? (
@@ -451,7 +464,9 @@ export function Documents({ job, state, run }: Props) {
             .map(
               (entry, i) =>
                 entry.job === job.id && (
-                  <Letter key={i} entry={entry} run={run} />
+                  <div key={i} id={"letter-" + i}>
+                    <Letter entry={entry} run={run} />
+                  </div>
                 ),
             )
             .reverse()}
@@ -645,7 +660,22 @@ function Study({ state, job, run, requested }: Props & { requested: string }) {
     (state.practice[item.topic]?.checks?.length ?? 0) >= 3;
   const current = plan.findIndex((item) => !done(item));
   const start = current < 0 ? Math.max(plan.length - 1, 0) : current;
+  const [stationParams] = useSearchParams();
+  const station = stationParams.get("station");
   const [chosen, select] = useState(start);
+  useEffect(() => {
+    const index = plan.findIndex((item) => item.topic === station);
+    if (index >= 0) {
+      edit(false);
+      select(index);
+      const frame = requestAnimationFrame(() =>
+        document
+          .querySelector(".station[aria-expanded=true]")
+          ?.scrollIntoView({ block: "nearest" }),
+      );
+      return () => cancelAnimationFrame(frame);
+    }
+  }, [stationParams]);
   const selected = plan[chosen] ? chosen : start;
   const item = plan[selected];
   const [drafts, write] = useState<Record<string, string>>({});
@@ -1223,6 +1253,7 @@ export function Library({
 }: LibraryProps & { setup?: boolean }) {
   const t = useText();
 
+  const [libraryParams] = useSearchParams();
   const [draft, setDraft] = useState<string>();
   const [lookup, setLookup] = useState<string | null>(null);
   const [selected, pick] = useState<string[]>([]);
@@ -1371,7 +1402,11 @@ export function Library({
             </>
           )}
           {state.projects.map((p) => (
-            <details key={p.url}>
+            <details
+              key={p.url}
+              id={"repo-" + p.url}
+              open={libraryParams.get("repo") === p.url || undefined}
+            >
               <summary>{p.name}</summary>
               {p.summary && <p>{p.summary}</p>}
               {p.checks && (

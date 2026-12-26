@@ -1,10 +1,20 @@
 ﻿import { useState, useEffect, useRef } from "react";
 import { useText } from "./i18n";
 import { Search, CornerDownLeft, Star } from "lucide-react";
-export default function Commands({ seed, actions, execute, busy, userId }) {
+import { sections, useWorkspaceSearch } from "./workspaceSearch";
+import "./search.css";
+export default function Commands({
+  seed,
+  actions,
+  execute,
+  busy,
+  userId,
+  sessionId,
+}) {
   const t = useText();
   const [text, search] = useState(seed);
   const [index, highlight] = useState(0);
+  const [scope, filter] = useState("All");
   const field = useRef(null),
     list = useRef(null);
   const key = "cc.commands." + userId;
@@ -16,17 +26,21 @@ export default function Commands({ seed, actions, execute, busy, userId }) {
     }
   });
   const { stars = [], recent = [], shortcuts = {} } = prefs;
-  const priority = [...stars, ...actions.contextual, ...recent];
-  const matches = actions.results(text);
-  if (!text)
-    matches.sort(
-      (a, b) =>
-        (priority.indexOf(a.id) + 1 || 100) -
-        (priority.indexOf(b.id) + 1 || 100),
+  const { matches, loading, failed } = useWorkspaceSearch(
+    actions,
+    text,
+    scope,
+    sessionId,
+    recent,
+    stars,
+  );
+  const isCommand = (entry) =>
+    actions.commands.some(
+      (c) => c.id === entry?.id && c.execute === entry.execute,
     );
   const selected = Math.min(index, matches.length - 1);
   const item = matches[selected];
-  const fixed = actions.commands.includes(item);
+  const fixed = isCommand(item);
   function update(patch) {
     const next = { ...prefs, ...patch };
     save(next);
@@ -51,7 +65,7 @@ export default function Commands({ seed, actions, execute, busy, userId }) {
   }
   function choose(entry) {
     if (!entry || busy || entry.disabled) return;
-    if (actions.commands.includes(entry))
+    if (isCommand(entry) || entry.group)
       update({
         recent: [entry.id, ...recent.filter((id) => id !== entry.id)].slice(
           0,
@@ -59,7 +73,7 @@ export default function Commands({ seed, actions, execute, busy, userId }) {
         ),
       });
     if (
-      actions.commands.includes(entry) &&
+      isCommand(entry) &&
       [
         "interview",
         "learn",
@@ -83,8 +97,10 @@ export default function Commands({ seed, actions, execute, busy, userId }) {
     field.current.focus();
   }, []);
   useEffect(() => {
-    list.current?.children[selected]?.scrollIntoView({ block: "nearest" });
-  }, [selected, text]);
+    list.current
+      ?.querySelector("[aria-selected=true]")
+      ?.scrollIntoView({ block: "nearest" });
+  }, [selected, text, scope]);
   return (
     <>
       <div className="query-line">
@@ -99,8 +115,10 @@ export default function Commands({ seed, actions, execute, busy, userId }) {
           aria-activedescendant={
             selected >= 0 ? "command-" + selected : undefined
           }
-          placeholder={t("Search commands or roles")}
-          aria-label={t("Search commands or roles")}
+          placeholder={t("Search your workspace")}
+          aria-label={
+            t("Universal search") + " · " + t("Search commands or roles")
+          }
           value={text}
           onChange={(e) => {
             search(e.target.value);
@@ -135,19 +153,22 @@ export default function Commands({ seed, actions, execute, busy, userId }) {
         />
       </div>
       <div className="command-filters">
-        {text && <button onClick={() => change("")}>←</button>}
-        {[
-          ["/", "Commands"],
-          ["@", "Vacancies"],
-          ["#", "Skills"],
-          ["?", "Ask Copilot"],
-        ].map(([p, label]) => (
+        {sections.map((label) => (
           <button
-            key={p}
-            aria-pressed={text.startsWith(p)}
-            onClick={() => change(p)}
+            key={label}
+            aria-pressed={
+              (/^\s*@/.test(text)
+                ? "Vacancies"
+                : /^\s*[/?#>]/.test(text)
+                  ? "Actions"
+                  : scope) === label
+            }
+            onClick={() => {
+              filter(label);
+              change(text.replace(/^\s*[@/?#>]/, ""));
+            }}
           >
-            {p} {t(label)}
+            {t(label)}
           </button>
         ))}
       </div>
@@ -157,11 +178,18 @@ export default function Commands({ seed, actions, execute, busy, userId }) {
           id="command-list"
           ref={list}
           role="listbox"
-          aria-label={t("Commands")}
+          aria-label={t("Search results")}
         >
           {matches.map((entry, i) => (
             <div
               key={entry.id}
+              data-group={
+                i === 0 ||
+                (entry.heading || entry.group) !==
+                  (matches[i - 1].heading || matches[i - 1].group)
+                  ? t(entry.heading || entry.group || "Actions")
+                  : undefined
+              }
               role="option"
               id={"command-" + i}
               aria-selected={i === selected}
@@ -173,9 +201,9 @@ export default function Commands({ seed, actions, execute, busy, userId }) {
               onClick={() => choose(entry)}
             >
               <entry.Icon />
-              <span>/{entry.key}</span>
+              {!entry.group && <span>/{entry.key}</span>}
               <strong>
-                {entry.title}
+                {entry.title} {entry.related && <em>{t("Related")}</em>}
                 {entry.detail && (
                   <small>{entry.disabled || entry.detail}</small>
                 )}
@@ -190,7 +218,7 @@ export default function Commands({ seed, actions, execute, busy, userId }) {
         </div>
         {item?.preview && (
           <aside key={item.id} className="command-preview">
-            <small>/{item.key}</small>
+            <small>{item.group ? t(item.group) : "/" + item.key}</small>
             <h3>{item.title}</h3>
             {item.preview.filter(Boolean).map((p, i) => (
               <p key={i}>{p}</p>
@@ -207,7 +235,13 @@ export default function Commands({ seed, actions, execute, busy, userId }) {
           </aside>
         )}
       </div>
-      {!matches.length && <p role="status">{t("No matching commands")}</p>}
+      {loading ? (
+        <small role="status">{t("Searching…")}</small>
+      ) : failed ? (
+        <small role="status">{t("Showing local results only")}</small>
+      ) : (
+        !matches.length && <p role="status">{t("No results")}</p>
+      )}
       <div className="command-foot">
         {fixed && (
           <>

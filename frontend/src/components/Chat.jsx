@@ -1,4 +1,5 @@
 import { useText } from "../i18n";
+import { useLocation } from "react-router-dom";
 import { useEffect, useRef, useState } from "react";
 import { searchChats } from "../api";
 import Markdown from "./Markdown.jsx";
@@ -14,7 +15,6 @@ import {
   ArrowUp,
   SquareTerminal,
   ChevronRight,
-  Command,
   PanelLeft,
   X,
   RotateCcw,
@@ -110,6 +110,7 @@ export default function Chat({
   const [name, rename] = useState("");
   const input = useRef(null),
     log = useRef(null);
+  const location = useLocation();
   const id = state.chat_id;
   const chats = state.chats || [];
   const current = chats.find((c) => c.id === id);
@@ -148,6 +149,18 @@ export default function Chat({
   useEffect(() => {
     if (log.current) log.current.scrollTop = log.current.scrollHeight;
   }, [messages]);
+  useEffect(() => {
+    const index = new URLSearchParams(location.search).get("message");
+    if (index === null) return;
+    const message = log.current?.querySelectorAll(".thread-copy article")[
+      Number(index)
+    ];
+    if (!message) return;
+    message.focus({ preventScroll: true });
+    message.scrollIntoView({ block: "center" });
+    message.classList.add("search-target");
+    return () => message.classList.remove("search-target");
+  }, [location, id]);
   function submit() {
     if (!draft.trim() || busy) return;
     if (draft.trimStart().startsWith("/")) {
@@ -385,7 +398,7 @@ export default function Chat({
           ) : (
             <div className="thread-copy">
               {active.map((m, i) => (
-                <article key={m.id}>
+                <article key={m.id} tabIndex={-1}>
                   {m.role === "bot" && (
                     <small className="bot-label">
                       <SquareTerminal /> Career Copilot
@@ -439,10 +452,6 @@ export default function Chat({
             }}
           />
           <div className="room-line">
-            <button onClick={() => palette("/")}>
-              <Command />
-              {t("Commands")}
-            </button>
             <button
               disabled={busy}
               onClick={() =>

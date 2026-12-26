@@ -1,0 +1,135 @@
+.workspace .commands .dialog {
+  width: min(900px, 94vw);
+  max-height: 92dvh;
+  padding: 24px;
+  animation: none;
+}
+.commands .query-line input {
+  font-size: 16px;
+  min-height: 48px;
+}
+.commands .command-filters {
+  gap: 4px;
+  margin: 14px 0 10px;
+}
+.commands .command-filters button {
+  min-height: 34px;
+  font: 13px var(--mono);
+  border: 1px solid transparent;
+  padding: 6px 9px;
+  color: var(--muted);
+  background: none;
+}
+.commands .command-filters button[aria-pressed="true"] {
+  color: var(--accent);
+  border-color: var(--line);
+  background: var(--tint);
+}
+.commands .command-list {
+  padding: 0 4px;
+  scrollbar-width: thin;
+}
+.commands .command-list [role="option"] {
+  grid-template-columns: 20px minmax(0, 1fr) 18px;
+  min-height: 46px;
+  padding: 10px 12px;
+  gap: 10px;
+  position: relative;
+  scroll-margin-top: 38px;
+}
+.commands .command-list [role="option"]:has(> span) {
+  grid-template-columns: 20px minmax(78px, 24%) minmax(0, 1fr) 18px;
+}
+.commands .command-list [role="option"][data-group] {
+  margin-top: 36px;
+}
+.commands .command-list [data-group]::before {
+  content: attr(data-group);
+  position: absolute;
+  top: -28px;
+  left: 10px;
+  color: var(--muted);
+  font: 600 11px/20px var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  pointer-events: none;
+}
+.commands .command-list [role="option"] span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 12px;
+}
+.commands .command-list strong {
+  line-height: 1.4;
+  font-size: 14px;
+}
+.commands .command-list em {
+  color: var(--accent);
+  font: 12px var(--mono);
+}
+.commands .command-preview {
+  scrollbar-width: thin;
+  padding: 18px;
+}
+.commands .command-preview h3 {
+  font:
+    600 21px/1.25 "Space Grotesk",
+    sans-serif;
+}
+.commands .command-preview small {
+  color: var(--accent);
+  font: 12px var(--mono);
+}
+.commands .command-preview p {
+  line-height: 1.6;
+}
+.commands .command-preview button {
+  min-height: 38px;
+}
+.commands .command-foot {
+  min-height: 46px;
+}
+.commands .command-foot select {
+  max-width: 165px;
+}
+.thread-copy .search-target {
+  outline: 1px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 8px;
+}
+@media (max-width: 780px) {
+  .workspace .commands .dialog {
+    padding: 14px;
+  }
+  .commands .command-filters {
+    flex-wrap: wrap;
+    gap: 2px;
+  }
+  .commands .command-filters button {
+    white-space: nowrap;
+    font-size: 12px;
+    padding: 4px 7px;
+    min-height: 32px;
+  }
+  .commands .command-list strong {
+    grid-row: auto;
+    grid-column: auto;
+  }
+  .commands .command-list [role="option"] {
+    padding: 9px 7px;
+    gap: 7px;
+  }
+  .commands .command-list [role="option"]:has(> span) {
+    grid-template-columns: 16px 25% minmax(0, 1fr) 16px;
+  }
+  .commands .command-preview {
+    padding: 12px;
+  }
+  .commands .command-preview h3 {
+    font-size: 17px;
+  }
+  .commands .command-preview p {
+    font-size: 12px;
+  }
+}

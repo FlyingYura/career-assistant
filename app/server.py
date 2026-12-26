@@ -162,6 +162,12 @@ class ChatRequest(BaseModel):
     thread: str | None = None
 
 
+@app.post("/api/workspace/search")
+def workspace_search(req: ChatRequest):
+    from .workspace_search import search
+    return search(get_state(req.session_id), req.message)
+
+
 @app.post("/api/chats/search")
 def search_chats(req: ChatRequest):
     state = get_state(req.session_id)

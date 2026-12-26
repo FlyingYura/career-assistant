@@ -156,6 +156,48 @@ export default function App({ user, logout, GithubLink }) {
   ].includes(page);
   const showAddVacancy = !["/interview", "/learning"].includes(page);
   const job = appState.jobs.find((j) => j.id === appState.active);
+  // Record identifiers only. Resolve names and previews from the signed-in workspace.
+  useEffect(() => {
+    const params = new URLSearchParams(location.search);
+    const key = "cc.commands." + user.uid;
+    function remember(id) {
+      if (!id) return;
+      try {
+        const prefs = JSON.parse(localStorage.getItem(key)) || {};
+        prefs.recent = [
+          id,
+          ...(prefs.recent || []).filter((x) => x !== id),
+        ].slice(0, 8);
+        localStorage.setItem(key, JSON.stringify(prefs));
+      } catch {}
+    }
+    if (page === "/vacancies" && job) remember("job:" + job.id);
+    if (page === "/assistant" && appState.chats?.some((c) => c.id === thread))
+      remember("chat:" + thread);
+    if (page === "/documents") {
+      if (params.has("letter")) remember("letter:" + params.get("letter"));
+      else if (params.has("source")) remember("doc:source");
+      else if (params.get("view") !== "letters")
+        remember(
+          "doc:" + (!job || params.get("view") === "general" ? "base" : job.id),
+        );
+    }
+    if (page === "/library") {
+      const opened = (e) => {
+        if (e.target.open && e.target.id?.startsWith("repo-"))
+          remember("repo:" + e.target.id.slice(5));
+      };
+      document.addEventListener("toggle", opened, true);
+      return () => document.removeEventListener("toggle", opened, true);
+    }
+  }, [
+    page,
+    location.search,
+    job?.id,
+    thread,
+    user.uid,
+    appState.chats?.length,
+  ]);
   const initial = useQuery({
     queryKey: ["workspace", sessionId],
     queryFn: () => api.getState(sessionId),
@@ -173,10 +215,19 @@ export default function App({ user, logout, GithubLink }) {
     window.scrollTo(0, 0);
   }, [location]);
   useEffect(() => {
-    const view = new URLSearchParams(location.search).get("view");
-    if (["history", "compare", "stats"].includes(view)) {
+    const params = new URLSearchParams(location.search);
+    const view = params.get("view");
+    const target = params.has("repo")
+      ? "repo-" + params.get("repo")
+      : params.has("letter")
+        ? "letter-" + params.get("letter")
+        : view;
+    if (
+      target &&
+      (target !== view || ["history", "compare", "stats"].includes(target))
+    ) {
       const frame = requestAnimationFrame(() =>
-        document.getElementById(view)?.scrollIntoView({ block: "center" }),
+        document.getElementById(target)?.scrollIntoView({ block: "center" }),
       );
       return () => cancelAnimationFrame(frame);
     }
@@ -515,9 +566,11 @@ export default function App({ user, logout, GithubLink }) {
               <div className="row tight">
                 <button
                   className="launcher"
-                  aria-label={t("Command palette")}
+                  aria-label={
+                    t("Universal search") + " · " + t("Command palette")
+                  }
                   aria-keyshortcuts="Control+k Meta+k"
-                  title={t("Command palette") + " (Ctrl + K)"}
+                  title={t("Universal search") + " (Ctrl + K)"}
                   onClick={() => {
                     toggle(false);
                     open("commands");
@@ -741,7 +794,7 @@ export default function App({ user, logout, GithubLink }) {
                 <div className="row spread">
                   <h2 id="dialog-title">
                     {panel === "commands"
-                      ? t("Command palette")
+                      ? t("Universal search")
                       : panel === "vacancy"
                         ? t("Add vacancy")
                         : panel === "personalization"
@@ -761,6 +814,7 @@ export default function App({ user, logout, GithubLink }) {
                 {panel === "commands" && (
                   <Commands
                     key={seed}
+                    sessionId={sessionId}
                     seed={seed}
                     actions={actions}
                     execute={execute}

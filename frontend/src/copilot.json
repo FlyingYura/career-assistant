@@ -1,4 +1,61 @@
 {
+  "Universal search": [
+    "Загальний пошук",
+    "Universelle Suche",
+    "Búsqueda universal",
+    "Wyszukiwanie globalne"
+  ],
+  "Search your workspace": [
+    "Пошук у робочому просторі",
+    "Arbeitsbereich durchsuchen",
+    "Buscar en tu espacio",
+    "Przeszukaj obszar roboczy"
+  ],
+  "Search results": [
+    "Результати пошуку",
+    "Suchergebnisse",
+    "Resultados de búsqueda",
+    "Wyniki wyszukiwania"
+  ],
+  "Actions": ["Дії", "Aktionen", "Acciones", "Działania"],
+  "Recent activity": [
+    "Останні дії",
+    "Letzte Aktivitäten",
+    "Actividad reciente",
+    "Ostatnia aktywność"
+  ],
+  "Suggested actions": [
+    "Рекомендовані дії",
+    "Vorgeschlagene Aktionen",
+    "Acciones sugeridas",
+    "Sugerowane działania"
+  ],
+  "Workspace": [
+    "Робочий простір",
+    "Arbeitsbereich",
+    "Espacio de trabajo",
+    "Obszar roboczy"
+  ],
+  "Favorites": ["Обране", "Favoriten", "Favoritos", "Ulubione"],
+  "Original résumé": [
+    "Оригінал резюме",
+    "Originallebenslauf",
+    "Currículum original",
+    "Oryginalne CV"
+  ],
+  "Related": ["Пов’язане", "Ähnlich", "Relacionado", "Powiązane"],
+  "Showing local results only": [
+    "Лише локальні результати",
+    "Nur lokale Ergebnisse",
+    "Solo resultados locales",
+    "Tylko wyniki lokalne"
+  ],
+  "No results": [
+    "Нічого не знайдено",
+    "Keine Ergebnisse",
+    "Sin resultados",
+    "Brak wyników"
+  ],
   "Memory": ["Пам’ять", "Gedächtnis", "Memoria", "Pamięć"],
   "Career memory": [
     "Кар’єрні нотатки",

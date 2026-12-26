@@ -34,7 +34,11 @@ Career Copilot gives each Firebase account its own local job search workspace. S
 
 ### Navigate and personalize your workspace
 
-Press **Ctrl + K** (Windows/Linux) or **⌘ + K** (Mac), or tap the search icon in the header. Type a role, company or command, then use **↑ / ↓** and **Enter** to open it. **Esc** closes the palette.
+Open **Universal search** with **Ctrl + K** (Windows/Linux), **⌘ + K** (Mac) or the magnifying glass in the header. Search vacancy descriptions, imported projects, interview answers, learning topics, résumés, cover letters and conversations. Pick a section to narrow the results. Use **↑ / ↓** to preview a result, **Enter** to open it, **Tab** for its actions and **Esc** to close search.
+
+Try **containerization** to find related Docker content. Exact matches use the workspace text. Related results use technology synonyms and, when available, the local MiniLM model. For speed, the model compares short excerpts from up to 96 additional records per query. Search runs without LM Studio. The app and local backend must be running.
+
+Open search with an empty field to revisit recent items and favorites. Type **/** for commands.
 
 | Command | Destination |
 | --- | --- |
