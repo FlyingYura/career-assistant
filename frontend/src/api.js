@@ -80,10 +80,20 @@ export const loadVacancy = async (sessionId, source) =>
 export const getLetter = async (filename) =>
   (await request(`/api/letters/${encodeURIComponent(filename)}`)).text();
 
-export async function streamChat(sessionId, message, onEvent) {
+export const deleteChat = async (sessionId, id) =>
+  (
+    await request(
+      "/api/chats/" +
+        encodeURIComponent(id) +
+        "?session_id=" +
+        encodeURIComponent(sessionId),
+      { method: "DELETE" },
+    )
+  ).json();
+export async function streamChat(sessionId, message, onEvent, thread) {
   const res = await request(
     "/api/chat",
-    json({ session_id: sessionId, message }),
+    json({ session_id: sessionId, message, thread }),
   );
   const reader = res.body.getReader();
   const decoder = new TextDecoder();
@@ -100,6 +110,14 @@ export async function streamChat(sessionId, message, onEvent) {
     }
   }
 }
+
+export const searchChats = async (session_id, message, signal) =>
+  (
+    await request("/api/chats/search", {
+      ...json({ session_id, message }),
+      signal,
+    })
+  ).json();
 
 export const command = async (body) =>
   (await request("/api/workspace", json(body))).json();

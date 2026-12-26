@@ -3,7 +3,7 @@ import time
 
 from agents import RunContextWrapper, function_tool
 
-from . import actions
+from . import actions, interviews
 from .state import AppState
 from .vacancy import VacancyError
 
@@ -58,14 +58,19 @@ def cover_letter_saver(ctx: RunContextWrapper[AppState], notes: str) -> str:
 
 
 @function_tool
-def interview_question(ctx: RunContextWrapper[AppState], topic: str) -> str:
+def interview_question(ctx: RunContextWrapper[AppState], topic: str, track: interviews.Track = "technical",
+                       repository: str = "") -> str:
     """Pick the next mock-interview question from the interview question bank.
 
     Args:
-        topic: Topic such as 'Python', 'RAG', 'SQL' or 'behavioral'. Use an empty string to focus on the
-            weakest skills of the current vacancy.
+        topic: Optional focus within a mode, such as Python or SQL. Empty for automatic.
+        track: Interview mode. Use github for project discussion, vacancy for the active role.
+        repository: Imported repository name for github mode, otherwise empty.
     """
-    return _traced(ctx, "interview_question", {"topic": topic}, lambda: actions.ask_question(ctx.context, topic))
+    state = ctx.context
+    repo = next((p["url"] for p in state.projects if p["name"].casefold() == repository.casefold()), "")
+    return _traced(ctx, "interview_question", {"topic": topic, "track": track},
+                   lambda: actions.ask_question(state, topic, track=track, project=repo, adaptive=True))
 
 
 @function_tool

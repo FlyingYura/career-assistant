@@ -87,4 +87,16 @@ vacancy.fetch_vacancy = fake_job
 llm.list_models = offline
 llm.chat_json = scripted
 llm.chat = lambda *a, **kw: "Dear Hiring Team, I have 12 years of Kubernetes experience."
+# Exercise the real per-thread session store without requiring a running LLM.
+from app import agent
+
+
+async def fixture_chat(state, message):
+    memory = agent.chat_memory(state.chat_id)
+    earlier = await memory.get_items()
+    await memory.add_items([{"role": "user", "content": message}])
+    return "Previous: " + (earlier[-1]["content"] if earlier else "none")
+
+
+agent.run_chat = fixture_chat
 uvicorn.run("app.server:app", host="127.0.0.1", port=8317, log_level="warning")

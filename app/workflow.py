@@ -80,7 +80,8 @@ class Command(BaseModel):
     profile: Profile | None = None
     preferences: Preferences | None = None
     session_id: str
-    action: Literal["select", "update", "match", "letter", "review", "tailor", "resume", "question",
+    thread: str = ""
+    action: Literal["chat_open", "chat_rename", "chat_pin", "select", "update", "match", "letter", "review", "tailor", "resume", "question",
                     "answer", "plan", "task", "evaluate", "confirm", "sync", "reset", "language",
                     "profile", "preferences", "skip_setup"]
     job: str = ""
@@ -240,8 +241,21 @@ def execute(state, cmd):
         if "text" in cmd.model_fields_set:
             job["notes"] = text
     elif a == "reset":
-        state.transcript.clear()
         state.chat_id = uuid4().hex
+    elif a in ("chat_open", "chat_rename", "chat_pin"):
+        info = state.chats.get(cmd.thread)
+        if info is None:
+            raise ValueError("Conversation unavailable. Refresh your workspace.")
+        if a == "chat_open":
+            state.chat_id = cmd.thread
+            if info.get("job") in state.jobs and state.active != info["job"]:
+                state.select(info["job"])
+        elif a == "chat_rename":
+            if not text or len(text) > 100:
+                raise ValueError("Use a title of 1–100 characters.")
+            info["title"] = text
+        else:
+            info["pinned"] = not info.get("pinned", False)
     elif a == "language":
         if text not in ("English", "Ukrainian", "German", "Spanish", "Polish"):
             raise ValueError("Unsupported language")

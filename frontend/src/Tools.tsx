@@ -403,7 +403,13 @@ function Letter({
 }
 export function Documents({ job, state, run }: Props) {
   const t = useText();
-  const [tab, select] = useState("tailored");
+  const [params] = useSearchParams();
+  const [tab, select] = useState(
+    params.get("view") === "letters" ? "letters" : "tailored",
+  );
+  useEffect(() => {
+    select(params.get("view") === "letters" ? "letters" : "tailored");
+  }, [params]);
   const active = job ? tab : "general";
   return (
     <>

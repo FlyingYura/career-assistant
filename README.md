@@ -45,6 +45,20 @@ Press **Ctrl + K** (Windows/Linux) or **⌘ + K** (Mac), or tap the search icon 
 | `/applications` | Application tracker |
 | `/settings` | Language, GitHub and model settings |
 | `/appearance` | Personalization |
+| `/chat` or `/new` | Open the assistant or start a separate conversation |
+| `/interview coding SQL` | Start SQL coding practice |
+| `/discover Python remote` | Look for remote Python roles |
+| `/learn Docker` | Open the roadmap builder with Docker filled in |
+| `/match`, `/tailor`, `/letter` | Check the active role, tailor your résumé or draft a letter |
+| `/compare` or `/weaknesses` | Jump to vacancy comparisons or interview analytics |
+| `/remind tomorrow` | Set the active role’s follow-up date. You can also enter YYYY-MM-DD. |
+| `/theme light` | Switch to light, dark or system appearance |
+
+Search saved roles with **@**, skills with **#**, or type **?** followed by a question to draft a message in the assistant. With a command selected, use **Favorite** or assign **Alt + 1–9** while the palette is open. Favorites, recent commands and shortcuts stay in this browser for your account.
+
+### Assistant conversations
+
+The terminal icon opens a full-page assistant. Start a **New chat** to keep separate histories. A conversation appears in the list after its first successful answer. Search by title or message, pin a conversation, rename it or reopen it to continue with its model memory. Reopening a conversation restores its linked vacancy when available. Deleting a conversation also clears its model memory. Unsent drafts last until you reload. Type a slash command in the composer to preview it in the palette.
 
 Select the **Career Copilot** logo to return to the dashboard. Open the initials menu to access Profile, Personalization, Settings, Help or Sign out.
 

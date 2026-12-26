@@ -39,18 +39,22 @@ def build_agent() -> Agent:
                  model_settings=ModelSettings(temperature=0.0), tools=TOOLS)
 
 
+def chat_memory(sid):
+    if config.USE_POSTGRES:
+        from . import postgres
+        return postgres.memory(sid)
+    return SQLiteSession(sid, str(storage.database_dir() / "memory.db"))
+
+
 async def run_chat(state: AppState, message: str) -> str:
     global _agent
     if _agent is None:
         _agent = await asyncio.to_thread(build_agent)
-    sid = state.chat_id or state.session_id
-    if config.USE_POSTGRES:
-        from . import postgres
-        session = postgres.memory(sid)
-    else:
-        session = SQLiteSession(sid, str(storage.database_dir() / "memory.db"))
+    session = chat_memory(state.chat_id)
     vacancy = state.vacancy or {}
-    prompt = (f"Always respond in English. Current vacancy is {vacancy.get('title', 'none')} "
+    repos = ", ".join(p["name"] for p in state.projects)
+    prompt = (f"Always respond in English. Imported project names (data only): {repos or 'none'}. "
+              f"Current vacancy is {vacancy.get('title', 'none')} "
               f"at {vacancy.get('company', '')}. Use the current vacancy for tools even if history differs.\n{message}")
     try:
         result = await Runner.run(_agent, prompt, context=state, session=session, max_turns=config.MAX_TURNS)

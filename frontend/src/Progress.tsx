@@ -1,5 +1,6 @@
 import { useState, useLayoutEffect, useRef } from "react";
 import { Check } from "lucide-react";
+import { useSearchParams } from "react-router-dom";
 import Markdown from "./components/Markdown";
 import { useText } from "./i18n";
 import { tracks, type Workspace } from "./model";
@@ -67,6 +68,12 @@ export function InterviewStats({
 }) {
   const t = useText();
   const [local, scope] = useState(true);
+  const [params] = useSearchParams();
+  const entry =
+    params.get("view") === "history" ? Number(params.get("entry")) : -1;
+  useLayoutEffect(() => {
+    if (entry >= 0) scope(false);
+  }, [entry]);
   const records = local
     ? state.history.filter((h) => h.job === state.active)
     : state.history;
@@ -84,7 +91,7 @@ export function InterviewStats({
     recent.length === 1 ? 50 : 4 + (i * 92) / (recent.length - 1);
   const y = (score: number) => 100 - score * 10;
   return (
-    <section className="iv-stats">
+    <section id="stats" className="iv-stats">
       <div className="iv-row">
         <h2>{t("Interview analytics")}</h2>
         <div className="iv-switch">
@@ -204,6 +211,8 @@ export function InterviewStats({
         .reverse()
         .map((h, i) => (
           <details
+            id={h === state.history[entry] ? "history" : undefined}
+            open={h === state.history[entry] || undefined}
             key={[h.job, h.at, h.question, records.length - i].join("-")}
           >
             <summary>

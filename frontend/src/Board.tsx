@@ -319,7 +319,13 @@ export function Dashboard({
     </>
   );
 }
-export function Vacancies({ state, job, run, add }: Props) {
+export function Vacancies({
+  state,
+  job,
+  run,
+  add,
+  match,
+}: Props & { match: () => void }) {
   const t = useText();
 
   const sorted = ranked(state.jobs);
@@ -364,7 +370,7 @@ export function Vacancies({ state, job, run, add }: Props) {
               )}
             </details>
             <div className="row actions">
-              <button className="primary" onClick={() => run("match")}>
+              <button className="primary" onClick={match}>
                 <ScanLine />
                 {job.report ? t("Recheck") : t("Check match")}
               </button>
@@ -397,7 +403,7 @@ export function Vacancies({ state, job, run, add }: Props) {
           </section>
           <section className="panel">
             <h2>
-              <GitCompareArrows />
+              <GitCompareArrows id="compare" />
               {t("Compare fit")}
             </h2>
             <p>

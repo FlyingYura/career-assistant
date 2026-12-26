@@ -159,6 +159,35 @@ def workspace(cmd: workflow.Command):
 class ChatRequest(BaseModel):
     session_id: str
     message: str
+    thread: str | None = None
+
+
+@app.post("/api/chats/search")
+def search_chats(req: ChatRequest):
+    state = get_state(req.session_id)
+    needle = req.message.strip()[:200].casefold()
+    return list({m["thread"] for m in state.transcript if needle in m["text"].casefold()})
+
+
+@app.delete("/api/chats/{thread}")
+async def remove_chat(thread: str, session_id: str):
+    from uuid import uuid4
+    from .agent import chat_memory
+    state = await asyncio.to_thread(get_state, session_id)
+    if not state.busy.acquire(False):
+        raise HTTPException(409, "The workspace is busy.")
+    try:
+        if thread not in state.chats:
+            raise HTTPException(404, "Conversation unavailable.")
+        await chat_memory(thread).clear_session()
+        del state.chats[thread]
+        state.transcript = [m for m in state.transcript if m["thread"] != thread]
+        if state.chat_id == thread:
+            state.chat_id = uuid4().hex
+        await asyncio.to_thread(storage.save, state)
+        return state.public()
+    finally:
+        state.busy.release()
 
 
 class VacancyRequest(BaseModel):
@@ -219,6 +248,9 @@ async def chat(req: ChatRequest):
     if not state.busy.acquire(False):
         raise HTTPException(409, "The assistant is still working on the previous message.")
 
+    if req.thread is not None and req.thread != state.chat_id:
+        state.busy.release()
+        raise HTTPException(409, "Conversation changed in another tab. Refresh before sending.")
     events: queue.Queue = queue.Queue()
 
     async def stream():
@@ -235,7 +267,7 @@ async def chat(req: ChatRequest):
                     yield sse(events.get_nowait())
                 try:
                     text = task.result()
-                    state.transcript.extend([dict(role="user", text=message), dict(role="bot", text=text)])
+                    state.record_chat(message, text)
                     await asyncio.to_thread(storage.save, state)
                     yield sse({"type": "final", "text": text, "state": state.public()})
                 except Exception as exc:

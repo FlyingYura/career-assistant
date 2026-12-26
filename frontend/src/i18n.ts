@@ -8,6 +8,7 @@ import experience from "./experience.json";
 import editor from "./editor.json";
 import navigation from "./navigation.json";
 import study from "./study.json";
+import copilot from "./copilot.json";
 const strings: Record<string, string[]> = {
   ...study,
   "Interview mode": [
@@ -101,6 +102,7 @@ const strings: Record<string, string[]> = {
   ...workspace,
   ...tools,
   ...discover,
+  ...copilot,
 };
 export const Language = createContext("English");
 export const languages = [

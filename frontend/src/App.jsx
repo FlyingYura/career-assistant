@@ -1,6 +1,8 @@
 import { Language, locale, useText } from "./i18n";
 import { Account, Help } from "./Account";
 import Commands from "./Commands";
+import { registry } from "./actions";
+import "./copilot.css";
 import {
   Appearance,
   Motion,
@@ -90,7 +92,24 @@ export default function App({ user, logout, GithubLink }) {
   const [status, setStatus] = useState(null);
   const [kb, setKb] = useState(null);
   const [busy, setBusy] = useState(false);
-  const [panel, open] = useState("");
+  const [panel, setPanel] = useState("");
+  const [seed, setSeed] = useState("");
+  const [drafts, setDrafts] = useState({});
+  const thread = appState.chat_id || sessionId;
+  const draft = drafts[thread] || "";
+  const writeDraft = (text) =>
+    setDrafts((prev) => ({ ...prev, [thread]: text }));
+  const palette = (value = "") => {
+    setSeed(value);
+    setPanel("commands");
+  };
+  function open(value) {
+    if (value === "chat") {
+      setPanel("");
+      navigate("/assistant");
+    } else if (value === "commands") palette();
+    else setPanel(value);
+  }
   const [source, setSource] = useState("");
   const [error, fail] = useState("");
   const settings = useAppearance();
@@ -107,6 +126,7 @@ export default function App({ user, logout, GithubLink }) {
   const page = location.pathname.toLowerCase().replace(/\/$/, "");
   const showVacancyControls = ![
     "/discover",
+    "/assistant",
     "/applications",
     "/library",
     "/profile",
@@ -122,21 +142,22 @@ export default function App({ user, logout, GithubLink }) {
   useEffect(() => {
     if (initial.data) {
       setAppState(initial.data);
-      setMessages([
-        WELCOME,
-        ...initial.data.transcript.map((m) => ({
-          ...m,
-          id: uid(),
-          steps: [],
-          status: "done",
-        })),
-      ]);
+      restoreMessages(initial.data);
     }
   }, [initial.data]);
   useEffect(() => {
     toggle(false);
     window.scrollTo(0, 0);
   }, [location]);
+  useEffect(() => {
+    const view = new URLSearchParams(location.search).get("view");
+    if (["history", "compare", "stats"].includes(view)) {
+      const frame = requestAnimationFrame(() =>
+        document.getElementById(view)?.scrollIntoView({ block: "center" }),
+      );
+      return () => cancelAnimationFrame(frame);
+    }
+  }, [location, appState.onboarded]);
   useEffect(() => {
     const handler = (e) => {
       if (
@@ -147,7 +168,8 @@ export default function App({ user, logout, GithubLink }) {
         e.preventDefault();
         if (!e.repeat) {
           toggle(false);
-          open((value) => (value === "commands" ? "" : "commands"));
+          setSeed("");
+          setPanel((value) => (value === "commands" ? "" : "commands"));
         }
       }
       if (e.key === "Escape") {
@@ -207,51 +229,56 @@ export default function App({ user, logout, GithubLink }) {
         setMessages((m) => m.map((x) => (x.id === botId ? fn(x) : x)));
 
       try {
-        await api.streamChat(sessionId, text, (ev) => {
-          if (ev.type === "tool_call") {
-            patch((x) => ({
-              ...x,
-              steps: [
-                ...x.steps,
-                { id: uid(), name: ev.name, args: ev.args, done: false },
-              ],
-            }));
-          } else if (ev.type === "progress") {
-            patch((x) => ({ ...x, progress: ev.text }));
-          } else if (ev.type === "tool_output") {
-            patch((x) => {
-              const steps = [...x.steps];
-              for (let i = steps.length - 1; i >= 0; i--) {
-                if (!steps[i].done && steps[i].name === ev.name) {
-                  steps[i] = {
-                    ...steps[i],
-                    done: true,
-                    output: ev.output,
-                    seconds: ev.seconds,
-                  };
-                  break;
+        await api.streamChat(
+          sessionId,
+          text,
+          (ev) => {
+            if (ev.type === "tool_call") {
+              patch((x) => ({
+                ...x,
+                steps: [
+                  ...x.steps,
+                  { id: uid(), name: ev.name, args: ev.args, done: false },
+                ],
+              }));
+            } else if (ev.type === "progress") {
+              patch((x) => ({ ...x, progress: ev.text }));
+            } else if (ev.type === "tool_output") {
+              patch((x) => {
+                const steps = [...x.steps];
+                for (let i = steps.length - 1; i >= 0; i--) {
+                  if (!steps[i].done && steps[i].name === ev.name) {
+                    steps[i] = {
+                      ...steps[i],
+                      done: true,
+                      output: ev.output,
+                      seconds: ev.seconds,
+                    };
+                    break;
+                  }
                 }
-              }
-              return { ...x, steps, progress: "Thinking..." };
-            });
-          } else if (ev.type === "final") {
-            patch((x) => ({
-              ...x,
-              text: ev.text || "(no answer)",
-              status: "done",
-              progress: "",
-            }));
-            setAppState(ev.state);
-          } else if (ev.type === "error") {
-            patch((x) => ({
-              ...x,
-              text: ev.message,
-              status: "error",
-              progress: "",
-            }));
-            if (ev.state) setAppState(ev.state);
-          }
-        });
+                return { ...x, steps, progress: "Thinking..." };
+              });
+            } else if (ev.type === "final") {
+              patch((x) => ({
+                ...x,
+                text: ev.text || "(no answer)",
+                status: "done",
+                progress: "",
+              }));
+              setAppState(ev.state);
+            } else if (ev.type === "error") {
+              patch((x) => ({
+                ...x,
+                text: ev.message,
+                status: "error",
+                progress: "",
+              }));
+              if (ev.state) setAppState(ev.state);
+            }
+          },
+          thread,
+        );
       } catch (e) {
         patch((x) => ({
           ...x,
@@ -276,7 +303,7 @@ export default function App({ user, logout, GithubLink }) {
         refreshKb();
       }
     },
-    [busy, sessionId, refreshStatus],
+    [busy, sessionId, refreshStatus, thread],
   );
 
   async function perform(fn) {
@@ -302,12 +329,53 @@ export default function App({ user, logout, GithubLink }) {
       });
       setAppState(state);
       if (["sync", "confirm"].includes(action)) refreshKb();
-      if (action === "reset") setMessages([WELCOME]);
+      if (action === "reset" || action === "chat_open") restoreMessages(state);
       if (to) {
         open("");
         navigate(to);
       }
     });
+  function restoreMessages(state) {
+    setMessages([
+      WELCOME,
+      ...state.transcript.map((m) => ({
+        ...m,
+        id: uid(),
+        steps: [],
+        status: "done",
+      })),
+    ]);
+  }
+  const deleteChat = (id) =>
+    perform(async () => {
+      const state = await api.deleteChat(sessionId, id);
+      setAppState(state);
+      if (thread === id) restoreMessages(state);
+      setDrafts((prev) => {
+        const next = { ...prev };
+        delete next[id];
+        return next;
+      });
+    });
+  const actions = registry({
+    state: appState,
+    run,
+    open,
+    go: navigate,
+    page,
+    palette,
+    t,
+    theme: (value) => settings.update({ theme: value }),
+    ask: (text) => {
+      if (text) writeDraft(draft ? draft + "\n" + text : text);
+      navigate("/assistant");
+    },
+  });
+  const execute = (item) => {
+    if (!item || item.disabled || busy) return;
+    open("");
+    return item.execute();
+  };
   const add = () => open("vacancy");
   const props = { state: appState, run, job, add };
   const refresh = (fn) =>
@@ -491,6 +559,7 @@ export default function App({ user, logout, GithubLink }) {
                   element={
                     <Suspense fallback={<p role="status">{t("Searching…")}</p>}>
                       <Discover
+                        key={location.search}
                         sessionId={sessionId}
                         {...props}
                         busy={busy}
@@ -509,13 +578,46 @@ export default function App({ user, logout, GithubLink }) {
                     </Suspense>
                   }
                 />
-                <Route path="/vacancies" element={<Vacancies {...props} />} />
+                <Route
+                  path="/assistant"
+                  element={
+                    <Chat
+                      sessionId={sessionId}
+                      messages={messages}
+                      busy={busy}
+                      status={status}
+                      onSend={send}
+                      state={appState}
+                      run={run}
+                      remove={deleteChat}
+                      draft={draft}
+                      write={writeDraft}
+                      palette={palette}
+                      actions={actions}
+                      execute={execute}
+                    />
+                  }
+                />
+                <Route
+                  path="/vacancies"
+                  element={
+                    <Vacancies
+                      {...props}
+                      match={() =>
+                        execute(actions.commands.find((c) => c.id === "match"))
+                      }
+                    />
+                  }
+                />
                 <Route
                   path="/applications"
                   element={<Applications {...props} />}
                 />
                 <Route path="/documents" element={<Documents {...props} />} />
-                <Route path="/interview" element={<Interview {...props} />} />
+                <Route
+                  path="/interview"
+                  element={<Interview key={location.key} {...props} />}
+                />
                 <Route path="/learning" element={<Learning {...props} />} />
                 <Route
                   path="/profile"
@@ -571,13 +673,11 @@ export default function App({ user, logout, GithubLink }) {
                       ? t("Command palette")
                       : panel === "vacancy"
                         ? t("Add vacancy")
-                        : panel === "chat"
-                          ? t("Copilot terminal")
-                          : panel === "personalization"
-                            ? t("Personalization")
-                            : panel === "help"
-                              ? t("Help")
-                              : t("Settings")}
+                        : panel === "personalization"
+                          ? t("Personalization")
+                          : panel === "help"
+                            ? t("Help")
+                            : t("Settings")}
                   </h2>
                   <button
                     className="icon"
@@ -589,27 +689,14 @@ export default function App({ user, logout, GithubLink }) {
                 </div>
                 {panel === "commands" && (
                   <Commands
-                    open={open}
-                    state={appState}
-                    run={run}
+                    key={seed}
+                    seed={seed}
+                    actions={actions}
+                    execute={execute}
                     busy={busy}
-                    go={(to) => {
-                      open("");
-                      navigate(to);
-                    }}
+                    userId={user.uid}
+                    palette={palette}
                   />
-                )}
-                {panel === "chat" && (
-                  <>
-                    <p>{job?.vacancy.title || "No active vacancy"}</p>
-                    <Chat
-                      messages={messages}
-                      busy={busy}
-                      status={status}
-                      onSend={send}
-                      onNewChat={() => run("reset")}
-                    />
-                  </>
                 )}
                 {panel === "vacancy" && (
                   <form onSubmit={submit}>
@@ -716,11 +803,15 @@ export default function App({ user, logout, GithubLink }) {
               </section>
             </div>
           )}
-          {busy && (
-            <div className="working" role="status">
-              <LoaderCircle /> {t("Working…")}
-            </div>
-          )}
+          {busy &&
+            !(
+              page === "/assistant" &&
+              messages.some((m) => m.status === "working")
+            ) && (
+              <div className="working" role="status">
+                <LoaderCircle /> {t("Working…")}
+              </div>
+            )}
           {(error || initial.error) && (
             <div className="error" role="alert">
               {error || t("Cannot reach the API. Start the backend and retry.")}

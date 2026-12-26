@@ -1,0 +1,368 @@
+.workspace main:has(> .copilot-room) {
+  padding: 0;
+  animation: none;
+  max-width: 1440px;
+}
+.copilot-room {
+  display: grid;
+  grid-template-columns: clamp(235px, 23vw, 300px) minmax(0, 1fr);
+  height: calc(100dvh - 76px);
+  min-height: 420px;
+  font: 14px/1.55 var(--mono);
+}
+.copilot-room svg,
+.command-foot svg {
+  width: 17px;
+  height: 17px;
+  flex: none;
+}
+.copilot-room button,
+.command-foot button,
+.command-filters button {
+  font: inherit;
+  box-shadow: none;
+  transform: none;
+  min-height: 38px;
+  padding: 8px 11px;
+  gap: 9px;
+}
+.chat-shelf,
+.chat-stage {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.chat-shelf {
+  border-right: 1px solid var(--line);
+  padding: 26px 22px 20px 0;
+  gap: 16px;
+}
+.room-line,
+.bot-label,
+.copilot-mark,
+.model-status,
+.command-foot,
+.command-filters {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.room-line h2 {
+  font:
+    700 21px/1.2 "Space Grotesk",
+    sans-serif;
+  letter-spacing: -0.03em;
+  margin: 0;
+  flex: 1;
+}
+.chat-shelf .start-thread {
+  justify-content: flex-start;
+  border-color: var(--accent);
+  color: var(--accent);
+  min-height: 44px;
+}
+.chat-search {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 0 12px;
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--muted);
+}
+.chat-search input {
+  width: 100%;
+  padding: 11px 0;
+  background: none;
+  border: none;
+  color: var(--text);
+}
+.thread-list,
+.thread-log {
+  overflow: auto;
+  flex: 1;
+  min-height: 0;
+  overscroll-behavior: contain;
+}
+.thread-list p {
+  font-size: 13px;
+  color: var(--muted);
+}
+.thread-list button,
+.chat-title button,
+.chat-write button:not(.primary) {
+  border: none;
+  background: none;
+  color: var(--muted);
+}
+.thread-list button {
+  display: flex;
+  width: 100%;
+  text-align: left;
+  justify-content: flex-start;
+  align-items: baseline;
+  margin-bottom: 5px;
+  padding: 12px;
+  color: var(--text);
+}
+.thread-list button svg {
+  align-self: flex-start;
+  margin-top: 3px;
+  color: var(--muted);
+}
+.thread-list span,
+.thread-title,
+.thread-title strong,
+.copilot-room small,
+.command-list small {
+  min-width: 0;
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.copilot-room small,
+.command-list small {
+  font: 12px/1.6 var(--mono);
+  color: var(--muted);
+  margin: 3px 0 0;
+}
+.copilot-room .model-status {
+  display: flex;
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+}
+.model-status i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--muted);
+  flex: none;
+}
+.model-status i[data-online="true"] {
+  background: var(--accent);
+}
+.chat-stage {
+  padding: 0 0 22px clamp(20px, 3.5vw, 56px);
+}
+.chat-title {
+  padding: 18px 0;
+  border-bottom: 1px solid var(--line);
+}
+.thread-title {
+  flex: 1;
+}
+.chat-edit {
+  padding: 12px 0;
+  flex-wrap: wrap;
+}
+.chat-edit input {
+  flex: 1;
+}
+.thread-log {
+  display: flex;
+  flex-direction: column;
+  scrollbar-width: thin;
+}
+.chat-intro,
+.thread-copy,
+.chat-write {
+  width: min(100%, 790px);
+  margin-inline: auto;
+}
+.chat-intro {
+  margin-block: auto;
+  padding: 40px 6px;
+}
+.copilot-mark,
+.copilot-room .bot-label {
+  color: var(--accent);
+  display: flex;
+  margin-bottom: 12px;
+}
+.workspace .chat-intro h1 {
+  font:
+    700 clamp(30px, 3.6vw, 52px)/1.13 "Space Grotesk",
+    sans-serif;
+  letter-spacing: -0.052em;
+  margin: 14px 0 32px;
+}
+.chat-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.chat-actions button {
+  justify-content: flex-start;
+  min-height: 66px;
+  gap: 15px;
+  padding: 18px;
+  text-align: left;
+  background: var(--surface);
+}
+.chat-actions button svg:first-child {
+  color: var(--accent);
+  width: 20px;
+  height: 20px;
+}
+.chat-actions button svg:last-child {
+  margin-left: auto;
+  color: var(--muted);
+}
+.thread-copy {
+  padding: 24px 12px 20px 4px;
+  font:
+    16px/1.7 "Space Grotesk",
+    sans-serif;
+  overflow-wrap: anywhere;
+}
+.thread-copy article {
+  margin-bottom: 24px;
+}
+.thread-copy .user {
+  width: fit-content;
+  margin-left: auto;
+  max-width: 85%;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  padding: 11px 17px;
+}
+.thread-copy pre {
+  overflow: auto;
+}
+.thread-copy p {
+  color: var(--text);
+}
+.chat-write {
+  padding: 14px 16px 10px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  border-radius: 18px;
+}
+.chat-write:focus-within {
+  border-color: var(--accent);
+}
+.workspace .chat-write textarea:focus-visible {
+  outline: none;
+}
+.workspace .chat-intro h1[data-decode] {
+  color: var(--text);
+}
+.workspace .chat-intro h1[data-decode]::before {
+  display: none;
+}
+.chat-write textarea {
+  resize: vertical;
+  min-height: 60px;
+  max-height: 30vh;
+  background: none;
+  border: none;
+  padding: 4px;
+  margin: 0;
+  font-size: 15px;
+}
+.chat-write button {
+  font-size: 13px;
+}
+.chat-write .primary {
+  margin-left: auto;
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+}
+.copilot-room button:hover,
+.thread-list button[aria-current="true"],
+.chat-title button[aria-pressed="true"],
+.command-foot button[aria-pressed="true"],
+.command-filters button[aria-pressed="true"] {
+  background: var(--tint);
+  color: var(--accent);
+}
+.copilot-room .mobile-history {
+  display: none;
+}
+.command-list strong {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.command-list [aria-disabled="true"] {
+  opacity: 0.6;
+}
+.command-foot,
+.command-filters {
+  flex-wrap: wrap;
+  font: 12px var(--mono);
+  margin: 12px 0;
+}
+.command-foot {
+  border-top: 1px solid var(--line);
+  margin-bottom: 0;
+  padding-top: 12px;
+}
+.command-foot select {
+  font-size: 12px;
+  padding: 8px;
+}
+.command-foot small {
+  margin: 0 0 0 auto;
+}
+@media (max-width: 780px) {
+  .copilot-room {
+    display: flex;
+    flex-direction: column;
+    height: calc(100dvh - 68px);
+  }
+  .chat-stage,
+  .chat-shelf {
+    padding: 0 0 12px;
+    flex: 1;
+    border: none;
+  }
+  .chat-shelf {
+    padding-top: 16px;
+  }
+  .copilot-room[data-history="false"] .chat-shelf,
+  .copilot-room[data-history="true"] .chat-stage {
+    display: none;
+  }
+  .copilot-room .mobile-history {
+    display: inline-flex;
+  }
+  .chat-title {
+    gap: 2px;
+    padding: 10px 0;
+  }
+  .chat-title button {
+    padding: 7px;
+  }
+  .chat-intro {
+    padding: 26px 0;
+  }
+  .chat-actions {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .chat-actions button {
+    min-height: 48px;
+    padding: 12px;
+  }
+  .chat-write {
+    padding: 9px;
+  }
+  .chat-write textarea {
+    font-size: 16px;
+  }
+  .chat-write button,
+  .command-filters button {
+    padding: 6px;
+    font-size: 12px;
+  }
+  .chat-write .room-line {
+    gap: 3px;
+  }
+  .command-foot small {
+    display: none;
+  }
+}

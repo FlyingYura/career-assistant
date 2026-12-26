@@ -1,0 +1,68 @@
+{
+  "Conversations": [
+    "Розмови",
+    "Gespräche",
+    "Conversaciones",
+    "Rozmowy"
+  ],
+  "Search chats": [
+    "Пошук у чатах",
+    "Chats durchsuchen",
+    "Buscar chats",
+    "Szukaj w czatach"
+  ],
+  "What are we working on?": [
+    "Над чим попрацюємо?",
+    "Woran arbeiten wir?",
+    "¿En qué trabajamos?",
+    "Nad czym pracujemy?"
+  ],
+  "Pin": [
+    "Закріпити",
+    "Anheften",
+    "Fijar",
+    "Przypnij"
+  ],
+  "Rename": [
+    "Перейменувати",
+    "Umbenennen",
+    "Cambiar nombre",
+    "Zmień nazwę"
+  ],
+  "No matching chats": [
+    "Чатів не знайдено",
+    "Keine Treffer",
+    "Sin resultados",
+    "Brak wyników"
+  ],
+  "Your conversations will appear here.": [
+    "Тут з’являться ваші розмови.",
+    "Deine Gespräche erscheinen hier.",
+    "Tus conversaciones aparecerán aquí.",
+    "Twoje rozmowy pojawią się tutaj."
+  ],
+  "Delete this conversation and its memory?": [
+    "Видалити цю розмову та її пам’ять?",
+    "Gespräch und Verlauf löschen?",
+    "¿Eliminar la conversación y su memoria?",
+    "Usunąć rozmowę i jej pamięć?"
+  ],
+  "Favorite": [
+    "Обране",
+    "Favorit",
+    "Favorito",
+    "Ulubione"
+  ],
+  "Shortcut": [
+    "Скорочення",
+    "Kurzbefehl",
+    "Atajo",
+    "Skrót"
+  ],
+  "No active vacancy": [
+    "Немає активної вакансії",
+    "Keine aktive Stelle",
+    "Sin vacante activa",
+    "Brak aktywnej oferty"
+  ]
+}

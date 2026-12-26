@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useLocation } from "react-router-dom";
 import { Bookmark, Check, Radar, RefreshCw, ArrowUpRight } from "lucide-react";
@@ -44,8 +44,10 @@ export default function Discover({
     ...saved
   } = state.preferences ?? {};
   const location = useLocation();
+  const params = new URLSearchParams(location.search);
+  const query = params.get("q");
   const [portfolio, mode] = useState(
-    location.search.includes("portfolio") || preferred,
+    query !== null ? false : location.search.includes("portfolio") || preferred,
   );
   const [manualCategory, setManualCategory] = useState(manual);
   const [portfolioCategory, setPortfolioCategory] = useState(auto);
@@ -62,7 +64,23 @@ export default function Discover({
     salary: state.profile?.salary || 0,
     years: profileYears === 0 ? 0 : defaults.years,
     ...saved,
+    ...(query !== null ? { words: query } : {}),
+    ...(params.has("remote") ? { formats: ["Remote"], city: "" } : {}),
   });
+  // Prefer an exact board category. Other terms are local keyword filters.
+  useEffect(() => {
+    if (!query || !categories) return;
+    const term = /^(ai|ml)$/i.test(query) ? "AI/ML" : query;
+    const category = categories.find(
+      (value) => value.toLowerCase() === term.toLowerCase(),
+    );
+    if (category) {
+      setManualCategory(category);
+      set((filters) =>
+        filters.words === query ? { ...filters, words: "" } : filters,
+      );
+    }
+  }, [categories, query]);
   const preferences = {
     ...filters,
     portfolio,

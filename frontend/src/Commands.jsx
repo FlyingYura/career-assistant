@@ -1,77 +1,79 @@
 ﻿import { useState, useEffect, useRef } from "react";
 import { useText } from "./i18n";
-import {
-  Radar,
-  FileText,
-  Mic,
-  FolderGit2,
-  Columns3,
-  Settings,
-  Palette,
-  BookOpen,
-  UserRound,
-  LayoutDashboard,
-  BriefcaseBusiness,
-  Terminal,
-  Plus,
-  CornerDownLeft,
-  Search,
-} from "lucide-react";
-
-export default function Commands({ go, state, run, busy, open }) {
+import { Search, CornerDownLeft, Star } from "lucide-react";
+export default function Commands({ seed, actions, execute, busy, userId }) {
   const t = useText();
-  const [text, search] = useState("");
+  const [text, search] = useState(seed);
   const [index, highlight] = useState(0);
-  const list = useRef(null);
-  const entries = [
-    ["discover", "Find vacancies", Radar, "/discover"],
-    ["resume", "Résumé editor", FileText, "/documents"],
-    [
-      "interview",
-      state.interview?.current_question ? "Mock interview" : "Start interview",
-      Mic,
-      () => {
-        go("/interview");
-        if (!state.interview?.current_question && !busy)
-          run("question", { adaptive: true });
-      },
-    ],
-    ["github", "Manage repositories", FolderGit2, "/library"],
-    ["applications", "Application tracker", Columns3, "/applications"],
-    ["settings", "Settings", Settings, () => open("settings")],
-    ["appearance", "Personalization", Palette, () => open("personalization")],
-    ["learning", "Learning roadmap", BookOpen, "/learning"],
-    ["profile", "Profile", UserRound, "/profile"],
-    ["vacancies", "Vacancies", BriefcaseBusiness, "/vacancies"],
-    ["add", "Add vacancy", Plus, () => open("vacancy")],
-    ["chat", "Ask Copilot", Terminal, () => open("chat")],
-    ["overview", "Career dashboard", LayoutDashboard, "/"],
-    ...state.jobs.map((job) => [
-      "job",
-      job.vacancy.title + " · " + (job.vacancy.company || job.stage),
-      BriefcaseBusiness,
-      () => {
-        if (!busy) {
-          open("");
-          run("select", { job: job.id }, "/vacancies");
-        }
-      },
-      job.id,
-    ]),
-  ];
-  const needle = text.trim().toLowerCase().replace(/^\//, "");
-  const matches = entries.filter(([key, label, , action, id]) =>
-    [key, label, id ? "" : t(label), typeof action === "string" ? action : ""]
-      .join(" ")
-      .toLowerCase()
-      .includes(needle),
-  );
+  const field = useRef(null),
+    list = useRef(null);
+  const key = "cc.commands." + userId;
+  const [prefs, save] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem(key)) || {};
+    } catch {
+      return {};
+    }
+  });
+  const { stars = [], recent = [], shortcuts = {} } = prefs;
+  const priority = [...stars, ...actions.contextual, ...recent];
+  const matches = actions.results(text);
+  if (!text)
+    matches.sort(
+      (a, b) =>
+        (priority.indexOf(a.id) + 1 || 100) -
+        (priority.indexOf(b.id) + 1 || 100),
+    );
   const selected = Math.min(index, matches.length - 1);
-  function choose(i) {
-    const action = matches[i]?.[3];
-    if (typeof action === "string") go(action);
-    else action?.();
+  const item = matches[selected];
+  const fixed = actions.commands.includes(item);
+  function update(patch) {
+    const next = { ...prefs, ...patch };
+    save(next);
+    try {
+      localStorage.setItem(key, JSON.stringify(next));
+    } catch {}
   }
+  function change(value) {
+    search(value);
+    highlight(0);
+    field.current?.focus();
+  }
+  function star() {
+    if (!fixed) return;
+    update({
+      stars: stars.includes(item.id)
+        ? stars.filter((id) => id !== item.id)
+        : [item.id, ...stars],
+    });
+    highlight(0);
+    field.current.focus();
+  }
+  function choose(entry) {
+    if (!entry || busy || entry.disabled) return;
+    if (actions.commands.includes(entry))
+      update({
+        recent: [entry.id, ...recent.filter((id) => id !== entry.id)].slice(
+          0,
+          6,
+        ),
+      });
+    if (
+      actions.commands.includes(entry) &&
+      ["interview", "learn", "theme", "remind"].includes(entry.id)
+    ) {
+      change("/" + entry.key + " ");
+      return;
+    }
+    if (entry.id.startsWith("mode:")) {
+      change(entry.detail + " ");
+      return;
+    }
+    execute(entry);
+  }
+  useEffect(() => {
+    field.current.focus();
+  }, []);
   useEffect(() => {
     list.current?.children[selected]?.scrollIntoView({ block: "nearest" });
   }, [selected, text]);
@@ -81,6 +83,7 @@ export default function Commands({ go, state, run, busy, open }) {
         <Search />
         <input
           type="text"
+          ref={field}
           autoComplete="off"
           role="combobox"
           aria-expanded="true"
@@ -99,7 +102,15 @@ export default function Commands({ go, state, run, busy, open }) {
             if (e.nativeEvent.isComposing || !matches.length) return;
             if (e.key === "Enter") {
               e.preventDefault();
-              choose(selected);
+              choose(item);
+            }
+            if (e.altKey && e.key.toLowerCase() === "f") {
+              e.preventDefault();
+              star();
+            }
+            if (e.altKey && shortcuts[e.key]) {
+              e.preventDefault();
+              choose(actions.commands.find((c) => c.id === shortcuts[e.key]));
             }
             if (e.key === "ArrowDown" || e.key === "ArrowUp") {
               e.preventDefault();
@@ -111,6 +122,23 @@ export default function Commands({ go, state, run, busy, open }) {
           }}
         />
       </div>
+      <div className="command-filters">
+        {text && <button onClick={() => change("")}>←</button>}
+        {[
+          ["/", "Commands"],
+          ["@", "Vacancies"],
+          ["#", "Skills"],
+          ["?", "Ask Copilot"],
+        ].map(([p, label]) => (
+          <button
+            key={p}
+            aria-pressed={text.startsWith(p)}
+            onClick={() => change(p)}
+          >
+            {p} {t(label)}
+          </button>
+        ))}
+      </div>
       <div
         className="command-list"
         id="command-list"
@@ -118,25 +146,69 @@ export default function Commands({ go, state, run, busy, open }) {
         role="listbox"
         aria-label={t("Commands")}
       >
-        {matches.map(([key, label, Icon, , id], i) => (
+        {matches.map((entry, i) => (
           <div
-            key={id || key}
+            key={entry.id}
             role="option"
             id={"command-" + i}
             aria-selected={i === selected}
-            onClick={() => choose(i)}
+            aria-disabled={!!entry.disabled || busy}
+            onClick={() => choose(entry)}
           >
-            <Icon />
-            <span>/{key}</span>
-            <strong>{id ? label : t(label)}</strong>
-            {i === selected && <CornerDownLeft />}
+            <entry.Icon />
+            <span>/{entry.key}</span>
+            <strong>
+              {entry.title}
+              {entry.detail && <small>{entry.disabled || entry.detail}</small>}
+            </strong>
+            {stars.includes(entry.id) ? (
+              <Star />
+            ) : i === selected ? (
+              <CornerDownLeft />
+            ) : null}
           </div>
         ))}
       </div>
       {!matches.length && <p role="status">{t("No matching commands")}</p>}
-      <small className="command-help">
-        ↑ ↓ {t("Navigate")} · Enter {t("Select")} · Esc {t("Close")}
-      </small>
+      <div className="command-foot">
+        {fixed && (
+          <>
+            <button aria-pressed={stars.includes(item.id)} onClick={star}>
+              <Star />
+              {t("Favorite")}
+            </button>
+            <select
+              aria-label={t("Shortcut")}
+              value={
+                Object.keys(shortcuts).find((k) => shortcuts[k] === item.id) ||
+                ""
+              }
+              onChange={(e) => {
+                const next = Object.fromEntries(
+                  Object.entries(shortcuts).filter(([, v]) => v !== item.id),
+                );
+                if (e.target.value) next[e.target.value] = item.id;
+                update({ shortcuts: next });
+                field.current.focus();
+              }}
+            >
+              <option value="">{t("Shortcut")}</option>
+              {Array.from({ length: 9 }, (_, i) => (
+                <option
+                  key={i}
+                  value={i + 1}
+                  disabled={!!shortcuts[i + 1] && shortcuts[i + 1] !== item.id}
+                >
+                  Alt + {i + 1}
+                </option>
+              ))}
+            </select>
+          </>
+        )}
+        <small>
+          ↑ ↓ {t("Navigate")} · Enter {t("Select")} · Esc
+        </small>
+      </div>
     </>
   );
 }
