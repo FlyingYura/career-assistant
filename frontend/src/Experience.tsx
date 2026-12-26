@@ -260,9 +260,7 @@ export function useInteractions(
     }
     function move(e: PointerEvent) {
       if (!(e.target instanceof Element) || e.pointerType !== "mouse") return;
-      const zone = e.target.closest<HTMLElement>(
-        ".hero,.stats a,.overview>.panel",
-      );
+      const zone = e.target.closest<HTMLElement>(".stats a,.overview>.panel");
       if (zone) {
         const r = zone.getBoundingClientRect();
         zone.style.setProperty("--mx", e.clientX - r.left + "px");

@@ -179,24 +179,13 @@
 .first-steps .row a {
   margin-left: auto;
 }
-.first-steps button,
-.tour-offer button {
+.first-steps button {
   background: none;
   border: none;
   color: var(--muted);
   padding: 5px;
   min-height: 32px;
 }
-.tour-offer {
-  display: flex;
-  justify-content: flex-end;
-  gap: 6px;
-  margin: 6px 0;
-}
-.tour-offer button {
-  font-size: 13px;
-}
-.tour-offer button:hover,
 .first-steps button:hover {
   color: var(--accent);
 }

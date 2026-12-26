@@ -1,6 +1,6 @@
 import { useState, useRef, useLayoutEffect, useEffect } from "react";
 import { Link } from "react-router-dom";
-import { CircleHelp, X, ArrowRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { guides, articles } from "./guides";
 import { useText } from "./i18n";
 
@@ -76,38 +76,24 @@ export function HelpCenter({ start, open, run, state, busy }) {
   );
 }
 
-export function TourOffer({ path, userId, start }) {
-  const t = useText();
-  const key = "cc.guide." + userId + "." + path;
-  const [hidden, hide] = useState(() => localStorage.getItem(key));
-  function dismiss() {
-    hide(true);
-    localStorage.setItem(key, "1");
-  }
-  if (hidden || !guides[path]) return null;
-  return (
-    <div className="tour-offer">
-      <button
-        onClick={() => {
-          dismiss();
-          start(path);
-        }}
-      >
-        <CircleHelp />
-        {t("Quick tour")}
-      </button>
-      <button onClick={dismiss} aria-label={t("Dismiss tour")}>
-        <X />
-      </button>
-    </div>
-  );
-}
+// Keep the first visit short. Help can still open the detailed tour for each page.
+export const introduction = Object.keys(guides).map((path) => ({
+  path,
+  index: path === "/assistant" ? 1 : 0,
+}));
 
-export function Tour({ tour, close }) {
+export function Tour({ tour, move, close }) {
   const t = useText();
-  const [index, set] = useState(tour.index);
   const [page, ...steps] = guides[tour.path];
-  const [selector, title, body] = steps[index];
+  const [selector, title, body] = steps[tour.index];
+  const index = tour.stop ?? tour.index;
+  const count = tour.stop == null ? steps.length : introduction.length;
+  const set = (next) =>
+    move(
+      tour.stop == null
+        ? { ...tour, index: next }
+        : { ...introduction[next], stop: next },
+    );
   const ref = useRef(null);
   const [rect, place] = useState(null);
   useLayoutEffect(() => {
@@ -169,7 +155,7 @@ export function Tour({ tour, close }) {
       window.removeEventListener("scroll", update, true);
     };
   }, [selector, index, tour.path]);
-  const forward = () => (index === steps.length - 1 ? close() : set(index + 1));
+  const forward = () => (index === count - 1 ? close() : set(index + 1));
   return (
     <dialog
       className="tour-card"
@@ -194,7 +180,7 @@ export function Tour({ tour, close }) {
       )}
       <div aria-live="polite">
         <small>
-          {t(page)} · {index + 1} / {steps.length}
+          {t(page)} · {index + 1} / {count}
         </small>
         <h3 id="tour-title">{t(title)}</h3>
         <p>{t(body)}</p>
@@ -205,7 +191,7 @@ export function Tour({ tour, close }) {
           <button onClick={() => set(index - 1)}>{t("Back")}</button>
         )}
         <button className="primary" onClick={forward}>
-          {t(index === steps.length - 1 ? "Done" : "Next")} <ArrowRight />
+          {t(index === count - 1 ? "Done" : "Next")} <ArrowRight />
         </button>
       </div>
     </dialog>

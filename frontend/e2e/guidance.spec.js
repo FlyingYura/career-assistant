@@ -27,6 +27,34 @@ guest(
     await button("Skip step").click();
     await expect(page.getByLabel("GitHub username")).toBeVisible();
     await button("Finish setup").click();
+    const tour = page.locator(".tour-card");
+    await expect(tour).toContainText("Career dashboard");
+    await tour.getByText("Next").click();
+    await expect(tour).toContainText("Profile");
+    await tour.getByText("Back").click();
+    for (const title of [
+      "Career dashboard",
+      "Profile",
+      "Library",
+      "Discover",
+      "Vacancies",
+      "Applications",
+      "Documents",
+      "Mock interview",
+      "Learning roadmap",
+      "Assistant",
+      "Universal search",
+    ]) {
+      await expect(tour.locator("small")).toContainText(title);
+      await expect(tour.locator(".tour-ring")).toBeVisible();
+      if (title === "Vacancies") {
+        await expect(page.locator(".empty button")).toHaveCount(0);
+        await expect(page.locator(".empty a")).toBeVisible();
+      }
+      await tour.locator(".primary").click();
+    }
+    await expect(tour).toHaveCount(0);
+    await expect(page.locator(".tour-offer")).toHaveCount(0);
     await expect(page.locator(".first-steps")).toContainText("Start interview");
     await page.reload();
     await expect(page.locator(".first-steps")).toBeVisible();
@@ -48,6 +76,28 @@ guest(
     await expect(page.getByLabel("Years of experience")).toHaveValue("0");
   },
 );
+
+test("skipping setup starts the tour once and Escape returns to the dashboard", async ({
+  page,
+}) => {
+  await page.goto("/#/start");
+  const hero = page.locator(".start-intro");
+  await hero.hover({ position: { x: 450, y: 6 } });
+  expect(
+    await hero.evaluate(
+      (el) => getComputedStyle(el, "::before").backgroundImage,
+    ),
+  ).toBe("none");
+  await page.getByRole("button", { name: "Skip setup" }).click();
+  await expect(page.locator(".tour-card")).toContainText("Career dashboard");
+  await page.keyboard.press("ArrowRight");
+  await expect(page.locator(".tour-card")).toContainText("Profile");
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".hero")).toBeVisible();
+  await page.reload();
+  await expect(page.locator(".hero")).toBeVisible();
+  await expect(page.locator(".tour-card")).toHaveCount(0);
+});
 
 test("offline feature guidance launches keyboard accessible tours", async ({
   page,

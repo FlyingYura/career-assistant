@@ -1,7 +1,7 @@
 import { Language, locale, useText } from "./i18n";
 import { Account } from "./Account";
 import { Starter, GettingStarted } from "./Starter";
-import { HelpCenter, TourOffer, Tour } from "./Guidance";
+import { HelpCenter, introduction, Tour } from "./Guidance";
 import Commands from "./Commands";
 import { Briefing, InboxButton, Inbox, useBriefing } from "./Briefing";
 import { registry } from "./actions";
@@ -157,12 +157,24 @@ export default function App({ user, logout, GithubLink }) {
   const page = location.pathname.toLowerCase().replace(/\/$/, "");
   const [tour, showTour] = useState(null);
   function startTour(path, index = 0) {
-    if (path === "search") palette();
+    moveTour({ path, index });
+  }
+  function moveTour(next) {
+    if (next.path === "search") palette();
     else {
       open("");
-      if (path !== (page || "/")) navigate(path);
+      if (next.path !== (page || "/"))
+        navigate(next.path, { replace: next.stop != null });
     }
-    showTour({ path, index });
+    showTour(next);
+  }
+  function closeTour() {
+    showTour(null);
+    if (tour.stop != null) {
+      open("");
+      navigate("/", { replace: true });
+      window.scrollTo(0, 0);
+    }
   }
   const starter = page === "/start";
   const showVacancyControls = ![
@@ -432,7 +444,14 @@ export default function App({ user, logout, GithubLink }) {
       if (["sync", "confirm"].includes(action)) refreshKb();
       if (["reset", "chat_open", "accept", "cancel_flow"].includes(action))
         restoreMessages(state);
-      if (to) {
+      if (
+        action === "guidance" &&
+        data.guidance.finished &&
+        !appState.onboarded &&
+        to === "/"
+      ) {
+        moveTour({ ...introduction[0], stop: 0 });
+      } else if (to) {
         open("");
         navigate(to);
       }
@@ -654,13 +673,6 @@ export default function App({ user, logout, GithubLink }) {
             key={location.pathname}
           >
             {appState.onboarded === undefined && !initial.error && <Skeleton />}
-            {!panel && !tour && appState.onboarded !== undefined && (
-              <TourOffer
-                path={page || "/"}
-                userId={user.uid}
-                start={startTour}
-              />
-            )}
             {location.pathname !== "/" &&
               showVacancyControls &&
               (job || showAddVacancy) && (
@@ -1021,7 +1033,7 @@ export default function App({ user, logout, GithubLink }) {
             (tour.path === "search"
               ? panel === "commands"
               : tour.path === (page || "/")) && (
-              <Tour tour={tour} close={() => showTour(null)} />
+              <Tour tour={tour} move={moveTour} close={closeTour} />
             )}
           {busy &&
             !(

@@ -328,7 +328,6 @@ export function Vacancies({
   state,
   job,
   run,
-  add,
   match,
 }: Props & { match: () => void }) {
   const t = useText();
@@ -353,7 +352,7 @@ export function Vacancies({
         </div>
       )}
       {!job ? (
-        <Empty add={add} />
+        <Empty />
       ) : (
         <div className="grid">
           <section className="panel">

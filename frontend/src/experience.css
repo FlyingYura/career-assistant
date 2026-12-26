@@ -85,7 +85,6 @@
   pointer-events: none;
   mask-image: linear-gradient(90deg, transparent 21%, black 58%);
 }
-.workspace .hero:before,
 .workspace .stats a:before,
 .workspace .overview > .panel:before {
   content: "";
@@ -108,8 +107,7 @@
   position: relative;
 }
 @media (hover: hover) {
-  .workspace[data-motion="on"]
-    :is(.hero, .stats a, .overview > .panel):hover:before {
+  .workspace[data-motion="on"] :is(.stats a, .overview > .panel):hover:before {
     opacity: calc(var(--power) * 0.9);
   }
 }
@@ -499,7 +497,6 @@
   }
 }
 @media (max-width: 530px) {
-
   .workspace .bar {
     width: 94%;
   }

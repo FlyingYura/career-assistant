@@ -56,6 +56,8 @@ You can try Discover, search your workspace, check literal evidence, track appli
 
 New accounts open a short setup. Pick one or more goals, enter any job preferences you want to use, then optionally upload a résumé and sync public GitHub projects. Progress saves between steps. Your first goal sets the starting point for the dashboard checklist.
 
+Finish or skip setup to start a one-time walkthrough of the workspace. Use **Next** and **Back** or the arrow keys to move between pages. Press **Esc** to return to the dashboard at any time.
+
 Already signed in? Open **Account → Help → Set up your profile** to replay setup. Search Help for a feature and choose **Show me how** to walk through it. You can also search for `help filters` with **Ctrl + K** or ask the assistant “How do I upload my résumé?” without running a local model.
 
 | Step | What to do |
