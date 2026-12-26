@@ -196,6 +196,7 @@ export function FilterPanel({
   portfolio,
   jobs,
   total,
+  onResults,
 }: {
   filters: Filters;
   profileCity?: string;
@@ -206,6 +207,7 @@ export function FilterPanel({
   portfolio: boolean;
   jobs: Listing[];
   total: number;
+  onResults: () => void;
 }) {
   const t = useText();
   const { power } = useMotion();
@@ -455,11 +457,14 @@ export function FilterPanel({
       )}
       <button
         className="primary show-jobs"
-        onClick={() =>
-          document.getElementById("results")?.scrollIntoView({
-            behavior: power ? "smooth" : "instant",
-          })
-        }
+        onClick={() => {
+          onResults();
+          requestAnimationFrame(() => {
+            const results = document.getElementById("results");
+            results?.focus({ preventScroll: true });
+            results?.scrollIntoView({ behavior: power ? "smooth" : "instant" });
+          });
+        }}
       >
         {t("Show results")} · {total}
       </button>

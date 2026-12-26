@@ -1,0 +1,588 @@
+.workspace {
+  --display: "Space Grotesk", "Segoe UI", Arial, sans-serif;
+  --body: "Segoe UI", Arial, sans-serif;
+  --section: clamp(21px, 1.75vw, 25px);
+  --page: clamp(32px, 3.1vw, 42px);
+  --space: clamp(16px, 2vw, 28px);
+  --duration: calc(115ms + 135ms * var(--power));
+  font: 16px/1.55 var(--body);
+}
+.workspace[data-mono="true"] {
+  --display: var(--mono);
+  --body: var(--mono);
+  font-size: 15px;
+}
+.workspace
+  :is(
+    header,
+    .kicker,
+    .stats,
+    .switcher,
+    .tag,
+    .percent,
+    .save-notice,
+    code,
+    pre,
+    .filter-top,
+    .feeds,
+    .month-grid time
+  ) {
+  font-family: var(--mono);
+}
+.workspace :is(h1, h2, h3) {
+  font-family: var(--display);
+  letter-spacing: -0.035em;
+  line-height: 1.18;
+}
+.workspace .inner-page h1 {
+  font-size: var(--page);
+  letter-spacing: -0.045em;
+}
+.workspace .content h2 {
+  font-size: var(--section);
+}
+.workspace .content {
+  animation: none;
+}
+.workspace .content > .hero {
+  min-height: clamp(320px, 24vw, 385px);
+}
+.workspace .hero-copy {
+  max-width: 58%;
+  padding: 42px 0;
+}
+.workspace .hero-copy h1 {
+  max-width: none;
+  font-size: clamp(40px, 4vw, 56px);
+  letter-spacing: -0.05em;
+  line-height: 1.1;
+}
+.workspace .hero-copy p {
+  font-size: 17px;
+  max-width: 46ch;
+  margin: 14px 0 24px;
+}
+.workspace .hero-copy button {
+  font-size: 14px;
+  padding: 12px 16px;
+}
+.workspace .hero-copy .kicker {
+  flex-wrap: wrap;
+  line-height: 1.6;
+  letter-spacing: 0.05em;
+}
+.workspace .hero .orbit {
+  background: none;
+}
+.workspace .stats a {
+  padding: 18px 22px;
+}
+.workspace .stats div {
+  font-size: 14px;
+}
+.workspace .stats strong {
+  font-size: 31px;
+}
+.workspace .next-agenda {
+  margin: 28px 0;
+}
+.workspace .next-agenda .agenda {
+  background: none;
+  padding: 16px 0;
+  border: 0;
+}
+.workspace .next-agenda .agenda h2 {
+  font-size: 18px;
+}
+.workspace .save-notice {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: max-content;
+  max-width: 92%;
+  background: var(--surface);
+  padding: 9px 12px 9px 18px;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--accent);
+  box-shadow: 0 8px 30px #0002;
+  border-radius: 10px;
+  font-size: 14px;
+}
+.workspace .save-notice button {
+  border: 0;
+  background: none;
+  color: var(--accent);
+  padding: 7px;
+}
+.workspace .save-notice button:last-child {
+  color: var(--muted);
+  font-size: 20px;
+}
+.workspace[data-motion="on"] :is(.save-notice, .listing-preview[open]) {
+  animation: notice-in var(--duration) var(--ease);
+}
+@keyframes notice-in {
+  from {
+    opacity: 0;
+    translate: 0 calc(8px * var(--power));
+  }
+}
+.workspace .switcher {
+  display: flex;
+  gap: 3px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 4px;
+  flex-wrap: wrap;
+}
+.workspace .switcher button,
+.workspace .tracker-filters button {
+  padding: 9px 13px;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 13px;
+}
+.workspace
+  :is(.switcher, .tracker-filters)
+  button:is(:hover, [aria-pressed="true"]),
+.workspace .listings button[aria-pressed="true"] {
+  color: var(--accent);
+  background: var(--tint);
+}
+.workspace .tracker-top h1,
+.workspace .discover h1 {
+  margin: 0;
+}
+.workspace .tracker-filters {
+  gap: 6px;
+  margin: var(--space) 0;
+}
+.workspace .tracker-filters input {
+  width: min(255px, 100%);
+  margin-right: 10px;
+}
+.workspace .tracker-filters small {
+  margin-left: auto;
+}
+.workspace .kanban {
+  gap: 12px;
+  align-items: start;
+}
+.workspace .lane {
+  border: 0;
+  background: none;
+  padding: 0;
+  min-height: 140px;
+}
+.workspace .lane h3 {
+  font-size: 17px;
+  margin: 0 0 12px;
+  padding: 12px 6px;
+  border-top: 2px solid var(--line);
+  align-items: center;
+}
+.workspace .lane h3 small {
+  padding: 2px 9px;
+  border-radius: 12px;
+  background: var(--hover);
+  font: 13px var(--mono);
+}
+.workspace .lane article {
+  background: var(--surface);
+  padding: 16px;
+  transition:
+    border-color var(--duration),
+    background var(--duration);
+}
+.workspace .lane article.selected {
+  border-color: var(--accent);
+  box-shadow: inset 3px 0 var(--accent);
+}
+.workspace .lane article:hover,
+.workspace .lane[data-target="true"] {
+  background: var(--hover);
+}
+.workspace .lane article button {
+  font: 700 17px/1.3 var(--display);
+  color: var(--text);
+  margin-bottom: 6px;
+}
+.workspace .lane article button:hover,
+.workspace .lane .selected button {
+  color: var(--accent);
+}
+.workspace .lane article small {
+  font-size: 14px;
+}
+.workspace .lane article select {
+  font-size: 13px;
+  margin-top: 12px;
+}
+.workspace .lane article p {
+  font-size: 15px;
+  line-height: 1.4;
+}
+.workspace .tracking-tags strong {
+  display: block;
+  color: var(--accent);
+}
+.workspace .tracking-tags .late strong {
+  color: var(--bad);
+}
+.workspace .tracker-table .lane {
+  min-height: 0;
+}
+.workspace .tracker-table .lane:not(:has(article)) {
+  display: none;
+}
+.workspace .tracker-table article {
+  display: grid;
+  grid-template-columns: 2fr 1.2fr 1.5fr 1.5fr 1fr;
+  align-items: center;
+  gap: 16px;
+  border-radius: 6px;
+}
+.workspace .tracker-table article :is(select, button, p) {
+  margin: 0;
+}
+.workspace .schedule {
+  margin-bottom: var(--space);
+}
+.workspace .month-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 1px;
+  background: var(--line);
+  margin: 16px 0;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.month-grid > * {
+  padding: 9px;
+  background: var(--surface);
+}
+.month-grid > div {
+  min-height: 94px;
+}
+.month-grid time {
+  font-size: 13px;
+}
+.month-grid [aria-current="date"] time {
+  color: var(--accent);
+  font-weight: bold;
+}
+.month-grid button {
+  display: block;
+  width: 100%;
+  font: 600 14px/1.4 var(--body);
+  text-align: left;
+  padding: 7px;
+  margin-top: 6px;
+  background: var(--tint);
+}
+.month-grid button small {
+  display: block;
+  color: var(--accent);
+}
+#tracking-detail {
+  scroll-margin-top: 95px;
+}
+.workspace .vacancy-work {
+  grid-template-columns: minmax(270px, 30%) minmax(0, 1fr);
+  gap: var(--space);
+  align-items: start;
+}
+.workspace .role-list,
+#filter-panel {
+  position: sticky;
+  top: 94px;
+  min-width: 0;
+}
+.workspace .role-list {
+  max-height: calc(100dvh - 112px);
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.workspace .role-list h2 {
+  font-size: 19px;
+}
+.workspace .role-list input {
+  width: 100%;
+  margin: 14px 0;
+}
+.workspace .role-list button {
+  width: 100%;
+  justify-content: space-between;
+  padding: 17px 14px;
+  text-align: left;
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  font: 16px/1.35 var(--body);
+}
+.workspace .role-list button:is(:hover, [aria-pressed="true"]) {
+  background: var(--tint);
+  border-radius: 8px;
+}
+.workspace .role-list button[aria-pressed="true"] {
+  box-shadow: inset 3px 0 var(--accent);
+}
+.workspace .role-list small {
+  display: block;
+  font-size: 14px;
+  margin-top: 4px;
+}
+.role-detail {
+  min-width: 0;
+}
+.role-detail .panel {
+  margin-bottom: 18px;
+}
+.role-detail .actions {
+  gap: 16px;
+}
+.role-detail summary {
+  padding: 14px 0;
+}
+.workspace .browse-roles,
+.workspace .filter-toggle {
+  display: none;
+}
+.workspace .finder .controls {
+  position: static;
+}
+.workspace .listing .pay {
+  font-weight: bold;
+  color: var(--accent);
+}
+.workspace .listing .undisclosed {
+  color: var(--muted);
+  font-size: 14px;
+}
+.workspace .listing h2 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 22px;
+}
+.company-mark {
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--base);
+  height: 39px;
+  width: 39px;
+  flex: none;
+  font: 500 15px var(--mono);
+  color: var(--muted);
+}
+.workspace .finder .listing p {
+  font: 16px/1.55 var(--body);
+  max-width: 74ch;
+}
+.workspace .finder .listing .tag {
+  font: 12px var(--mono);
+  background: var(--base);
+}
+.workspace .finder .listing[data-saved="true"] {
+  border-left-color: var(--accent);
+}
+.workspace .finder[data-compact="true"] .listing {
+  padding: 14px 18px;
+  margin-bottom: 8px;
+}
+.workspace .finder[data-compact="true"] .listing h2 {
+  font-size: 18px;
+  margin: 6px 0;
+}
+.workspace .finder[data-compact="true"] .listing > p,
+.workspace .finder[data-compact="true"] .company-mark {
+  display: none;
+}
+.workspace .finder .listing > .row:last-child {
+  margin-top: 14px;
+}
+.workspace .finder .listing > .row:last-child > .row {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.workspace .listing-preview {
+  width: min(580px, 96%);
+  max-height: 94dvh;
+  margin: auto 0 auto auto;
+  border: 1px solid var(--line);
+  border-radius: 16px 0 0 16px;
+  padding: var(--space);
+  background: var(--surface);
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+.workspace .listing-preview p {
+  white-space: pre-wrap;
+  margin: 18px 0;
+}
+.workspace .listing-preview h2 {
+  margin: 20px 0;
+}
+.listing-preview::backdrop {
+  background: #0007;
+}
+body:has(.listing-preview[open]) {
+  overflow: hidden;
+}
+@media (max-width: 850px) {
+  .workspace .content > .hero {
+    min-height: 0;
+  }
+  .workspace .hero-copy {
+    max-width: 100%;
+    padding: 0;
+  }
+  .workspace .hero-copy h1 {
+    font-size: clamp(31px, 8.2vw, 44px);
+  }
+  .workspace .hero-copy p {
+    font-size: 16px;
+  }
+  .workspace .stats a {
+    padding: 14px;
+  }
+  .workspace .stats div {
+    font-size: 13px;
+    gap: 7px;
+  }
+  .workspace .finder {
+    margin-top: 10px;
+  }
+  .workspace .filter-toggle,
+  .workspace .browse-roles {
+    display: flex;
+    margin: 14px 0;
+  }
+  #filter-panel,
+  .workspace .role-list {
+    position: static;
+    max-height: none;
+  }
+  .workspace .vacancy-work {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .workspace .vacancy-work[data-browse="false"] .role-list,
+  .workspace .vacancy-work[data-browse="true"] .role-detail,
+  .finder[data-open="false"] #filter-panel {
+    display: none;
+  }
+  .workspace .tracker-table article {
+    display: block;
+  }
+  .workspace .tracker-table article select {
+    margin-top: 12px;
+  }
+  .workspace .tracker-filters input {
+    width: 100%;
+    margin: 0 0 8px;
+  }
+  .workspace .switcher button,
+  .workspace .tracker-filters button {
+    padding: 9px;
+  }
+  .workspace .month-grid {
+    display: block;
+  }
+  .month-grid > small,
+  .month-grid > div:not(:has(button)) {
+    display: none;
+  }
+  .month-grid time {
+    font-size: 0;
+  }
+  .month-grid time:after {
+    content: attr(datetime);
+    font-size: 14px;
+  }
+  .workspace .kanban .lane {
+    min-height: 0;
+  }
+  .workspace .kanban .lane:not(:has(article)) {
+    display: none;
+  }
+}
+@media (max-width: 560px) {
+  .workspace .kanban {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .workspace .finder .listing h2 {
+    font-size: 20px;
+  }
+  .workspace .listing-preview {
+    border-radius: 12px;
+    margin: auto;
+  }
+  .workspace .switcher button svg {
+    display: none;
+  }
+  .workspace .listing > .row:last-child > .row:empty {
+    display: none;
+  }
+}
+.workspace .drop-here {
+  display: grid;
+  place-items: center;
+  min-height: 108px;
+  border: 1px dashed var(--line);
+  border-radius: 10px;
+  color: var(--muted);
+  font: 13px var(--mono);
+}
+.workspace .lane[data-target="true"] .drop-here {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.workspace .lane[data-target="true"] {
+  border-radius: 10px;
+}
+.workspace .role-detail summary {
+  padding: 6px 0;
+}
+.workspace .role-detail .actions {
+  margin: 16px 0;
+}
+.workspace .kanban .lane {
+  align-self: stretch;
+}
+@media (max-width: 850px) {
+  .workspace .filter-toggle {
+    width: 100%;
+    justify-content: flex-start;
+    margin-bottom: 0;
+  }
+  .workspace .filter-toggle svg:last-child {
+    margin-left: auto;
+    transition: rotate var(--duration);
+  }
+  .workspace .filter-toggle[aria-expanded="true"] svg:last-child {
+    rotate: 180deg;
+  }
+  .workspace .filter-top strong {
+    display: none;
+  }
+  .workspace .filter-top {
+    justify-content: flex-end;
+    padding: 6px 0;
+  }
+  .workspace[data-motion="on"] .finder[data-open="true"] #filter-panel {
+    animation: notice-in var(--duration) var(--ease);
+  }
+  .workspace .tracker-table article button {
+    display: block;
+  }
+}

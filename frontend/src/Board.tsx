@@ -1,8 +1,11 @@
-import { useText } from "./i18n";
+import { useText, locale, Language } from "./i18n";
 import { Link, useLocation } from "react-router-dom";
-import { useState } from "react";
+import { useState, useContext, useEffect } from "react";
 import {
   ArrowUpRight,
+  Columns3,
+  List,
+  ChevronLeft,
   Plus,
   Terminal,
   Bookmark,
@@ -123,6 +126,9 @@ export function Dashboard({
 
   const jobs = state.jobs,
     skills = gaps(jobs);
+  const lesson = state.learning_plan?.find(
+    (item) => (state.practice[item.topic]?.checks?.length ?? 0) < 3,
+  );
   const due = jobs.filter(
     (j) => j.reminder && j.reminder <= today() && j.stage !== "Closed",
   );
@@ -141,7 +147,8 @@ export function Dashboard({
         <Orbit light={light} />
         <div className="hero-copy">
           <div className="kicker">
-            <span className="led" /> {t("PERSONAL WORKSPACE")}{" "}
+            <span className="led" />{" "}
+            {state.profile?.name?.trim() || t("PERSONAL WORKSPACE")}{" "}
             {state.profile?.role && (
               <>
                 <i>/</i>
@@ -173,7 +180,6 @@ export function Dashboard({
           </div>
         </div>
       </section>
-      {briefing}
       <div className="stats">
         {stages.slice(0, 4).map((stage, i) => {
           const Icon = icons[i];
@@ -197,35 +203,54 @@ export function Dashboard({
           );
         })}
       </div>
-      {due.map((j) => (
-        <button
-          key={j.id}
-          className="reminder"
-          onClick={() => run("select", { job: j.id }, "/applications")}
-        >
-          <CalendarDays /> {t("Follow up ·")} {j.vacancy.title} · {j.reminder}
-        </button>
-      ))}
-      {upcoming.length > 0 && (
-        <section className="panel agenda">
-          <h2>
-            <CalendarDays />
-            {t("Upcoming interviews")}
-          </h2>
-          {upcoming.map(({ j, date }) => (
+      {briefing}
+      {(lesson || due.length > 0 || upcoming.length > 0) && (
+        <section className="next-agenda">
+          <h2>{t("Up next")}</h2>
+          {lesson && (
+            <Link
+              className="row actions"
+              to={"/learning?station=" + encodeURIComponent(lesson.topic)}
+            >
+              {t("Learning plan")} · {lesson.topic}{" "}
+              <small>
+                {state.practice[lesson.topic]?.checks?.length ?? 0}/3
+              </small>
+              <ChevronRight />
+            </Link>
+          )}
+          {due.map((j) => (
             <button
               key={j.id}
-              className="jobrow"
+              className="reminder"
               onClick={() => run("select", { job: j.id }, "/applications")}
             >
-              <div>
-                <b>{j.vacancy.title}</b>
-                <small>{j.vacancy.company}</small>
-              </div>
-              <time dateTime={date}>{date}</time>
-              <ChevronRight />
+              <CalendarDays /> {t("Follow up ·")} {j.vacancy.title} ·{" "}
+              {j.reminder}
             </button>
           ))}
+          {upcoming.length > 0 && (
+            <section className="panel agenda">
+              <h2>
+                <CalendarDays />
+                {t("Upcoming interviews")}
+              </h2>
+              {upcoming.map(({ j, date }) => (
+                <button
+                  key={j.id}
+                  className="jobrow"
+                  onClick={() => run("select", { job: j.id }, "/applications")}
+                >
+                  <div>
+                    <b>{j.vacancy.title}</b>
+                    <small>{j.vacancy.company}</small>
+                  </div>
+                  <time dateTime={date}>{date}</time>
+                  <ChevronRight />
+                </button>
+              ))}
+            </section>
+          )}
         </section>
       )}
       {suggestions}
@@ -333,6 +358,22 @@ export function Vacancies({
   const t = useText();
 
   const sorted = ranked(state.jobs);
+  const [query, search] = useState("");
+  const [browse, setBrowse] = useState(false);
+  useEffect(() => setBrowse(false), [job?.id]);
+  const matches = [
+    ...sorted,
+    ...state.jobs.filter((j) => !j.report?.items.length),
+  ].filter((j) =>
+    [
+      j.vacancy.title,
+      j.vacancy.company,
+      ...(j.vacancy.requirements ?? []).map((r) => r.skill),
+    ]
+      .join(" ")
+      .toLowerCase()
+      .includes(query.trim().toLowerCase()),
+  );
   return (
     <>
       <div className="row spread">
@@ -354,94 +395,138 @@ export function Vacancies({
       {!job ? (
         <Empty />
       ) : (
-        <div className="grid">
-          <section className="panel">
+        <div className="grid vacancy-work" data-browse={browse}>
+          <aside className="role-list">
             <div className="row spread">
-              <h2>{job.vacancy.title}</h2>
-              <Score job={job} />
+              <h2>{t("Saved roles")}</h2>
+              <small>
+                {matches.length} / {state.jobs.length}
+              </small>
             </div>
-            <p>
-              {job.vacancy.company} · {job.vacancy.extraction} ·{" "}
-              {job.vacancy.requirements.length} {t("requirements")}
-            </p>
-            <details>
-              <summary>{t("Original description")}</summary>
-              <pre>{job.vacancy.text}</pre>
-              {job.vacancy.url && (
-                <a href={job.vacancy.url} target="_blank" rel="noreferrer">
-                  {t("Open source")}
-                </a>
-              )}
-            </details>
-            <div className="row actions">
-              <button className="primary" onClick={match}>
-                <ScanLine />
-                {job.report ? t("Recheck") : t("Check match")}
-              </button>
-              <Link to="/documents">
-                <FileText />
-                {t("Documents")}
-              </Link>
-              <Hint path="/vacancies" step={2} />
-              <Link to="/learning">{t("Learning plan")}</Link>
-            </div>
-            {!job.vacancy.requirements.length && (
-              <p>
-                {t(
-                  "No requirements extracted. Check LM Studio and try loading the full description.",
-                )}
-              </p>
-            )}
-            {(job.report?.items || job.vacancy.requirements).map((i) => (
-              <details key={i.skill}>
-                <summary>
-                  <span className={i.verdict}>{t(i.verdict || i.kind)}</span>{" "}
-                  {i.skill}
-                </summary>
-                <p>
-                  {t(i.kind)} · {i.reason}
-                </p>
-                {i.evidence}
-                <small>{i.source}</small>
-              </details>
-            ))}
-          </section>
-          <section className="panel">
-            <h2>
-              <GitCompareArrows id="compare" />
-              {t("Compare fit")}
-            </h2>
-            <p>
-              {t(
-                "Ranked by match score. Required skills carry twice the weight of optional skills.",
-              )}
-            </p>
-            {!sorted.length && (
-              <p>{t("Check a vacancy to start your comparison.")}</p>
-            )}
-            {sorted.map((j, i) => (
+            <input
+              type="search"
+              aria-label={t("Search saved roles")}
+              placeholder={t("Search saved roles")}
+              value={query}
+              onChange={(e) => search(e.target.value)}
+            />
+            {!matches.length && <p>{t("No results")}</p>}
+            {matches.map((j) => (
               <button
-                className="jobrow"
                 key={j.id}
-                onClick={() => run("select", { job: j.id })}
+                aria-pressed={j.id === job.id}
+                onClick={async () => {
+                  if (j.id === job.id || (await run("select", { job: j.id })))
+                    setBrowse(false);
+                }}
               >
-                <small>#{i + 1}</small>
-                <div>
+                <span>
                   <b>{j.vacancy.title}</b>
                   <small>
-                    {t("Required gaps ·")}{" "}
-                    {j
-                      .report!.items.filter(
-                        (r) => r.kind === "must" && r.verdict !== "match",
-                      )
-                      .map((r) => r.skill)
-                      .join(", ") || t("None")}
+                    {[j.vacancy.company, t(j.stage)]
+                      .filter(Boolean)
+                      .join(" · ")}
                   </small>
-                </div>
+                </span>
                 <Score job={j} />
               </button>
             ))}
-          </section>
+          </aside>
+          <div className="role-detail">
+            <button className="browse-roles" onClick={() => setBrowse(true)}>
+              <ChevronLeft />
+              {t("Saved roles")}
+            </button>
+            <section className="panel" key={job.id}>
+              <div className="row spread">
+                <h2>{job.vacancy.title}</h2>
+                <Score job={job} />
+              </div>
+              <p>
+                {job.vacancy.company && job.vacancy.company + " · "}
+                {job.vacancy.extraction} · {job.vacancy.requirements.length}{" "}
+                {t("requirements")}
+              </p>
+              <details>
+                <summary>{t("Original description")}</summary>
+                <pre>{job.vacancy.text}</pre>
+                {job.vacancy.url && (
+                  <a href={job.vacancy.url} target="_blank" rel="noreferrer">
+                    {t("Open source")}
+                  </a>
+                )}
+              </details>
+              <div className="row actions">
+                <button className="primary" onClick={match}>
+                  <ScanLine />
+                  {job.report ? t("Recheck") : t("Check match")}
+                </button>
+                <Link to="/documents">
+                  <FileText />
+                  {t("Documents")}
+                </Link>
+                <Hint path="/vacancies" step={2} />
+                <Link to="/interview">{t("Mock interview")}</Link>
+                <Link to="/learning">{t("Learning plan")}</Link>
+              </div>
+              {!job.vacancy.requirements.length && (
+                <p>
+                  {t(
+                    "No requirements extracted. Check LM Studio and try loading the full description.",
+                  )}
+                </p>
+              )}
+              {(job.report?.items || job.vacancy.requirements).map((i) => (
+                <details key={i.skill}>
+                  <summary>
+                    <span className={i.verdict}>{t(i.verdict || i.kind)}</span>{" "}
+                    {i.skill}
+                  </summary>
+                  <p>
+                    {t(i.kind)} · {i.reason}
+                  </p>
+                  {i.evidence}
+                  <small>{i.source}</small>
+                </details>
+              ))}
+            </section>
+            <section className="panel">
+              <h2>
+                <GitCompareArrows id="compare" />
+                {t("Compare fit")}
+              </h2>
+              <p>
+                {t(
+                  "Ranked by match score. Required skills carry twice the weight of optional skills.",
+                )}
+              </p>
+              {!sorted.length && (
+                <p>{t("Check a vacancy to start your comparison.")}</p>
+              )}
+              {sorted.map((j, i) => (
+                <button
+                  className="jobrow"
+                  key={j.id}
+                  onClick={() => run("select", { job: j.id })}
+                >
+                  <small>#{i + 1}</small>
+                  <div>
+                    <b>{j.vacancy.title}</b>
+                    <small>
+                      {t("Required gaps ·")}{" "}
+                      {j
+                        .report!.items.filter(
+                          (r) => r.kind === "must" && r.verdict !== "match",
+                        )
+                        .map((r) => r.skill)
+                        .join(", ") || t("None")}
+                    </small>
+                  </div>
+                  <Score job={j} />
+                </button>
+              ))}
+            </section>
+          </div>
         </div>
       )}
     </>
@@ -550,6 +635,8 @@ export function Applications(props: Props) {
 
   const { state, job, run } = props;
   const [query, search] = useState("");
+  const [view, setView] = useState("Board");
+  const [target, drag] = useState("");
   const searchParams = useLocation().search;
   const [filter, select] = useState(
     new URLSearchParams(searchParams).get("filter") || "",
@@ -584,10 +671,29 @@ export function Applications(props: Props) {
   }));
   return (
     <>
-      <h1>{t("Applications")}</h1>
+      <div className="row spread tracker-top">
+        <h1>{t("Applications")}</h1>
+        {job && (
+          <div className="switcher">
+            {["Board", "Table", "Calendar"].map((label, i) => {
+              const Icon = [Columns3, List, CalendarDays][i];
+              return (
+                <button
+                  key={label}
+                  aria-pressed={view === label}
+                  onClick={() => setView(label)}
+                >
+                  <Icon />
+                  {t(label)}
+                </button>
+              );
+            })}
+          </div>
+        )}
+      </div>
       {job ? (
         <>
-          <div className="row actions">
+          <div className="row actions tracker-filters">
             <input
               placeholder={t("Search applications")}
               aria-label={t("Search applications")}
@@ -613,71 +719,101 @@ export function Applications(props: Props) {
               {visible.length} / {state.jobs.length}
             </small>
           </div>
-          <div className="kanban">
-            {stages.map((stage) => (
-              <section
-                className="lane"
-                key={stage}
-                onDragOver={(e) => e.preventDefault()}
-                onDrop={(e) => {
-                  const id = e.dataTransfer.getData("text");
-                  if (id) run("update", { job: id, stage });
-                }}
-              >
-                <h3>
-                  {t(stage)}{" "}
-                  <small>{data.find((d) => d.stage === stage)?.count}</small>
-                </h3>
-                {visible
-                  .filter((j) => j.stage === stage)
-                  .map((j) => (
-                    <article
-                      className={job.id === j.id ? "selected" : ""}
-                      key={j.id}
-                      draggable
-                      onDragStart={(e) => e.dataTransfer.setData("text", j.id)}
-                    >
-                      <button onClick={() => run("select", { job: j.id })}>
-                        {j.vacancy.title}
-                      </button>
-                      <small>
-                        {j.vacancy.company} <Score job={j} />
-                      </small>
-                      {j.tracking?.priority === "High" && (
-                        <small className="priority">
-                          ↑ {t("High priority")}
-                        </small>
-                      )}
-                      {j.tracking?.next_step && <p>{j.tracking.next_step}</p>}
-                      {j.tracking?.interview_date && (
-                        <small>
-                          {t("Interview")} · {j.tracking.interview_date}
-                        </small>
-                      )}
-                      {j.reminder && (
-                        <small>
-                          {t("Follow-up reminder")} · {j.reminder}
-                        </small>
-                      )}
-                      <select
-                        aria-label={t("Stage for") + " " + j.vacancy.title}
-                        value={stage}
-                        onChange={(e) =>
-                          run("update", { job: j.id, stage: e.target.value })
+          {!visible.length ? (
+            <p role="status">{t("No results")}</p>
+          ) : view === "Calendar" ? (
+            <Schedule jobs={visible} run={run} />
+          ) : (
+            <div
+              className={view === "Board" ? "kanban" : "tracker-table"}
+              onDragEnd={() => drag("")}
+            >
+              {stages.map((stage) => (
+                <section
+                  className="lane"
+                  data-target={target === stage}
+                  key={stage}
+                  onDragOver={(e) => {
+                    e.preventDefault();
+                    drag(stage);
+                  }}
+                  onDrop={(e) => {
+                    drag("");
+                    const id = e.dataTransfer.getData("text");
+                    if (id) run("update", { job: id, stage });
+                  }}
+                >
+                  <h3>
+                    {t(stage)}{" "}
+                    <small>{data.find((d) => d.stage === stage)?.count}</small>
+                  </h3>
+                  {!visible.some((j) => j.stage === stage) && (
+                    <div className="drop-here">{t("Drop here")}</div>
+                  )}
+                  {visible
+                    .filter((j) => j.stage === stage)
+                    .map((j) => (
+                      <article
+                        className={job.id === j.id ? "selected" : ""}
+                        key={j.id}
+                        draggable
+                        onDragStart={(e) =>
+                          e.dataTransfer.setData("text", j.id)
                         }
                       >
-                        {stages.map((s) => (
-                          <option key={s} value={s}>
-                            {t(s)}
-                          </option>
-                        ))}
-                      </select>
-                    </article>
-                  ))}
-              </section>
-            ))}
-          </div>
-          <div className="grid">
+                        <button onClick={() => openTracking(run, j.id)}>
+                          {j.vacancy.title}
+                        </button>
+                        <small>
+                          {j.vacancy.company} <Score job={j} />
+                        </small>
+                        <div className="tracking-tags">
+                          {j.tracking?.priority === "High" && (
+                            <small className="priority">
+                              ↑ {t("High priority")}
+                            </small>
+                          )}
+
+                          {j.tracking?.interview_date && (
+                            <Deadline
+                              label="Interview"
+                              date={j.tracking.interview_date}
+                              active={stage !== "Closed"}
+                            />
+                          )}
+                          {j.reminder && (
+                            <Deadline
+                              label="Follow-up reminder"
+                              date={j.reminder}
+                              active={stage !== "Closed"}
+                            />
+                          )}
+                        </div>
+                        <div>
+                          {j.tracking?.next_step && (
+                            <p>{j.tracking.next_step}</p>
+                          )}
+                        </div>
+                        <select
+                          aria-label={t("Stage for") + " " + j.vacancy.title}
+                          value={stage}
+                          onChange={(e) =>
+                            run("update", { job: j.id, stage: e.target.value })
+                          }
+                        >
+                          {stages.map((s) => (
+                            <option key={s} value={s}>
+                              {t(s)}
+                            </option>
+                          ))}
+                        </select>
+                      </article>
+                    ))}
+                </section>
+              ))}
+            </div>
+          )}
+          <div className="grid" id="tracking-detail" tabIndex={-1}>
             <Notes {...props} job={job} key={job.id} />
             <div className="panel">
               <h2>{t("Stage distribution")}</h2>
@@ -693,5 +829,123 @@ export function Applications(props: Props) {
         <Empty />
       )}
     </>
+  );
+}
+function Deadline({
+  label,
+  date,
+  active,
+}: {
+  label: string;
+  date: string;
+  active: boolean;
+}) {
+  const t = useText();
+  const language = locale(useContext(Language));
+  const days = (Date.parse(date) - Date.parse(today())) / 86400000;
+  return (
+    <small
+      className={
+        active && days < 0 && label === "Follow-up reminder" ? "late" : ""
+      }
+    >
+      {t(label)} · <time dateTime={date}>{date}</time>
+      {active && (
+        <strong>
+          {days < 0 && label === "Follow-up reminder"
+            ? t("Overdue") + " · "
+            : ""}
+          {new Intl.RelativeTimeFormat(language, { numeric: "auto" }).format(
+            days,
+            "day",
+          )}
+        </strong>
+      )}
+    </small>
+  );
+}
+
+async function openTracking(run: Props["run"], id: string) {
+  if (await run("select", { job: id }))
+    document.getElementById("tracking-detail")?.focus();
+}
+
+function Schedule({ jobs, run }: { jobs: Job[]; run: Props["run"] }) {
+  const t = useText(),
+    language = locale(useContext(Language));
+  const [month, set] = useState(() => new Date());
+  const year = month.getFullYear(),
+    m = month.getMonth();
+  const start = (new Date(year, m, 1).getDay() + 6) % 7;
+  const length = new Date(year, m + 1, 0).getDate();
+  const events = jobs
+    .filter((j) => j.stage !== "Closed")
+    .flatMap((j) => [
+      { job: j, label: "Interview", date: j.tracking?.interview_date },
+      { job: j, label: "Follow-up reminder", date: j.reminder },
+    ])
+    .filter((event) =>
+      event.date?.startsWith(
+        new Date(year, m, 1).toLocaleDateString("sv-SE").slice(0, 7),
+      ),
+    );
+  return (
+    <section className="schedule">
+      <div className="row spread">
+        <h2>
+          {month.toLocaleDateString(language, {
+            month: "long",
+            year: "numeric",
+          })}
+        </h2>
+        <div className="row">
+          <button
+            aria-label={t("Previous month")}
+            onClick={() => set(new Date(year, m - 1, 1))}
+          >
+            <ChevronLeft />
+          </button>
+          <button onClick={() => set(new Date())}>{t("Today")}</button>
+          <button
+            aria-label={t("Next month")}
+            onClick={() => set(new Date(year, m + 1, 1))}
+          >
+            <ChevronRight />
+          </button>
+        </div>
+      </div>
+      {!events.length && <p>{t("No interviews or reminders this month.")}</p>}
+      <div className="month-grid">
+        {Array.from({ length: 7 }, (_, i) => (
+          <small key={i}>
+            {new Date(2024, 0, i + 1).toLocaleDateString(language, {
+              weekday: "short",
+            })}
+          </small>
+        ))}
+        {Array.from({ length }, (_, i) => {
+          const date = new Date(year, m, i + 1).toLocaleDateString("sv-SE");
+          const items = events.filter((e) => e.date === date);
+          return (
+            <div
+              key={date}
+              style={i === 0 ? { gridColumnStart: start + 1 } : undefined}
+              aria-current={date === today() ? "date" : undefined}
+            >
+              <time dateTime={date}>{i + 1}</time>
+              {items.map(({ job, label }) => (
+                <button
+                  key={job.id + label}
+                  onClick={() => openTracking(run, job.id)}
+                >
+                  <small>{t(label)}</small>
+                  {job.vacancy.title}
+                </button>
+              ))}
+            </div>
+          );
+        })}
+      </div>
+    </section>
   );
 }

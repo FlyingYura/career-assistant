@@ -14,6 +14,9 @@ import "@fontsource/ibm-plex-mono/cyrillic-700.css";
 import "./styles.css";
 import "./experience.css";
 import "./navigation.css";
+import "@fontsource/space-grotesk/latin-700.css";
+import "@fontsource/space-grotesk/latin-ext-700.css";
+import "./design.css";
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>

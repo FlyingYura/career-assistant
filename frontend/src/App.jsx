@@ -268,7 +268,7 @@ export default function App({ user, logout, GithubLink }) {
   useEffect(() => {
     const handler = (e) => {
       if (
-        document.querySelector(".tour-card[open]") ||
+        document.querySelector(".tour-card[open], .listing-preview[open]") ||
         (window.location.hash.startsWith("#/start") && e.key !== "Escape")
       )
         return;
@@ -419,8 +419,16 @@ export default function App({ user, logout, GithubLink }) {
     [busy, sessionId, refreshStatus, thread],
   );
 
+  const [notice, notify] = useState(null);
+  useEffect(() => {
+    if (!notice) return;
+    const timer = setTimeout(() => notify(null), notice.undo ? 10000 : 3500);
+    return () => clearTimeout(timer);
+  }, [notice]);
+
   async function perform(fn) {
     if (busy) return false;
+    notify(null);
     setBusy(true);
     fail("");
     try {
@@ -441,6 +449,20 @@ export default function App({ user, logout, GithubLink }) {
         ...data,
       });
       setAppState(state);
+      if (action === "update") {
+        const old = appState.jobs.find((j) => j.id === data.job);
+        if (old && data.stage && old.stage !== data.stage) {
+          notify({
+            text: old.vacancy.title + " → " + t(data.stage),
+            undo: {
+              job: old.id,
+              stage: old.stage,
+              applied: old.applied || null,
+            },
+          });
+        } else notify({ text: t("Changes saved") });
+      } else if (["preferences", "profile", "confirm"].includes(action))
+        notify({ text: t("Changes saved") });
       if (["sync", "confirm"].includes(action)) refreshKb();
       if (["reset", "chat_open", "accept", "cancel_flow"].includes(action))
         restoreMessages(state);
@@ -565,6 +587,7 @@ export default function App({ user, logout, GithubLink }) {
       }
       setSource("");
       open("");
+      notify({ text: t("Changes saved") });
       navigate("/vacancies");
     });
   };
@@ -576,6 +599,7 @@ export default function App({ user, logout, GithubLink }) {
           className={"shell workspace " + (light ? "light" : "")}
           data-motion={power > 0 ? "on" : "off"}
           data-contrast={prefs.contrast}
+          data-mono={prefs.mono}
           style={{ "--accent": color, "--power": power }}
         >
           <a
@@ -771,6 +795,7 @@ export default function App({ user, logout, GithubLink }) {
                             if (result.failures?.length)
                               throw new Error(result.failures[0].error);
                             setAppState(result);
+                            notify({ text: t("Vacancy saved") });
                           })
                         }
                       />
@@ -1044,6 +1069,32 @@ export default function App({ user, logout, GithubLink }) {
                 <LoaderCircle /> {t("Working…")}
               </div>
             )}
+          {notice && !busy && !error && (
+            <div className="save-notice" role="status">
+              <span>✓ {notice.text}</span>
+              {notice.undo && (
+                <button
+                  onClick={() =>
+                    perform(async () => {
+                      setAppState(
+                        await api.command({
+                          session_id: sessionId,
+                          action: "update",
+                          ...notice.undo,
+                        }),
+                      );
+                      notify({ text: t("Changes saved") });
+                    })
+                  }
+                >
+                  {t("Undo")}
+                </button>
+              )}
+              <button aria-label={t("Dismiss")} onClick={() => notify(null)}>
+                ×
+              </button>
+            </div>
+          )}
           {(error || initial.error) && (
             <div className="error" role="alert">
               {error || t("Cannot reach the API. Start the backend and retry.")}

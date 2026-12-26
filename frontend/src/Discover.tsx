@@ -1,7 +1,17 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useLocation } from "react-router-dom";
-import { Bookmark, Check, Radar, RefreshCw, ArrowUpRight } from "lucide-react";
+import {
+  SlidersHorizontal,
+  ChevronDown,
+  List,
+  X,
+  Bookmark,
+  Check,
+  Radar,
+  RefreshCw,
+  ArrowUpRight,
+} from "lucide-react";
 import { discover, discoverCategories } from "./api";
 import { useText } from "./i18n";
 import { Hint } from "./Hint";
@@ -112,6 +122,16 @@ export default function Discover({
     profileCity ? { ...filters, city: "" } : filters,
     savedUrls,
   );
+  const [compact, setCompact] = useState(false);
+  const [filtersOpen, setOpen] = useState(true);
+  const [preview, show] = useState<Listing | null>(null);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const selected = state.jobs.find(
+    (x) => preview && canonical(x.vacancy.url) === canonical(preview.url),
+  );
+  useEffect(() => {
+    if (preview) dialog.current?.showModal();
+  }, [preview]);
   const emptyProfile = portfolio && data?.feeds.length === 0;
   return (
     <section className="discover">
@@ -138,19 +158,32 @@ export default function Discover({
           <Hint path="/discover" />
         </div>
       </div>
-      <div className="finder">
-        <FilterPanel
-          filters={filters}
-          profileCity={profileCity}
-          set={set}
-          portfolio={portfolio}
-          category={category}
-          choose={portfolio ? setPortfolioCategory : setManualCategory}
-          categories={categories ?? data?.categories ?? [category || "AI/ML"]}
-          jobs={data?.jobs ?? []}
-          total={jobs.length}
-        />
-        <div className="listings" id="results">
+      <button
+        className="filter-toggle"
+        aria-expanded={filtersOpen}
+        aria-controls="filter-panel"
+        onClick={() => setOpen(!filtersOpen)}
+      >
+        <SlidersHorizontal />
+        {t("Filters")} · {jobs.length}
+        <ChevronDown />
+      </button>
+      <div className="finder" data-compact={compact} data-open={filtersOpen}>
+        <div id="filter-panel">
+          <FilterPanel
+            filters={filters}
+            profileCity={profileCity}
+            set={set}
+            portfolio={portfolio}
+            category={category}
+            choose={portfolio ? setPortfolioCategory : setManualCategory}
+            categories={categories ?? data?.categories ?? [category || "AI/ML"]}
+            jobs={data?.jobs ?? []}
+            total={jobs.length}
+            onResults={() => setOpen(false)}
+          />
+        </div>
+        <div className="listings" id="results" tabIndex={-1}>
           <div className="row spread">
             <strong aria-live="polite">
               {isFetching
@@ -161,10 +194,19 @@ export default function Discover({
                   " " +
                   t("Vacancies")}
             </strong>
-            <button disabled={isFetching} onClick={() => refetch()}>
-              <RefreshCw size={15} />
-              {t("Refresh")}
-            </button>
+            <div className="row">
+              <button
+                aria-pressed={compact}
+                onClick={() => setCompact(!compact)}
+              >
+                <List />
+                {t("Compact view")}
+              </button>
+              <button disabled={isFetching} onClick={() => refetch()}>
+                <RefreshCw size={15} />
+                {t("Refresh")}
+              </button>
+            </div>
           </div>
           <small>{t("Recent listings · refreshed every 5 minutes")}</small>
           {profileCity && (
@@ -228,14 +270,25 @@ export default function Discover({
               (x) => canonical(x.vacancy.url) === canonical(j.url),
             );
             return (
-              <article className="panel listing" key={j.url}>
+              <article
+                className="panel listing"
+                key={j.url}
+                data-saved={!!saved}
+              >
                 <div className="row spread">
                   <small>
                     <b>{j.source}</b> / {j.date}
                   </small>
-                  <span>{j.salary || t("Salary undisclosed")}</span>
+                  <span className={j.salary ? "pay" : "undisclosed"}>
+                    {j.salary || t("Salary undisclosed")}
+                  </span>
                 </div>
                 <h2>
+                  {j.company && (
+                    <span className="company-mark" aria-hidden="true">
+                      {j.company.trim().slice(0, 2).toUpperCase()}
+                    </span>
+                  )}
                   <a target="_blank" rel="noreferrer" href={j.url}>
                     {j.title} <ArrowUpRight size={18} />
                   </a>
@@ -290,31 +343,128 @@ export default function Discover({
                 )}
                 <div className="row spread">
                   <div className="row">
-                    {j.matches.map((skill) => (
+                    {skills(j).map((skill) => (
                       <span className="tag" key={skill}>
                         {skill}
                       </span>
                     ))}
                   </div>
-                  <button
-                    data-command={"listing-" + j.url}
-                    data-title={j.title + " · " + j.company}
-                    disabled={busy}
-                    onClick={() =>
-                      saved
-                        ? run("select", { job: saved.id }, "/vacancies")
-                        : save(j.url)
-                    }
-                  >
-                    {saved ? <Check size={16} /> : <Bookmark size={16} />}
-                    {t(saved ? "View saved" : "Save vacancy")}
-                  </button>
+                  <div className="row">
+                    <button onClick={() => show(j)}>{t("Preview")}</button>
+                    <button
+                      data-command={"listing-" + j.url}
+                      data-title={j.title + " · " + j.company}
+                      disabled={busy}
+                      onClick={() =>
+                        saved
+                          ? run("select", { job: saved.id }, "/vacancies")
+                          : save(j.url)
+                      }
+                    >
+                      {saved ? <Check size={16} /> : <Bookmark size={16} />}
+                      {t(saved ? "View saved" : "Save vacancy")}
+                    </button>
+                  </div>
                 </div>
               </article>
             );
           })}
         </div>
       </div>
+      <dialog
+        ref={dialog}
+        className="listing-preview"
+        aria-labelledby="preview-title"
+        onClose={() => show(null)}
+      >
+        {preview && (
+          <>
+            <div className="row spread">
+              <small>
+                {preview.source} · {preview.date}
+              </small>
+              <button
+                aria-label={t("Close")}
+                onClick={() => dialog.current?.close()}
+              >
+                <X />
+              </button>
+            </div>
+            <h2 id="preview-title">{preview.title}</h2>
+            <b>
+              {[preview.company, preview.location, ...preview.formats.map(t)]
+                .filter(Boolean)
+                .join(" · ")}
+            </b>
+            <p>{preview.salary || t("Salary undisclosed")}</p>
+            <p>{preview.description}</p>
+            {!!preview.gaps?.length && (
+              <p>
+                {t("Missing evidence")} · {preview.gaps.join(", ")}
+              </p>
+            )}
+            <div className="row spread">
+              <a href={preview.url} target="_blank" rel="noreferrer">
+                {t("Open source")} ↗
+              </a>
+              <button
+                className="primary"
+                disabled={busy}
+                onClick={async () => {
+                  if (selected) {
+                    dialog.current?.close();
+                    await run("select", { job: selected.id }, "/vacancies");
+                  } else {
+                    dialog.current?.close();
+                    await save(preview.url);
+                  }
+                }}
+              >
+                {t(selected ? "View saved" : "Save vacancy")}
+              </button>
+            </div>
+          </>
+        )}
+      </dialog>
     </section>
   );
+}
+
+function skills(job: Listing) {
+  const tags = new Set(job.matches);
+  const copy = job.title + " " + job.description;
+  for (const skill of [
+    "Python",
+    "JavaScript",
+    "TypeScript",
+    "React",
+    "Node.js",
+    "Java",
+    "Docker",
+    "PostgreSQL",
+    "Redis",
+    "Kubernetes",
+    "AWS",
+    "SQL",
+    "Golang",
+    ".NET",
+    "C#",
+    "C++",
+    "PyTorch",
+    "TensorFlow",
+    "Rust",
+    "Angular",
+    "Azure",
+    "PHP",
+  ]) {
+    if (
+      new RegExp(
+        "(?<!\\w)" + skill.replace(/[.+]/g, "\\$&") + "(?!\\w)",
+        "i",
+      ).test(copy) &&
+      !job.matches.some((m) => m.toLowerCase() === skill.toLowerCase())
+    )
+      tags.add(skill);
+  }
+  return [...tags];
 }

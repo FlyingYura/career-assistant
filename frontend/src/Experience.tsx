@@ -22,6 +22,7 @@ type Prefs = {
   reduce: boolean;
   ascii: boolean;
   contrast: boolean;
+  mono: boolean;
 };
 const defaults: Prefs = {
   theme: "dark",
@@ -30,6 +31,7 @@ const defaults: Prefs = {
   reduce: false,
   ascii: true,
   contrast: false,
+  mono: false,
 };
 export const Motion = createContext({
   power: 0.7,
@@ -138,7 +140,7 @@ export function Appearance({
           onChange={(e) => update({ intensity: +e.target.value })}
         />
       </label>
-      {(["reduce", "ascii", "contrast"] as const).map((key, i) => (
+      {(["reduce", "ascii", "contrast", "mono"] as const).map((key, i) => (
         <label key={key} className="check">
           <input
             type="checkbox"
@@ -146,7 +148,14 @@ export function Appearance({
             disabled={key === "reduce" && systemReduce}
             onChange={(e) => update({ [key]: e.target.checked })}
           />
-          {t(["Reduce motion", "ASCII particles", "High contrast"][i])}
+          {t(
+            [
+              "Reduce motion",
+              "ASCII particles",
+              "High contrast",
+              "Monospace interface",
+            ][i],
+          )}
         </label>
       ))}
       {systemReduce && (
@@ -174,7 +183,7 @@ export function useInteractions(
       previousPath.current = path;
       main?.focus({ preventScroll: true });
     }
-    if (!power) return;
+    if (!power || path !== "/") return;
     const h = main?.querySelector("h1");
     if (!h) return;
     const title = h.firstChild?.textContent || "";
@@ -277,7 +286,7 @@ export function useInteractions(
           (e.clientX - r.left) / r.width - 0.5,
           (e.clientY - r.top) / r.height - 0.5,
         ]
-          .map((v) => v * 12 * power + "px")
+          .map((v) => v * 4 * power + "px")
           .join(" ");
       }
     }

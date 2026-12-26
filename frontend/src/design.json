@@ -1,0 +1,62 @@
+{
+  "Drop here": [
+    "Перетягніть сюди",
+    "Hier ablegen",
+    "Soltar aquí",
+    "Upuść tutaj"
+  ],
+  "Monospace interface": [
+    "Моноширинний інтерфейс",
+    "Festbreitenschrift verwenden",
+    "Interfaz monoespaciada",
+    "Interfejs z czcionką stałej szerokości"
+  ],
+  "Up next": ["Далі", "Als Nächstes", "A continuación", "Następne kroki"],
+  "Changes saved": [
+    "Зміни збережено",
+    "Änderungen gespeichert",
+    "Cambios guardados",
+    "Zmiany zapisano"
+  ],
+  "Vacancy saved": [
+    "Вакансію збережено",
+    "Stelle gespeichert",
+    "Vacante guardada",
+    "Oferta zapisana"
+  ],
+  "Search saved roles": [
+    "Пошук серед збережених вакансій",
+    "Gespeicherte Stellen suchen",
+    "Buscar vacantes guardadas",
+    "Szukaj w zapisanych ofertach"
+  ],
+  "Calendar": ["Календар", "Kalender", "Calendario", "Kalendarz"],
+  "Board": ["Дошка", "Pinnwand", "Tablero", "Tablica"],
+  "Table": ["Таблиця", "Tabelle", "Tabla", "Tabela"],
+  "Overdue": ["Прострочено", "Überfällig", "Vencido", "Po terminie"],
+  "Previous month": [
+    "Попередній місяць",
+    "Voriger Monat",
+    "Mes anterior",
+    "Poprzedni miesiąc"
+  ],
+  "Next month": [
+    "Наступний місяць",
+    "Nächster Monat",
+    "Mes siguiente",
+    "Następny miesiąc"
+  ],
+  "No interviews or reminders this month.": [
+    "Цього місяця немає співбесід або нагадувань.",
+    "Diesen Monat gibt es keine Gespräche oder Erinnerungen.",
+    "No hay entrevistas ni recordatorios este mes.",
+    "W tym miesiącu nie ma rozmów ani przypomnień."
+  ],
+  "Compact view": [
+    "Компактний вигляд",
+    "Kompaktansicht",
+    "Vista compacta",
+    "Widok kompaktowy"
+  ],
+  "Preview": ["Перегляд", "Vorschau", "Vista previa", "Podgląd"]
+}
