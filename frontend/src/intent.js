@@ -8,6 +8,7 @@ export function workflowIntent(raw, hasRole) {
     .replace(/[?.!]+$/, "")
     .replace(/^(?:please |can you |could you |would you )+/, "");
   if (!q || q.includes("\n") || q.length > 500 || /https?:\/\//.test(q)) return;
+  if (/^(?:don't|do not|never|stop|cancel)\b/.test(q)) return;
   const current =
     /\b(?:this|the current|current|selected|active|that|the selected|my current|this specific) (?:job|role|vacancy|position|opening|posting)\b/.test(
       q,
@@ -49,6 +50,11 @@ export function workflowIntent(raw, hasRole) {
     /wrong|weak|mistakes?|improve/.test(q)
   )
     return "weak";
+  if (
+    /\b(?:explain|teach me|how (?:does|do|can) (?:i|you|this))\b/.test(q) &&
+    /\b(?:search|find|filter|save|add|upload|use)\b/.test(q)
+  )
+    return;
   if (across && /gaps?|missing|improve|lack/.test(q)) return "gaps";
   if (
     /^(which|rank|compare|prioritize).*(vacancies|roles|jobs|positions|prioriti)|^which (job|vacancy|role|position) (should|is|fits|matches)/.test(
@@ -57,6 +63,12 @@ export function workflowIntent(raw, hasRole) {
   )
     return "rank";
 
+  if (
+    /^(?:how (?:well )?(?:do i (?:fit|match)|does (?:my )?(?:resume|cv|profile) match)|what (?:skills? (?:do i lack|am i missing)|are my gaps)|am i (?:ready|qualified|a good fit)) (?:for )?(?:it|this|that)$/.test(
+      q,
+    )
+  )
+    return "fit";
   const fit =
     /\b(improve|improvement|missing|lack|gaps?|qualified|qualify|fit|suitable|strengths?|weaknesses|match|compatibility|requirements?|work on|focus on|brush up|learn|study|meet|ready|stand out)\b/.test(
       q,
@@ -67,12 +79,24 @@ export function workflowIntent(raw, hasRole) {
     !/\b(cover letter|write|draft|explain how to use)\b/.test(q)
   )
     return "fit";
+  const searchRequest =
+    /^(?:help me )?(?:find|search|show|look for|recommend|suggest|any|are there|i need|i want|i'm looking for|i am looking for|looking for)\b/.test(
+      q,
+    ) &&
+    /\b(?:developer|engineer|jobs?|positions?|vacanc(?:y|ies)|roles?|openings?)\b/.test(
+      q,
+    );
+  const shortSearch =
+    /^(?:[\w.#+/-]+ +){0,4}(?:jobs|openings|vacancies)(?: in [\w-]+)?$/.test(q);
+  const otherRequest =
+    /\b(?:saved|rank|compare|which|what|why|how|applied|become|interview|my applications|job description|job market|job search tips|delete|remove|track|explain|save|review)\b/.test(
+      q,
+    );
   if (
     !current &&
     !across &&
-    /^(?:(?:help me )?(?:find|search|show|look for|recommend|suggest|i(?:'m| am) looking for)\b.*\b(?:jobs?|positions?|vacanc(?:y|ies)|roles?|openings?)\b|job hunt$)/.test(
-      q,
-    )
+    !otherRequest &&
+    (searchRequest || shortSearch || q === "job hunt")
   )
     return "hunt";
   if (
@@ -91,4 +115,28 @@ export function workflowIntent(raw, hasRole) {
   if (/^(career gaps|skill gaps|what skills am i missing)/.test(q))
     return "gaps";
   if (/^what are my weaknesses/.test(q)) return "weak";
+}
+
+// Only continue an immediately preceding, completed search. Never borrow
+// filters from another thread or a cancelled/unfinished workflow.
+export function refineHunt(raw, previous) {
+  if (
+    !previous?.criteria ||
+    previous.kind !== "hunt" ||
+    previous.cancelled ||
+    previous.step !== previous.steps.length
+  )
+    return false;
+  const q = raw
+    .toLowerCase()
+    .trim()
+    .replace(/[?!.]+$/, "");
+  return (
+    /^(?:(?:what about|how about|only|just|make (?:it|that)|try|and|show me|switch to) )?(?:in |near |only )?(?:remote(?: work)?|any city|any level|any location|on[- ]?site|hybrid|senior|junior|middle|lead|mid|intern|trainee|python|java|\.net|c#|c\+\+|react|devops|ai\/ml|ml\/ai|node\.js|qa|rust|php|golang|data science|data engineer|front end|kyiv|lviv|odesa|kharkiv|warsaw|prague|dnipro|krakow)(?: (?:jobs|ones|roles|positions))?(?: only| instead)?$/u.test(
+      q,
+    ) ||
+    /^(?:(?:what about|how about|and|only|just) )?in [\p{L}-]+(?: only| instead)?$/u.test(
+      q,
+    )
+  );
 }

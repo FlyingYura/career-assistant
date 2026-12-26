@@ -117,3 +117,31 @@ test("memory, workflow drafts, quick capture and keyboard previews", async ({
     "true",
   );
 });
+test("search refinements survive reload and stay in one conversation", async ({
+  page,
+}) => {
+  await page.goto("/#/assistant");
+  const input = page.getByLabel("Ask Copilot", { exact: true }).last();
+  const cards = page.locator(".work-card");
+  for (const [n, request, expected] of [
+    [1, "Any senior .NET jobs in Kyiv?", ".NET · Senior"],
+    [2, "Only remote", ".NET · Senior · Remote"],
+    [3, "What about Lviv?", "Location · Lviv"],
+    [4, "Junior instead", ".NET · Junior · Remote"],
+  ]) {
+    await input.fill(request);
+    await input.press("Enter");
+    await expect(cards).toHaveCount(n);
+    await expect(cards.last()).toContainText("2 / 2");
+    await expect(cards.last()).toContainText(expected);
+    if (n === 2) await page.reload();
+  }
+  await input.fill("review this");
+  await input.press("Enter");
+  await expect(page.locator(".chat-guide")).toContainText(
+    "What would you like to review?",
+  );
+  await page.locator(".chat-guide").getByText("Weekly review").click();
+  await expect(cards).toHaveCount(5);
+  await expect(cards.last()).toContainText("Weekly review");
+});

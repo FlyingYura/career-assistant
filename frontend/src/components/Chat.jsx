@@ -166,6 +166,8 @@ export default function Chat({
     message.classList.add("search-target");
     return () => message.classList.remove("search-target");
   }, [location, id]);
+  const [choices, clarify] = useState([]);
+  useEffect(() => clarify([]), [id, state.active]);
   function submit() {
     if (!draft.trim() || busy) return;
     if (draft.trimStart().startsWith("/")) {
@@ -182,7 +184,42 @@ export default function Chat({
       write("");
       return;
     }
+    const request = draft
+      .trim()
+      .toLowerCase()
+      .replace(/[?.!]+$/, "");
+    if (
+      /^(?:help me |please )?(?:check|review|analyze|analyse|improve|prepare|work on)(?: (?:it|this|that|me))?$/.test(
+        request,
+      ) ||
+      (/^(?:what (?:should|can) i improve|what are my weaknesses)$/.test(
+        request,
+      ) &&
+        !job)
+    ) {
+      setGuide(null);
+      clarify([
+        ...(job ? ["Check my fit"] : []),
+        "Audit my portfolio",
+        "Review mistakes",
+        "Weekly review",
+      ]);
+      return;
+    }
     const task = actions.intent(draft);
+    if (
+      task &&
+      ["rank", "gaps"].includes(task.key) &&
+      !state.jobs.some((j) => j.stage !== "Closed")
+    ) {
+      setGuide({
+        title: "Save a vacancy first.",
+        body: guides["/discover"][0][2],
+        path: "/discover",
+        index: 0,
+      });
+      return;
+    }
     const answer = task ? null : helpFor(draft);
     setGuide(answer);
     if (answer) {
@@ -456,6 +493,27 @@ export default function Chat({
             </div>
           )}
         </div>
+        {!!choices.length && (
+          <aside className="chat-guide" role="status">
+            <strong>{t("What would you like to review?")}</strong>
+            <div className="row">
+              {choices.map((label) => (
+                <button
+                  key={label}
+                  disabled={busy}
+                  onClick={() => {
+                    clarify([]);
+                    write("");
+                    execute(actions.intent(label));
+                  }}
+                >
+                  {t(label)}
+                </button>
+              ))}
+              <button onClick={() => clarify([])}>{t("Close")}</button>
+            </div>
+          </aside>
+        )}
         {guide && (
           <aside className="chat-guide" role="status">
             <strong>{t(guide.title)}</strong>
@@ -474,7 +532,11 @@ export default function Chat({
             rows={3}
             maxLength={20000}
             value={draft}
-            onChange={(e) => write(e.target.value)}
+            onChange={(e) => {
+              clarify([]);
+              setGuide(null);
+              write(e.target.value);
+            }}
             aria-label={t("Ask Copilot")}
             placeholder={t("Ask anything, or paste a vacancy link...")}
             onKeyDown={(e) => {

@@ -1,4 +1,4 @@
-import { workflowIntent } from "./intent";
+import { workflowIntent, refineHunt } from "./intent";
 import { tracks } from "./model";
 import { articles } from "./guides";
 import {
@@ -555,6 +555,15 @@ export function registry({
     }[page] || [];
   contextual.unshift(...local.slice(0, 5).map((i) => i.id));
   function intent(raw) {
+    const previous = state.transcript?.at(-1)?.flow;
+    if (refineHunt(raw, previous))
+      return act(
+        "hunt",
+        t(flows.hunt),
+        Sparkles,
+        () => workflow("hunt", raw, job?.id, undefined, previous.id),
+        previous.query,
+      );
     const kind = workflowIntent(raw, !!job);
     if (!kind) return;
     return task(

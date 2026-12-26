@@ -500,7 +500,7 @@ export default function App({ user, logout, GithubLink }) {
         return next;
       });
     });
-  function workflow(kind, text, job, resume) {
+  function workflow(kind, text, job, resume, previous) {
     return perform(async () => {
       stop.current = false;
       navigate("/assistant");
@@ -513,7 +513,7 @@ export default function App({ user, logout, GithubLink }) {
           topic: kind,
           text,
           job,
-          flow_id: flow?.id,
+          flow_id: flow?.id ?? previous,
           step: flow?.step,
         });
         setAppState(state);

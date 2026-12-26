@@ -5,7 +5,7 @@ from contextvars import ContextVar
 
 from agents import RunContextWrapper, function_tool
 
-from . import actions, interviews
+from . import actions, interviews, turn, github_import
 from .state import AppState
 from .vacancy import URL_RE, VacancyError
 
@@ -33,16 +33,23 @@ log = logging.getLogger("career.tools")
 
 
 def _traced(ctx: RunContextWrapper[AppState], name: str, args: dict, fn) -> str:
+    guard = turn.current.get()
+    if guard:
+        cached = guard.start(name)
+        if cached is not None:
+            return cached
     state = ctx.context
     state.emit({"type": "tool_call", "name": name, "args": args})
     started = time.time()
     try:
         output = fn()
-    except VacancyError as exc:
+    except (VacancyError, github_import.GitHubError) as exc:
         output = f"ERROR: {exc}"
     except Exception as exc:
         log.exception("tool %s failed", name)
-        output = f"ERROR: {type(exc).__name__}: {exc}"
+        output = "ERROR: The action failed. Check the workspace and retry."
+    if guard:
+        guard.record(name, output)
     state.emit({"type": "tool_output", "name": name, "output": output[:4000],
                 "seconds": round(time.time() - started, 1)})
     return output
@@ -63,10 +70,9 @@ def read_vacancy(ctx: RunContextWrapper[AppState], source: str) -> str:
     links_only = urls and not URL_RE.sub("", source).strip(" \t\r\n,;.")
     if not links_only and (len(source.strip()) < 80 or not can_import(source)
                            or " ".join(source.split()) not in " ".join(message.split())):
-        return "ERROR: Use skill_gap_check directly for the active role. Only import a new posting pasted by the user."
+        return turn.reject("read_vacancy", "Select a saved vacancy or paste the full posting to review a new role.")
     if urls and not urls.issubset(supplied_urls(message)):
-        return ("ERROR: Only use vacancy links supplied in the current message. "
-                "For job searches, suggest Discover or the Job hunt workflow.")
+        return turn.reject("read_vacancy", "Paste the vacancy link or use Discover to search for jobs.")
     return _traced(ctx, "read_vacancy", {"source": source[:200]},
                    lambda: actions.load_vacancy(ctx.context, source))
 
@@ -113,6 +119,8 @@ def evaluate_answer(ctx: RunContextWrapper[AppState], answer: str) -> str:
     Args:
         answer: The user's answer, copied exactly.
     """
+    if turn.current.get() and answer.strip() != vacancy_message.get().strip():
+        return turn.reject("evaluate_answer", "I couldn’t verify the exact answer. Please send the answer on its own.")
     return _traced(ctx, "evaluate_answer", {"answer": answer[:120]}, lambda: actions.grade_answer(ctx.context, answer))
 
 
@@ -125,6 +133,8 @@ def search_knowledge_base(ctx: RunContextWrapper[AppState], query: str, scope: s
         query: What to look for, e.g. 'experience with Docker' or 'difference between bagging and boosting'.
         scope: 'candidate' for the resume and projects, 'interview' for the question bank, 'all' for both.
     """
+    if scope not in {"candidate", "interview", "all"} or not query.strip():
+        return turn.reject("search_knowledge_base", "Specify a topic to look up in your portfolio or interview materials.")
     return _traced(ctx, "search_knowledge_base", {"query": query, "scope": scope},
                    lambda: actions.kb_lookup(ctx.context, query, scope))
 
@@ -137,6 +147,18 @@ def import_github_projects(ctx: RunContextWrapper[AppState], username: str) -> s
     Args:
         username: GitHub username or profile URL, or an empty string to use the GitHub link from the resume.
     """
+    if turn.current.get():
+        explicit = re.search(r"(?:github\.com/|(?<!\w)@)([a-z0-9][a-z0-9-]{0,38})\b", vacancy_message.get(), re.I)
+        if explicit:
+            username = explicit[1]
+    if turn.current.get() and username.strip():
+        try:
+            login = github_import.parse_username(username)
+        except github_import.GitHubError:
+            return turn.reject("import_github_projects", "Specify a valid GitHub username.")
+        if not re.search(r"(?<![\w-])" + re.escape(login) + r"(?![\w-])", vacancy_message.get(), re.I):
+            return turn.reject("import_github_projects", "Please include your GitHub username in the import request.")
+        username = login
     return _traced(ctx, "import_github_projects", {"username": username},
                    lambda: actions.github_summary(ctx.context, username))
 

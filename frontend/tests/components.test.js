@@ -1,6 +1,6 @@
 import test, { after } from "node:test";
 import assert from "node:assert/strict";
-import { workflowIntent } from "../src/intent.js";
+import { workflowIntent, refineHunt } from "../src/intent.js";
 
 test("role feedback, job discovery, career gaps and general questions stay distinct", () => {
   for (const [message, expected] of [
@@ -13,6 +13,14 @@ test("role feedback, job discovery, career gaps and general questions stay disti
     ["Am I qualified for this job?", "fit"],
     ["Can you check my match?", "fit"],
     ["What skills am I missing?", "fit"],
+    ["What skills do I lack for it?", "fit"],
+    ["Any junior Python jobs?", "hunt"],
+    ["Looking for a senior .NET developer in Kyiv", "hunt"],
+    ["Don't find me jobs", undefined],
+    ["Show my saved vacancies", undefined],
+    ["How do I find a job?", undefined],
+    ["How can I become a senior developer?", undefined],
+    ["Show me job interview tips", undefined],
     ["Which skills am I missing across my saved jobs?", "gaps"],
     ["Compare my saved vacancies", "rank"],
     ["Prepare me for my next interview", "prep"],
@@ -24,6 +32,16 @@ test("role feedback, job discovery, career gaps and general questions stay disti
     ["How do I improve my SQL queries?", undefined],
   ])
     assert.equal(workflowIntent(message, true), expected, message);
+  const previous = {
+    kind: "hunt",
+    criteria: {},
+    steps: ["search", "shortlist"],
+    step: 2,
+  };
+  assert.equal(refineHunt("Only remote", previous), true);
+  assert.equal(refineHunt("Only remote", { ...previous, step: 1 }), false);
+  assert.equal(refineHunt("Only remote", undefined), false);
+  assert.equal(refineHunt("How do I study remotely?", previous), false);
   assert.equal(workflowIntent("What skills am I missing?", false), "gaps");
 });
 import { createElement } from "react";

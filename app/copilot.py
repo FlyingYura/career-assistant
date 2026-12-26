@@ -40,7 +40,12 @@ def context(state):
     active = dict(title=role.get("title"), company=role.get("company"),
                   requirements=[(r["skill"], r["kind"]) for r in role.get("requirements", [])[:30]],
                   matches=[(r["skill"], r["verdict"]) for r in (state.gap_report or {}).get("items", [])[:30]])
-    data = dict(active_role=active, profile=state.profile, preferences=state.preferences, notes=list(state.memories.values()),
+    latest = next((m.get("flow") for m in reversed(state.transcript) if m["thread"] == state.chat_id), None)
+    shortlist = []
+    if latest and latest["kind"] == "hunt" and not latest.get("cancelled") and latest["step"] == len(latest["steps"]):
+        shortlist = [{k: row.get(k) for k in ("title", "company", "location", "matches")}
+                     for row in latest.get("listings", [])[:6]]
+    data = dict(last_search_results=shortlist, active_role=active, profile=state.profile, preferences=state.preferences, notes=list(state.memories.values()),
                 daily_briefing={k: brief[k] for k in ("date", "due", "interviews", "lessons", "matches")},
                 priorities=[(x["label"], x["title"]) for x in brief["items"][:5]],
                 projects=[(p["name"], p.get("summary", "")[:180]) for p in state.projects[:12]],
@@ -82,6 +87,14 @@ def execute(state, cmd):
         state.snapshot()
         flow = dict(id=uuid4().hex, job=job, kind=kind, query=cmd.text[:500], version=state.version,
                     steps=PLANS[kind], step=0, summary=[], accepted=[])
+        if cmd.flow_id:
+            previous = next((m.get("flow") for m in reversed(state.transcript)
+                             if m["thread"] == state.chat_id), None)
+            if (kind != "hunt" or not previous or previous["id"] != cmd.flow_id
+                    or previous["kind"] != "hunt" or previous.get("cancelled")
+                    or previous["step"] != len(previous["steps"]) or not previous.get("criteria")):
+                raise ValueError("Search context changed. Start a new job search.")
+            flow["previous"] = previous["criteria"]
         if kind in ("gaps", "rank"):
             flow["targets"] = [j["id"] for j in state.jobs.values() if j["stage"] != "Closed"]
             if not flow["targets"]:
@@ -288,13 +301,29 @@ def advance(s, f, step):
         if not category and re.search(r"\b(?:dotnet|asp\.net)\b|(?<!\w)c#(?!\w)", query):
             category = ".NET"
         levels = [name for name, pattern in LEVELS.items() if pattern.search(query)]
-        remote = bool(re.search(r"\bremote\b", query))
+        mode = next((name for name, pattern in (("Remote", r"\bremote\b"), ("Hybrid", r"\bhybrid\b"),
+                                               ("Office", r"\b(?:on[- ]?site|office)\b"))
+                     if re.search(pattern, query)), "")
         cities = {job_search.city_key(word) for word in re.findall(r"[\w-]+", query)
                   if word in job_search.CITY_ALIASES}
-        # Explicit category + title searches use the same feed as manual Discover.
-        personal = not (category and levels) or bool(re.search(
+        previous = f.get("previous", {})
+        if previous and not any((category, levels, cities, mode, "any " in query)):
+            raise ValueError("I couldn't identify that filter. Try a city from Discover or a new search.")
+        category = category or previous.get("category")
+        levels = [] if "any level" in query else levels or previous.get("levels", [])
+        anywhere = bool(re.search(r"\bany (?:location|city)\b", query))
+        ignore_city = anywhere or (not cities and previous.get("ignore_city", False))
+        cities = [] if anywhere else sorted(cities) or previous.get("cities", [])
+        mode = mode or previous.get("mode", "")
+        remote = mode == "Remote"
+        personalized = previous.get("personalized", False) or bool(re.search(
             r"\b(?:my (?:profile|portfolio|resume|résumé|preferences)|matching me)\b", query))
+        personal = not (category and levels) or personalized
         profile = dict(s.profile) if personal else {}
+        if ignore_city:
+            profile.pop("city", None)
+        f["criteria"] = dict(category=category, levels=levels, mode=mode, cities=cities,
+                             personalized=personalized, ignore_city=ignore_city)
         if cities:
             # Explicit cities replace the profile city for this request only.
             profile.pop("city", None)
@@ -302,9 +331,18 @@ def advance(s, f, step):
         if remote:
             profile["include_remote"] = True
         result = job_search.discover(job_search.Search(category=category, portfolio=personal), profile, s.projects)
-        if not personal:
-            out(" · ".join([category, " / ".join(levels)] + (["Remote"] if remote else []))
-                + " · Profile filters off for this search.")
+        if not result["feeds"] and personal and category and not personalized:
+            # No portfolio evidence. Use a manual feed but keep location and experience limits.
+            profile["role"] = category
+            result = job_search.discover(job_search.Search(category=category, portfolio=True), profile, s.projects)
+            out("No portfolio signals yet. Using the requested category.")
+        filters = [category or "Portfolio", " / ".join(levels), mode]
+        out(" · ".join(item for item in filters if item) +
+            (" · Profile filters off for this search." if not personal else " · Portfolio search."))
+        unavailable = sorted({feed["source"] for feed in result["feeds"]
+                              if not feed["available"] and feed.get("source")})
+        if unavailable:
+            out("Unavailable · " + ", ".join(unavailable) + ". Results may be incomplete.")
         if not result["feeds"]:
             raise ValueError("Add portfolio skills or a target role in Profile first.")
         if not any(feed["available"] for feed in result["feeds"]):
@@ -314,7 +352,9 @@ def advance(s, f, step):
         for j in result["jobs"]:
             if cities and not any(job_search.matches_city(j, city, False) for city in cities):
                 continue
-            if remote and not j["remote"]:
+            if remote and not j.get("remote"):
+                continue
+            if mode and not remote and mode not in j.get("formats", []):
                 continue
             if levels and not any(LEVELS[level].search(j["title"]) for level in levels):
                 continue

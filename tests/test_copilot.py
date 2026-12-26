@@ -171,6 +171,29 @@ class Workflows(unittest.TestCase):
             self.assertEqual([j["url"] for j in f["listings"]], ["lv"])
             self.assertEqual(self.state.profile["city"], "Kyiv")
 
+    def test_follow_up_replaces_only_requested_filters(self):
+        def hunt(query, previous=""):
+            self.command("flow", topic="hunt", text=query, flow_id=previous)
+            flow = self.state.transcript[-1]["flow"]
+            self.step(flow)
+            self.step(flow)
+            return flow
+        jobs = [dict(title="Junior .NET", url="local", cities=["Lviv"], remote=True),
+                dict(title="Junior .NET", url="other", cities=["Kyiv"], remote=True)]
+        feeds = [dict(available=True), dict(available=False, source="Djinni")]
+        with patch.object(copilot.job_search, "discover", return_value=dict(feeds=feeds, jobs=jobs)):
+            first = hunt("Find senior .NET jobs in Kyiv")
+            remote = hunt("Only remote", first["id"])
+            city = hunt("What about Lviv?", remote["id"])
+            junior = hunt("Junior instead", city["id"])
+            self.assertEqual([j["url"] for j in junior["listings"]], ["local"])
+            self.assertEqual(junior["criteria"]["mode"], "Remote")
+            self.assertEqual(first["criteria"]["cities"], ["kyiv"])
+            self.assertIn("Djinni", " ".join(junior["summary"]))
+            self.state.chat_id = "another"
+            with self.assertRaisesRegex(ValueError, "context changed"):
+                hunt("Only remote", junior["id"])
+
     def test_job_hunt(self):
         f = self.start("hunt")
         f["query"] = "Find remote junior ML jobs"

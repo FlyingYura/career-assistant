@@ -1,4 +1,28 @@
 {
+  "What would you like to review?": [
+    "Що перевірити?",
+    "Was möchtest du prüfen?",
+    "¿Qué quieres revisar?",
+    "Co chcesz sprawdzić?"
+  ],
+  "Check my fit": [
+    "Перевірити відповідність",
+    "Eignung prüfen",
+    "Comprobar compatibilidad",
+    "Sprawdź dopasowanie"
+  ],
+  "Audit my portfolio": [
+    "Аналіз портфоліо",
+    "Portfolio prüfen",
+    "Revisar mi portafolio",
+    "Sprawdź portfolio"
+  ],
+  "Save a vacancy first.": [
+    "Спочатку збережіть вакансію.",
+    "Speichere zuerst eine Stelle.",
+    "Primero guarda una vacante.",
+    "Najpierw zapisz ofertę."
+  ],
   "Universal search": [
     "Загальний пошук",
     "Universelle Suche",
