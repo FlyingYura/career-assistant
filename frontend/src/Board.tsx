@@ -106,12 +106,14 @@ export function Dashboard({
   light,
   assistant,
   suggestions,
+  briefing,
   chooseProjects,
   status,
 }: Props & {
   light: boolean;
   assistant: () => void;
   suggestions?: React.ReactNode;
+  briefing?: React.ReactNode;
   chooseProjects?: () => void;
   status?: { lmstudio: boolean };
 }) {
@@ -169,6 +171,7 @@ export function Dashboard({
           </div>
         </div>
       </section>
+      {briefing}
       <div className="stats">
         {stages.slice(0, 4).map((stage, i) => {
           const Icon = icons[i];
@@ -546,7 +549,9 @@ export function Applications(props: Props) {
   const { state, job, run } = props;
   const [query, search] = useState("");
   const searchParams = useLocation().search;
-  const [filter, select] = useState(new URLSearchParams(searchParams).get("filter") || "");
+  const [filter, select] = useState(
+    new URLSearchParams(searchParams).get("filter") || "",
+  );
   const visible = state.jobs.filter(
     (j) =>
       [

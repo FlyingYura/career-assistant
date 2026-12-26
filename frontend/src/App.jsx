@@ -1,6 +1,7 @@
 import { Language, locale, useText } from "./i18n";
 import { Account, Help } from "./Account";
 import Commands from "./Commands";
+import { Briefing, InboxButton, Inbox, useBriefing } from "./Briefing";
 import { registry } from "./actions";
 import "./copilot.css";
 import "./workflows.css";
@@ -93,6 +94,11 @@ export default function App({ user, logout, GithubLink }) {
   const [sessionId] = useState(initialSession);
   const [messages, setMessages] = useState([WELCOME]);
   const [appState, setAppState] = useState(EMPTY_STATE);
+  const feed = useBriefing(sessionId, user.uid, appState);
+  const showBrief = () => {
+    toggle(false);
+    open("briefing");
+  };
   const t = useText(appState.language);
   useEffect(() => {
     document.documentElement.lang = locale(appState.language);
@@ -606,6 +612,7 @@ export default function App({ user, logout, GithubLink }) {
                 >
                   <Terminal /> <span>{t("Assistant")}</span>
                 </button>
+                <InboxButton show={showBrief} feed={feed} />
                 <Account
                   user={user}
                   profile={appState.profile}
@@ -657,6 +664,7 @@ export default function App({ user, logout, GithubLink }) {
                   path="/"
                   element={
                     <Dashboard
+                      briefing={<Briefing feed={feed} show={showBrief} />}
                       suggestions={
                         <Suggestions
                           {...props}
@@ -702,6 +710,7 @@ export default function App({ user, logout, GithubLink }) {
                   path="/assistant"
                   element={
                     <Chat
+                      showBrief={showBrief}
                       sessionId={sessionId}
                       messages={messages}
                       busy={busy}
@@ -795,13 +804,15 @@ export default function App({ user, logout, GithubLink }) {
                   <h2 id="dialog-title">
                     {panel === "commands"
                       ? t("Universal search")
-                      : panel === "vacancy"
-                        ? t("Add vacancy")
-                        : panel === "personalization"
-                          ? t("Personalization")
-                          : panel === "help"
-                            ? t("Help")
-                            : t("Settings")}
+                      : panel === "briefing"
+                        ? t("Notifications")
+                        : panel === "vacancy"
+                          ? t("Add vacancy")
+                          : panel === "personalization"
+                            ? t("Personalization")
+                            : panel === "help"
+                              ? t("Help")
+                              : t("Settings")}
                   </h2>
                   <button
                     className="icon"
@@ -811,6 +822,17 @@ export default function App({ user, logout, GithubLink }) {
                     <X />
                   </button>
                 </div>
+                {panel === "briefing" && (
+                  <Inbox
+                    feed={feed}
+                    state={appState}
+                    actions={actions}
+                    run={run}
+                    go={navigate}
+                    close={() => open("")}
+                    busy={busy}
+                  />
+                )}
                 {panel === "commands" && (
                   <Commands
                     key={seed}

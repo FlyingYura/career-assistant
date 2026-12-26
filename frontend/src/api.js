@@ -33,6 +33,12 @@ const json = (body) => ({
 export const resumeSource = async () =>
   (await request("/api/resume/source")).json();
 export const getStatus = async () => (await request("/api/status")).json();
+export const getBriefing = async (session) =>
+  (
+    await request("/api/briefing?session_id=" + encodeURIComponent(session))
+  ).json();
+export const updateBriefing = async (body) =>
+  (await request("/api/briefing", json(body))).json();
 export const discoverCategories = async () =>
   (await request("/api/discover/categories")).json();
 export const portfolioSkills = async (sessionId) =>

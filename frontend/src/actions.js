@@ -127,6 +127,13 @@ export function registry({
       missing,
     ),
     act("theme", t("Theme"), Sun, () => palette("/theme "), "/theme light"),
+    act(
+      "briefing",
+      t("Daily briefing"),
+      CalendarClock,
+      () => open("briefing"),
+      t("Notifications"),
+    ),
     act("settings", t("Settings"), Settings, () => open("settings")),
     act("appearance", t("Personalization"), Palette, () =>
       open("personalization"),

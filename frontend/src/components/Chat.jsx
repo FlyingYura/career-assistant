@@ -91,6 +91,7 @@ export default function Chat({
   busy,
   status,
   onSend,
+  showBrief,
   running,
   cancel,
   state,
@@ -165,6 +166,15 @@ export default function Chat({
     if (!draft.trim() || busy) return;
     if (draft.trimStart().startsWith("/")) {
       palette(draft.trimStart());
+      write("");
+      return;
+    }
+    if (
+      /^(?:show (?:me )?)?(?:my )?(?:daily briefing|today.s briefing|notifications)[?.!]?$/i.test(
+        draft.trim(),
+      )
+    ) {
+      showBrief();
       write("");
       return;
     }
@@ -452,6 +462,7 @@ export default function Chat({
             }}
           />
           <div className="room-line">
+            <button onClick={showBrief}>{t("Daily briefing")}</button>
             <button
               disabled={busy}
               onClick={() =>

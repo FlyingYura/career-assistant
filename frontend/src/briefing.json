@@ -1,0 +1,264 @@
+{
+  "Daily briefing": [
+    "Огляд дня",
+    "Tagesübersicht",
+    "Resumen diario",
+    "Podsumowanie dnia"
+  ],
+  "Notifications": [
+    "Сповіщення",
+    "Benachrichtigungen",
+    "Notificaciones",
+    "Powiadomienia"
+  ],
+  "View briefing": [
+    "Відкрити огляд",
+    "Übersicht öffnen",
+    "Ver resumen",
+    "Zobacz podsumowanie"
+  ],
+  "Check for new vacancies": [
+    "Перевірте нові вакансії",
+    "Neue Stellen suchen",
+    "Buscar nuevas ofertas",
+    "Sprawdź nowe oferty"
+  ],
+  "All caught up": [
+    "Усе переглянуто",
+    "Alles erledigt",
+    "Todo al día",
+    "Wszystko na bieżąco"
+  ],
+  "New matches": [
+    "Нові збіги",
+    "Neue Treffer",
+    "Nuevas coincidencias",
+    "Nowe dopasowania"
+  ],
+  "Interviews this week": [
+    "Співбесіди за 7 днів",
+    "Interviews in 7 Tagen",
+    "Entrevistas en 7 días",
+    "Rozmowy w ciągu 7 dni"
+  ],
+  "Open topics": [
+    "Незавершені теми",
+    "Offene Themen",
+    "Temas pendientes",
+    "Otwarte tematy"
+  ],
+  "Application reminders": [
+    "Нагадування про заявки",
+    "Bewerbungserinnerungen",
+    "Recordatorios de solicitudes",
+    "Przypomnienia o zgłoszeniach"
+  ],
+  "Interview scores": [
+    "Оцінки співбесід",
+    "Interviewbewertungen",
+    "Puntuaciones",
+    "Wyniki rozmów"
+  ],
+  "Unavailable listings": [
+    "Недоступні вакансії",
+    "Nicht verfügbare Stellen",
+    "Ofertas no disponibles",
+    "Niedostępne oferty"
+  ],
+  "Snooze 24 hours": [
+    "Відкласти на добу",
+    "24 Stunden verschieben",
+    "Posponer 24 horas",
+    "Odłóż na dobę"
+  ],
+  "Dismiss": ["Приховати", "Ausblenden", "Descartar", "Ukryj"],
+  "Upcoming interview": [
+    "Найближча співбесіда",
+    "Nächstes Interview",
+    "Próxima entrevista",
+    "Nadchodząca rozmowa"
+  ],
+  "Follow up": [
+    "Нагадати про себе",
+    "Nachfassen",
+    "Hacer seguimiento",
+    "Ponów kontakt"
+  ],
+  "Listing unavailable": [
+    "Вакансія недоступна",
+    "Stelle nicht verfügbar",
+    "Oferta no disponible",
+    "Oferta niedostępna"
+  ],
+  "Evidence gap": [
+    "Бракує підтвердження",
+    "Fehlender Nachweis",
+    "Faltan pruebas",
+    "Brak potwierdzenia"
+  ],
+  "Strengthen project evidence": [
+    "Доповніть опис проєкту",
+    "Projektnachweise ergänzen",
+    "Mejorar pruebas del proyecto",
+    "Uzupełnij dokumentację projektu"
+  ],
+  "Continue learning": [
+    "Продовжити навчання",
+    "Weiterlernen",
+    "Seguir aprendiendo",
+    "Kontynuuj naukę"
+  ],
+  "Score decreased": [
+    "Оцінка знизилась",
+    "Bewertung gesunken",
+    "Puntuación inferior",
+    "Wynik spadł"
+  ],
+  "New match": [
+    "Нова вакансія",
+    "Neuer Treffer",
+    "Nueva coincidencia",
+    "Nowe dopasowanie"
+  ],
+  "Missing or partial evidence in saved roles": [
+    "Збережені вакансії з неповним підтвердженням",
+    "Gespeicherte Stellen mit fehlenden Nachweisen",
+    "Ofertas guardadas sin pruebas completas",
+    "Zapisane oferty bez pełnego potwierdzenia"
+  ],
+  "Repository scan found no evidence for": [
+    "У репозиторії не знайдено підтвердження для",
+    "Kein Nachweis im Repository für",
+    "Sin pruebas en el repositorio de",
+    "Brak potwierdzenia w repozytorium dla"
+  ],
+  "Review the original listing before changing your application status.": [
+    "Перевірте вакансію перед зміною статусу заявки.",
+    "Prüfe die Anzeige vor einer Statusänderung.",
+    "Revisa el anuncio antes de cambiar el estado.",
+    "Sprawdź ofertę przed zmianą statusu."
+  ],
+  "Today": ["Сьогодні", "Heute", "Hoy", "Dzisiaj"],
+  "Market insights": [
+    "Аналіз ринку",
+    "Marktübersicht",
+    "Análisis de mercado",
+    "Analiza rynku"
+  ],
+  "Last check": [
+    "Остання перевірка",
+    "Letzte Prüfung",
+    "Última revisión",
+    "Ostatnia kontrola"
+  ],
+  "No successful check yet": [
+    "Ще немає результатів",
+    "Noch keine Ergebnisse",
+    "Sin resultados aún",
+    "Jeszcze brak wyników"
+  ],
+  "Check now": [
+    "Перевірити зараз",
+    "Jetzt prüfen",
+    "Revisar ahora",
+    "Sprawdź teraz"
+  ],
+  "Checking…": ["Перевірка…", "Prüfung…", "Revisando…", "Sprawdzanie…"],
+  "Add skills or a target role in Profile, or save a category in Discover.": [
+    "Додайте навички чи посаду в профілі або збережіть категорію пошуку.",
+    "Ergänze Fähigkeiten oder Zielrolle im Profil oder speichere eine Suchkategorie.",
+    "Añade habilidades o un puesto en Perfil o guarda una categoría de búsqueda.",
+    "Dodaj umiejętności lub stanowisko w profilu albo zapisz kategorię."
+  ],
+  "Preferences or evidence changed. Check again to refresh results.": [
+    "Дані змінилися. Перевірте вакансії знову.",
+    "Daten geändert. Erneut prüfen.",
+    "Los datos han cambiado. Repite la búsqueda.",
+    "Dane zmienione. Sprawdź ponownie."
+  ],
+  "Job boards unavailable. Showing the last successful check.": [
+    "Сайти вакансій недоступні. Показано останні результати.",
+    "Jobbörsen nicht verfügbar. Letzte Ergebnisse werden angezeigt.",
+    "Portales no disponibles. Se muestran los últimos resultados.",
+    "Portale niedostępne. Wyświetlono ostatnie wyniki."
+  ],
+  "Incomplete results": [
+    "Неповні результати",
+    "Unvollständige Ergebnisse",
+    "Resultados parciales",
+    "Niepełne wyniki"
+  ],
+  "Matches first seen in the last seven days.": [
+    "Вакансії, вперше знайдені за останні сім днів.",
+    "Erstmals in den letzten sieben Tagen gefunden.",
+    "Coincidencias nuevas en los últimos siete días.",
+    "Oferty znalezione po raz pierwszy w ciągu ostatnich siedmiu dni."
+  ],
+  "No pending notifications": [
+    "Нових сповіщень немає",
+    "Keine offenen Benachrichtigungen",
+    "No hay avisos pendientes",
+    "Brak powiadomień"
+  ],
+  "Skills in listings": [
+    "Навички у вакансіях",
+    "Gefragte Fähigkeiten",
+    "Habilidades solicitadas",
+    "Umiejętności w ofertach"
+  ],
+  "unique listings": [
+    "унікальних вакансій",
+    "eindeutige Anzeigen",
+    "ofertas únicas",
+    "unikalnych ofert"
+  ],
+  "Latest feed sample before personal filters. A listing can mention several skills.": [
+    "Остання вибірка до персональних фільтрів. Вакансія може містити кілька навичок.",
+    "Aktuelle Stichprobe vor persönlichen Filtern. Mehrere Fähigkeiten pro Stelle möglich.",
+    "Muestra previa a los filtros personales. Cada oferta puede incluir varias habilidades.",
+    "Ostatnia próbka przed filtrami osobistymi. Oferta może zawierać wiele umiejętności."
+  ],
+  "No recognized skills": [
+    "Навичок не розпізнано",
+    "Keine Fähigkeiten erkannt",
+    "Sin habilidades reconocidas",
+    "Nie wykryto umiejętności"
+  ],
+  "Check vacancies to collect a sample.": [
+    "Перевірте вакансії, щоб зібрати вибірку.",
+    "Prüfe Stellen für eine Stichprobe.",
+    "Revisa las ofertas para obtener datos.",
+    "Sprawdź oferty, aby zebrać dane."
+  ],
+  "Automatic checks": [
+    "Автоматичні перевірки",
+    "Automatische Prüfung",
+    "Revisiones automáticas",
+    "Automatyczne sprawdzanie"
+  ],
+  "Every": ["Кожні", "Alle", "Cada", "Co"],
+  "Next check": [
+    "Наступна перевірка",
+    "Nächste Prüfung",
+    "Próxima revisión",
+    "Następna kontrola"
+  ],
+  "Within a minute": [
+    "Протягом хвилини",
+    "Innerhalb einer Minute",
+    "En un minuto",
+    "W ciągu minuty"
+  ],
+  "Checks run while the backend is running. They use your saved Discover filters and profile limits. Alerts appear here in the app.": [
+    "Перевірки працюють, коли сервер увімкнено. Враховуються збережені фільтри й обмеження профілю. Сповіщення з’являться тут.",
+    "Prüfungen laufen bei aktivem Server mit gespeicherten Suchfiltern und Profilgrenzen. Hinweise erscheinen hier.",
+    "Las revisiones usan tus filtros y límites de perfil mientras el servidor está activo. Los avisos aparecen aquí.",
+    "Wyszukiwanie działa przy włączonym serwerze i uwzględnia zapisane filtry oraz profil. Powiadomienia pojawią się tutaj."
+  ],
+  "Restore hidden alerts": [
+    "Відновити приховані сповіщення",
+    "Ausgeblendete Hinweise anzeigen",
+    "Restaurar avisos ocultos",
+    "Przywróć ukryte powiadomienia"
+  ]
+}

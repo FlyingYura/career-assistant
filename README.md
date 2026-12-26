@@ -91,6 +91,18 @@ A workflow saves each completed step in the conversation. Cancellation takes eff
 
 The palette also accepts `practice SQL`, `applied today`, `follow up Friday`, `resume for Example`, `/note Ask about onboarding`, `/stage Applied` and `/topic Docker`. Paste a vacancy or public GitHub repository URL for quick capture. Highlight text and press Ctrl + K to draft a question about it. Use the arrow keys to preview a result and Tab to reach its actions. English command patterns work without a model. Drafting a letter and free-form chat require LM Studio.
 
+### Daily briefing and vacancy alerts
+
+Open the bell, **View briefing** on the dashboard, or **Daily briefing** in the assistant. **Today** brings together jobs, follow-ups, interviews in the next seven days, learning tasks, score changes and project suggestions. Use **Check now** for a single search. Snooze an alert for 24 hours or dismiss it for 90 days. **Restore hidden alerts** clears both choices.
+
+1. Save filters in **Discover** for the category or portfolio search you want to monitor. Without saved filters, checks use your portfolio. Profile experience limits still apply.
+2. Open **Notifications → Settings** and choose 6, 12 or 24 hours. Automatic checks are off by default. You can mute individual alert types.
+3. Keep the backend running. In Docker, PostgreSQL stores the schedule and the server picks up overdue checks after startup, even with the browser closed. The native SQLite fallback checks workspaces loaded since startup. Alerts appear inside the app only.
+
+The monitor groups listings by company and title, shows up to 60 current matches first seen within seven days and remembers matches for 30 days. Each check can verify up to three saved DOU or Djinni listings missing from the feeds. A missing listing alone never closes an application. Check the original posting before updating your status.
+
+**Market insights** counts skill mentions in the latest deduplicated board sample before personal filters. The sample covers the categories and sources checked, so these percentages apply only to those listings. Failed checks preserve the previous sample.
+
 ### Try a first application
 
 1. **Library** — Upload a résumé as Markdown, plain text or PDF. You can try the [sample résumé](examples/candidate/resume.md) first. Select up to 15 public GitHub repositories to inspect their READMEs, dependencies and source files.

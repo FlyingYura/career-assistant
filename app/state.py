@@ -37,6 +37,7 @@ class AppState:
     chat_id: str = ""
     chats: dict = field(default_factory=dict)
     memories: dict = field(default_factory=dict)
+    watch: dict = field(default_factory=dict)
     language: str = "English"
     emit: Callable[[dict], None] = field(default=_noop)
     busy: threading.Lock = field(default_factory=threading.Lock)

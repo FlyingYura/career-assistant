@@ -301,7 +301,7 @@ def matches_city(row, preferred, include_remote):
     return any(city_key(city) == preferred for city in row.get("cities", []))
 
 
-def discover(query, person=None, projects=()):
+def discover(query, person=None, projects=(), *, sample=None):
     person = person or {}
     evidence = portfolio_skills(person, projects) if query.portfolio else {}
     known = set().union(*evidence.values())
@@ -333,6 +333,8 @@ def discover(query, person=None, projects=()):
         for row in rows:
             if row["url"] in results:
                 continue
+            if sample is not None:
+                sample[row["url"]] = row
             if not matches_city(row, preferred, person.get("include_remote", False)):
                 continue
             criteria = experience_fields(row)

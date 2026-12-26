@@ -15,7 +15,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 from . import actions, analysis, auth, config, github_import, llm, rag
-from . import storage, workflow, projects, job_search
+from . import storage, workflow, projects, job_search, briefing
 from .state import AppState
 from .vacancy import VacancyError
 
@@ -23,15 +23,57 @@ STATES: dict[tuple, AppState] = {}
 _init_lock = Lock()
 
 
-def get_state(session_id: str) -> AppState:
-    account = config.account.get()
-    sid = "main" if account else re.sub(r"[^A-Za-z0-9_-]", "", session_id)[:64] or "default"
-    key = (account, sid)
+def cached_state(sid):
+    key = (config.account.get(), sid)
     with _init_lock:
         if key not in STATES:
             STATES[key] = storage.restore(sid)
-    STATES[key].invalidate(getattr(rag.current(), "version", ""))
     return STATES[key]
+
+
+def get_state(session_id: str) -> AppState:
+    sid = "main" if config.account.get() else re.sub(r"[^A-Za-z0-9_-]", "", session_id)[:64] or "default"
+    state = cached_state(sid)
+    state.invalidate(getattr(rag.current(), "version", ""))
+    return state
+
+
+def due_accounts():
+    stamp = briefing.now()
+    if config.USE_POSTGRES:
+        from . import postgres
+        from sqlalchemy import select
+        ws = postgres.Workspace
+        watch = ws.context["watch"]
+        with postgres.Session(postgres.engine()) as db:
+            rows = db.execute(select(ws.account, ws.sid).where(
+                watch["hours"].as_integer() > 0, watch["next"].as_integer() <= stamp)).all()
+        return [(None if owner == "legacy" else owner, sid) for owner, sid in rows]
+    # The native SQLite fallback schedules workspaces loaded in this process.
+    with _init_lock:
+        return [key for key, state in STATES.items()
+                if state.watch.get("hours") and state.watch.get("next", 0) <= stamp]
+
+
+def check_account(owner, sid):
+    context = config.account.set(owner)
+    try:
+        briefing.refresh(cached_state(sid), scheduled=True)
+    finally:
+        config.account.reset(context)
+
+
+async def monitor():
+    while True:
+        try:
+            for owner, sid in await asyncio.to_thread(due_accounts):
+                try:
+                    await asyncio.to_thread(check_account, owner, sid)
+                except Exception:
+                    logging.getLogger("uvicorn.error").exception("Scheduled job check failed")
+        except Exception:
+            logging.getLogger("uvicorn.error").exception("Cannot load scheduled checks")
+        await asyncio.sleep(60)
 
 
 def prepare_workspace():
@@ -60,9 +102,12 @@ async def lifespan(_app):
                     raise
                 await asyncio.sleep(1)
         await asyncio.to_thread(postgres.initialize)
+    timer = asyncio.create_task(monitor())
     try:
         yield
     finally:
+        timer.cancel()
+        await asyncio.gather(timer, return_exceptions=True)
         if config.USE_POSTGRES:
             await postgres.async_engine().dispose()
             postgres.engine().dispose()
@@ -101,6 +146,18 @@ async def measure(request, call_next):
         route=getattr(request.scope.get("route"), "path", ""), status=response.status_code,
         ms=round((monotonic()-start)*1000))))
     return response
+
+
+@app.get("/api/briefing")
+def get_briefing(session_id: str):
+    return briefing.view(get_state(session_id))
+
+
+@app.post("/api/briefing")
+def update_briefing(req: briefing.Request):
+    state = get_state(req.session_id)
+    briefing.change(state, req)
+    return briefing.view(state)
 
 
 @app.get("/api/discover/categories")

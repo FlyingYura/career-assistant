@@ -33,7 +33,11 @@ LEVELS = {
 
 def context(state):
     # Inject at inference time, never copy the memory list into the SDK message history.
+    from .briefing import view
+    brief = view(state)
     data = dict(profile=state.profile, preferences=state.preferences, notes=list(state.memories.values()),
+                daily_briefing={k: brief[k] for k in ("date", "due", "interviews", "lessons", "matches")},
+                priorities=[(x["label"], x["title"]) for x in brief["items"][:5]],
                 projects=[(p["name"], p.get("summary", "")[:180]) for p in state.projects[:12]],
                 applications=[(j["vacancy"]["title"], j["stage"], j.get("reminder"),
                                (j.get("report") or {}).get("score")) for j in list(state.jobs.values())[-15:]],
