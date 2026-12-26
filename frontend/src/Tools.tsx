@@ -273,7 +273,8 @@ function Resume({
           </button>
         )}
         <button
-          disabled={!text.trim() || text.length > 40000 || saved}
+            data-command="save-version"
+            disabled={!text.trim() || text.length > 40000 || saved}
           onClick={() =>
             run("resume", { text, layout, template, base, job: job.id })
           }
@@ -590,6 +591,7 @@ function Task({
         <button
           className="primary"
           disabled={!!pending || !text.trim()}
+          data-command="evaluate"
           onClick={() => run("evaluate", { topic, text })}
         >
           {pending === "evaluate" ? t("Evaluating…") : t("Evaluate solution")}
@@ -811,6 +813,14 @@ function InterviewSession({ state, run }: Pick<Props, "state" | "run">) {
     [voice, msg] = useState("");
   const [adaptive, adapt] = useState(true);
   const q = state.interview.current_question;
+  // A palette command can replace the question while the interview stays mounted.
+  useEffect(() => {
+    if (!q || pending) return;
+    setTrack(activeTrack);
+    if (state.interview.project) setRepo(state.interview.project);
+    applyTopic(state.interview.topic || "");
+    setTopic(state.interview.topic || "");
+  }, [q]);
   const mic = useRef<{ stop: () => void; abort: () => void } | null>(null);
   const [listening, listen] = useState(false);
   useEffect(() => {
@@ -940,6 +950,7 @@ function InterviewSession({ state, run }: Pick<Props, "state" | "run">) {
         }
         show(action === "answer");
         requestAnimationFrame(() => {
+          if (document.activeElement === field.current) return;
           header.current?.focus({ preventScroll: true });
           header.current?.scrollIntoView({ block: "nearest" });
         });
@@ -973,6 +984,7 @@ function InterviewSession({ state, run }: Pick<Props, "state" | "run">) {
       className={q ? "" : "primary"}
       disabled={locked || !!unavailable || (!!q && changed)}
       type={q ? "button" : "submit"}
+      data-command="next"
       onClick={q ? () => submit("question", appliedTopic) : undefined}
     >
       {pending === "question"
@@ -1092,6 +1104,7 @@ function InterviewSession({ state, run }: Pick<Props, "state" | "run">) {
                   <button
                     disabled={!!pending}
                     aria-pressed={listening}
+                    data-command="voice"
                     onClick={record}
                   >
                     <Mic />
@@ -1349,6 +1362,7 @@ export function Library({
               ))}
               <button
                 className="primary"
+                data-command="sync"
                 disabled={!selected.length || query.isFetching}
                 onClick={() => run("sync", { text: user, selected })}
               >

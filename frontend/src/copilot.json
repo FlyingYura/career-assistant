@@ -1,10 +1,238 @@
 {
-  "Conversations": [
-    "Розмови",
-    "Gespräche",
-    "Conversaciones",
-    "Rozmowy"
+  "Memory": ["Пам’ять", "Gedächtnis", "Memoria", "Pamięć"],
+  "Career memory": [
+    "Кар’єрні нотатки",
+    "Karrierenotizen",
+    "Notas profesionales",
+    "Notatki zawodowe"
   ],
+  "Memory note": [
+    "Нотатка для асистента",
+    "Notiz für den Assistenten",
+    "Nota para el asistente",
+    "Notatka dla asystenta"
+  ],
+  "Remember": ["Запам’ятати", "Merken", "Recordar", "Zapamiętaj"],
+  "These notes inform future chats. Manage your skills and goals in Profile.": [
+    "Асистент враховує ці нотатки в наступних чатах. Змінюйте навички й цілі в профілі.",
+    "Diese Notizen gelten für zukünftige Chats. Fähigkeiten und Ziele im Profil bearbeiten.",
+    "Estas notas orientan los chats futuros. Edita tus habilidades y objetivos en Perfil.",
+    "Te notatki dotyczą przyszłych rozmów. Zmień umiejętności i cele w profilu."
+  ],
+  "Prepare application": [
+    "Підготувати заявку",
+    "Bewerbung vorbereiten",
+    "Preparar solicitud",
+    "Przygotuj aplikację"
+  ],
+  "Prepare interview": [
+    "Підготуватися до співбесіди",
+    "Interview vorbereiten",
+    "Preparar entrevista",
+    "Przygotuj rozmowę"
+  ],
+  "Job hunt": ["Пошук роботи", "Jobsuche", "Buscar empleo", "Szukaj pracy"],
+  "Rank vacancies": [
+    "Рейтинг вакансій",
+    "Stellen bewerten",
+    "Clasificar vacantes",
+    "Ranking ofert"
+  ],
+  "Portfolio audit": [
+    "Аналіз портфоліо",
+    "Portfolio prüfen",
+    "Revisar portafolio",
+    "Analiza portfolio"
+  ],
+  "Career gaps": [
+    "Прогалини в навичках",
+    "Kompetenzlücken",
+    "Habilidades pendientes",
+    "Braki kompetencji"
+  ],
+  "Weekly review": [
+    "Підсумки тижня",
+    "Wochenrückblick",
+    "Resumen semanal",
+    "Podsumowanie tygodnia"
+  ],
+  "Two-week plan": [
+    "План на два тижні",
+    "Zweiwochenplan",
+    "Plan de dos semanas",
+    "Plan na dwa tygodnie"
+  ],
+  "Review mistakes": [
+    "Аналіз помилок",
+    "Fehler prüfen",
+    "Revisar errores",
+    "Przejrzyj błędy"
+  ],
+  "Prepare résumé edits": [
+    "Підготувати зміни резюме",
+    "Lebenslauf überarbeiten",
+    "Ajustar currículum",
+    "Dostosuj CV"
+  ],
+  "Resume workflow": [
+    "Продовжити виконання",
+    "Fortsetzen",
+    "Reanudar",
+    "Wznów"
+  ],
+  "Stopping after this step": [
+    "Зупинка після цього кроку",
+    "Stopp nach diesem Schritt",
+    "Parar tras este paso",
+    "Zatrzymanie po tym kroku"
+  ],
+  "Cancelled": ["Скасовано", "Abgebrochen", "Cancelado", "Anulowano"],
+  "Accepted": ["Прийнято", "Übernommen", "Aceptado", "Zaakceptowano"],
+  "Review résumé edits": [
+    "Переглянути зміни резюме",
+    "Änderungen prüfen",
+    "Revisar cambios",
+    "Przejrzyj zmiany w CV"
+  ],
+  "Use in editor": [
+    "Відкрити в редакторі",
+    "Im Editor verwenden",
+    "Usar en el editor",
+    "Użyj w edytorze"
+  ],
+  "Review cover letter": [
+    "Переглянути супровідний лист",
+    "Anschreiben prüfen",
+    "Revisar carta",
+    "Przejrzyj list"
+  ],
+  "Add draft to documents": [
+    "Додати чернетку до документів",
+    "Entwurf zu Dokumenten hinzufügen",
+    "Añadir borrador a documentos",
+    "Dodaj szkic do dokumentów"
+  ],
+  "Interview questions": [
+    "Питання співбесіди",
+    "Interviewfragen",
+    "Preguntas de entrevista",
+    "Pytania rekrutacyjne"
+  ],
+  "Replace learning plan": [
+    "Замінити навчальний план",
+    "Lernplan ersetzen",
+    "Reemplazar plan de estudio",
+    "Zastąp plan nauki"
+  ],
+  "Applied today": [
+    "Подано сьогодні",
+    "Heute beworben",
+    "Enviadas hoy",
+    "Wysłane dziś"
+  ],
+  "Add note": [
+    "Додати нотатку",
+    "Notiz hinzufügen",
+    "Añadir nota",
+    "Dodaj notatkę"
+  ],
+  "Add topic": [
+    "Додати тему",
+    "Thema hinzufügen",
+    "Añadir tema",
+    "Dodaj temat"
+  ],
+  "Update status": [
+    "Змінити статус",
+    "Status ändern",
+    "Cambiar estado",
+    "Zmień status"
+  ],
+  "Import repository": [
+    "Імпортувати репозиторій",
+    "Repository importieren",
+    "Importar repositorio",
+    "Importuj repozytorium"
+  ],
+  "Check requirements": [
+    "Перевірити вимоги",
+    "Anforderungen prüfen",
+    "Revisar requisitos",
+    "Sprawdź wymagania"
+  ],
+  "Draft cover letter": [
+    "Створити чернетку листа",
+    "Anschreiben entwerfen",
+    "Redactar carta",
+    "Przygotuj list"
+  ],
+  "Prepare questions": [
+    "Підготувати питання",
+    "Fragen vorbereiten",
+    "Preparar preguntas",
+    "Przygotuj pytania"
+  ],
+  "Review weak answers": [
+    "Аналіз слабких відповідей",
+    "Schwache Antworten prüfen",
+    "Revisar respuestas débiles",
+    "Analiza słabych odpowiedzi"
+  ],
+  "Search DOU and Djinni": [
+    "Пошук на DOU та Djinni",
+    "DOU und Djinni durchsuchen",
+    "Buscar en DOU y Djinni",
+    "Szukaj na DOU i Djinni"
+  ],
+  "Shortlist new matches": [
+    "Відібрати вакансії",
+    "Neue Treffer auswählen",
+    "Seleccionar ofertas",
+    "Wybierz oferty"
+  ],
+  "Review projects": [
+    "Оцінити проєкти",
+    "Projekte prüfen",
+    "Revisar proyectos",
+    "Przejrzyj projekty"
+  ],
+  "Identify gaps": [
+    "Виявити прогалини",
+    "Lücken ermitteln",
+    "Identificar carencias",
+    "Znajdź braki"
+  ],
+  "Compare requirements": [
+    "Порівняти вимоги",
+    "Anforderungen vergleichen",
+    "Comparar requisitos",
+    "Porównaj wymagania"
+  ],
+  "Review activity": [
+    "Переглянути активність",
+    "Aktivität prüfen",
+    "Revisar actividad",
+    "Przejrzyj aktywność"
+  ],
+  "Check follow-ups": [
+    "Перевірити нагадування",
+    "Erinnerungen prüfen",
+    "Revisar recordatorios",
+    "Sprawdź przypomnienia"
+  ],
+  "Build study plan": [
+    "Створити план",
+    "Lernplan erstellen",
+    "Crear plan de estudio",
+    "Utwórz plan nauki"
+  ],
+  "Find recurring mistakes": [
+    "Знайти повторювані помилки",
+    "Wiederholte Fehler finden",
+    "Detectar errores recurrentes",
+    "Znajdź powtarzalne błędy"
+  ],
+  "Conversations": ["Розмови", "Gespräche", "Conversaciones", "Rozmowy"],
   "Search chats": [
     "Пошук у чатах",
     "Chats durchsuchen",
@@ -17,18 +245,8 @@
     "¿En qué trabajamos?",
     "Nad czym pracujemy?"
   ],
-  "Pin": [
-    "Закріпити",
-    "Anheften",
-    "Fijar",
-    "Przypnij"
-  ],
-  "Rename": [
-    "Перейменувати",
-    "Umbenennen",
-    "Cambiar nombre",
-    "Zmień nazwę"
-  ],
+  "Pin": ["Закріпити", "Anheften", "Fijar", "Przypnij"],
+  "Rename": ["Перейменувати", "Umbenennen", "Cambiar nombre", "Zmień nazwę"],
   "No matching chats": [
     "Чатів не знайдено",
     "Keine Treffer",
@@ -47,18 +265,8 @@
     "¿Eliminar la conversación y su memoria?",
     "Usunąć rozmowę i jej pamięć?"
   ],
-  "Favorite": [
-    "Обране",
-    "Favorit",
-    "Favorito",
-    "Ulubione"
-  ],
-  "Shortcut": [
-    "Скорочення",
-    "Kurzbefehl",
-    "Atajo",
-    "Skrót"
-  ],
+  "Favorite": ["Обране", "Favorit", "Favorito", "Ulubione"],
+  "Shortcut": ["Скорочення", "Kurzbefehl", "Atajo", "Skrót"],
   "No active vacancy": [
     "Немає активної вакансії",
     "Keine aktive Stelle",

@@ -295,6 +295,8 @@ export default function Discover({
                     ))}
                   </div>
                   <button
+                    data-command={"listing-" + j.url}
+                    data-title={j.title + " · " + j.company}
                     disabled={busy}
                     onClick={() =>
                       saved

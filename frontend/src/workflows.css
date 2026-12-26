@@ -1,0 +1,104 @@
+.work-card,
+.memory-box,
+.command-preview {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 18px;
+  background: var(--surface);
+  overflow-wrap: anywhere;
+  line-height: 1.55;
+  font-size: 14px;
+}
+.work-card .room-line,
+.memory-box .room-line {
+  flex-wrap: wrap;
+}
+.work-card strong,
+.memory-box span,
+.memory-box input {
+  flex: 1;
+  min-width: 100px;
+}
+.work-card progress {
+  display: block;
+  width: 100%;
+  height: 7px;
+  margin: 14px 0;
+  accent-color: var(--accent);
+}
+.work-card ol {
+  list-style: none;
+  padding: 0;
+  color: var(--muted);
+}
+.work-card li[data-current="true"],
+.command-preview small,
+.work-card a {
+  color: var(--accent);
+}
+.work-card p,
+.command-preview p {
+  white-space: pre-line;
+  margin: 9px 0;
+}
+.work-card details,
+.work-result {
+  border-top: 1px solid var(--line);
+  margin-top: 14px;
+  padding-top: 14px;
+}
+.work-card summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.work-card button,
+.command-preview button,
+.memory-box .room-line {
+  margin: 5px 5px 0 0;
+}
+.memory-box {
+  margin: 0 12px;
+  max-height: 40%;
+  overflow: auto;
+  flex-shrink: 0;
+}
+.dialog:has(.command-split) {
+  width: min(990px, 95vw);
+}
+.command-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: 12px;
+}
+.command-preview {
+  max-height: min(46dvh, 410px);
+  overflow: auto;
+}
+.command-preview h3 {
+  margin: 6px 0 14px;
+}
+.command-preview p {
+  font-size: 13px;
+  color: var(--muted);
+}
+.command-preview button {
+  font-size: 13px;
+}
+@media (max-width: 780px) {
+  .command-split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .command-split .command-list {
+    max-height: 26dvh;
+  }
+  .command-preview {
+    max-height: 25dvh;
+    padding: 10px;
+  }
+  .copilot-room .chat-title {
+    flex-wrap: wrap;
+  }
+  .work-card {
+    padding: 12px;
+  }
+}

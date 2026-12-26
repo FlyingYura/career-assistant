@@ -2,6 +2,7 @@ import { useText } from "../i18n";
 import { useEffect, useRef, useState } from "react";
 import { searchChats } from "../api";
 import Markdown from "./Markdown.jsx";
+import Workflow, { Memory } from "./Workflow";
 
 import {
   Plus,
@@ -90,6 +91,8 @@ export default function Chat({
   busy,
   status,
   onSend,
+  running,
+  cancel,
   state,
   run,
   remove,
@@ -101,6 +104,7 @@ export default function Chat({
 }) {
   const t = useText();
   const [filter, find] = useState("");
+  const [memory, showMemory] = useState(false);
   const [drawer, toggle] = useState(false);
   const [edit, setEdit] = useState("");
   const [name, rename] = useState("");
@@ -151,7 +155,20 @@ export default function Chat({
       write("");
       return;
     }
-    onSend(draft);
+    const task = actions.intent(draft);
+    if (task) {
+      if (task.disabled) {
+        palette(draft);
+        return;
+      }
+      execute(task);
+    } else if (
+      /^(follow[ -]up |resume for |continue learning$|weak skills$|applied today$|remote .+ jobs$|https:\/\/github\.com\/[\w-]+\/[\w.-]+\/?$)/i.test(
+        draft.trim(),
+      )
+    ) {
+      palette(draft);
+    } else onSend(draft);
     write("");
   }
   function command(key) {
@@ -294,6 +311,9 @@ export default function Chat({
                 : t("No active vacancy")}
             </small>
           </div>
+          <button aria-expanded={memory} onClick={() => showMemory(!memory)}>
+            {t("Memory")}
+          </button>
           {current && controls}
           <button
             className="mobile-history"
@@ -304,6 +324,14 @@ export default function Chat({
             <Plus />
           </button>
         </div>
+        {memory && (
+          <Memory
+            state={state}
+            run={run}
+            busy={busy}
+            close={() => showMemory(false)}
+          />
+        )}
         {edit && (
           <form
             className="room-line chat-edit"
@@ -349,8 +377,8 @@ export default function Chat({
               <h1>{t("What are we working on?")}</h1>
               <div className="chat-actions">
                 {(job
-                  ? ["match", "tailor", "interview", "letter"]
-                  : ["discover", "resume", "interview", "learning"]
+                  ? ["package", "prep", "rank", "weekly"]
+                  : ["hunt", "audit", "weekly", "plan"]
                 ).map(command)}
               </div>
             </div>
@@ -363,7 +391,19 @@ export default function Chat({
                       <SquareTerminal /> Career Copilot
                     </small>
                   )}
-                  <Message message={m} />
+                  {m.flow ? (
+                    <Workflow
+                      flow={m.flow}
+                      state={state}
+                      run={run}
+                      actions={actions}
+                      busy={busy}
+                      running={running}
+                      cancel={cancel}
+                    />
+                  ) : (
+                    <Message message={m} />
+                  )}
                   {m.status === "error" && (
                     <button
                       disabled={busy}

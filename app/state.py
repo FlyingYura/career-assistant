@@ -36,6 +36,7 @@ class AppState:
     transcript: list = field(default_factory=list)
     chat_id: str = ""
     chats: dict = field(default_factory=dict)
+    memories: dict = field(default_factory=dict)
     language: str = "English"
     emit: Callable[[dict], None] = field(default=_noop)
     busy: threading.Lock = field(default_factory=threading.Lock)
@@ -105,6 +106,7 @@ class AppState:
             "projects": self.projects, "active": self.active, "practice": self.practice, "history": self.history,
             "transcript": [m for m in self.transcript if m.get("thread", self.chat_id) == self.chat_id],
             "chat_id": self.chat_id, "chats": self.chat_index(), "language": self.language,
+            "memories": self.memories,
             "profile": self.profile, "preferences": self.preferences, "onboarded": self.onboarded,
             "base_resume": self.base_resume, "weekly_topics": self.weekly_topics,
             "vacancy": vacancy,

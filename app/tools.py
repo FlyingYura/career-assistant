@@ -120,5 +120,31 @@ def learning_resources(ctx: RunContextWrapper[AppState], topics: str) -> str:
     return _traced(ctx, "learning_resources", {"topics": topics}, lambda: actions.make_learning_plan(ctx.context, topics))
 
 
-TOOLS = [read_vacancy, skill_gap_check, cover_letter_saver, interview_question, evaluate_answer,
+@function_tool
+def search_workspace(ctx: RunContextWrapper[AppState], query: str) -> str:
+    """Look up saved roles, application notes, interview answers, study progress and imported projects.
+    Use an empty query for a recent overview or a keyword such as Docker or a company name.
+    """
+    def lookup():
+        s = ctx.context
+        rows = []
+        for job in reversed(list(s.jobs.values())):
+            v = job["vacancy"]
+            rows.append(f"Application: {v.get('title')} at {v.get('company')} · {job['stage']} · "
+                        f"Follow-up {job.get('reminder')} · {job.get('tracking', {})} · {job.get('notes', '')[:300]} · "
+                        + ", ".join(i["skill"] for i in v.get("requirements", [])))
+        for h in reversed(s.history):
+            rows.append(f"Interview: {h.get('topic')} · {h['score']}/10 · {h['question']} · "
+                        f"{h.get('answer','')[:300]} · Missing: {h.get('missing', [])}")
+        for topic, item in s.practice.items():
+            rows.append(f"Practice: {topic} · {len(item.get('checks', []))}/3 · {item.get('feedback', '')[:180]}")
+        for p in s.projects:
+            rows.append(f"Repository: {p['name']} · {p.get('summary')} · {p.get('checks')}")
+        words = query.casefold().split()
+        hits = [r[:650] for r in rows if all(w in r.casefold() for w in words)]
+        return "\n".join(hits[:12])[:4500] or "No workspace records found."
+    return _traced(ctx, "search_workspace", {"query": query}, lookup)
+
+
+TOOLS = [search_workspace, read_vacancy, skill_gap_check, cover_letter_saver, interview_question, evaluate_answer,
          search_knowledge_base, import_github_projects, learning_resources]

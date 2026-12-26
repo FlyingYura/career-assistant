@@ -1,5 +1,5 @@
 import { useText } from "./i18n";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { useState } from "react";
 import {
   ArrowUpRight,
@@ -545,7 +545,8 @@ export function Applications(props: Props) {
 
   const { state, job, run } = props;
   const [query, search] = useState("");
-  const [filter, select] = useState("");
+  const searchParams = useLocation().search;
+  const [filter, select] = useState(new URLSearchParams(searchParams).get("filter") || "");
   const visible = state.jobs.filter(
     (j) =>
       [
@@ -559,6 +560,7 @@ export function Applications(props: Props) {
         .toLowerCase()
         .includes(query.trim().toLowerCase()) &&
       (!filter ||
+        (filter === "Today" && j.applied === today()) ||
         (filter === "High" && j.tracking?.priority === "High") ||
         (filter === "Due" &&
           j.stage !== "Closed" &&
@@ -589,6 +591,7 @@ export function Applications(props: Props) {
               ["", "All"],
               ["High", "High priority"],
               ["Due", "Follow-ups due"],
+              ["Today", "Applied today"],
               ["Upcoming", "Upcoming interviews"],
             ].map(([key, label]) => (
               <button

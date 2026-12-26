@@ -83,7 +83,9 @@ class Command(BaseModel):
     thread: str = ""
     action: Literal["chat_open", "chat_rename", "chat_pin", "select", "update", "match", "letter", "review", "tailor", "resume", "question",
                     "answer", "plan", "task", "evaluate", "confirm", "sync", "reset", "language",
-                    "profile", "preferences", "skip_setup"]
+                    "profile", "preferences", "skip_setup", "memory", "flow", "advance", "accept", "cancel_flow", "add_note", "add_topic"]
+    flow_id: str = ""
+    step: int = 0
     job: str = ""
     text: str = Field("", max_length=40000)
     topic: str = Field("", max_length=180)
@@ -198,6 +200,23 @@ def roadmap(state, topic):
 
 def execute(state, cmd):
     a, text, topic = cmd.action, cmd.text.strip(), cmd.topic.strip()
+    if a in ("flow", "advance", "accept", "cancel_flow", "memory"):
+        from . import copilot
+        return copilot.execute(state, cmd)
+    if a == "add_topic":
+        if not topic:
+            raise ValueError("Enter a topic.")
+        lesson = learning.build_plan(learning.collect_topics(None, [], [topic]), max_topics=1, online=False)[0]
+        lesson["assignment"] = assignment(lesson["topic"])
+        if not any(i["topic"].casefold() == lesson["topic"].casefold() for i in state.learning_plan or []):
+            state.learning_plan = [*(state.learning_plan or []), lesson]
+        return
+    if a == "add_note":
+        job = state.jobs.get(cmd.job)
+        if not job or not text:
+            raise ValueError("Select a vacancy and enter a note.")
+        job["notes"] = (job.get("notes", "") + "\n" + text).strip()
+        return
     if a == "resume" and cmd.base:
         save_version(state.base_resume, text, cmd.template, "", cmd.layout)
         return

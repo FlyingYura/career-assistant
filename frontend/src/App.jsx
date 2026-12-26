@@ -3,6 +3,7 @@ import { Account, Help } from "./Account";
 import Commands from "./Commands";
 import { registry } from "./actions";
 import "./copilot.css";
+import "./workflows.css";
 import {
   Appearance,
   Motion,
@@ -10,7 +11,14 @@ import {
   useAppearance,
   useInteractions,
 } from "./Experience";
-import { lazy, Suspense, useCallback, useEffect, useState } from "react";
+import {
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useState,
+  useRef,
+} from "react";
 import * as api from "./api";
 import Chat from "./components/Chat.jsx";
 import {
@@ -94,12 +102,27 @@ export default function App({ user, logout, GithubLink }) {
   const [busy, setBusy] = useState(false);
   const [panel, setPanel] = useState("");
   const [seed, setSeed] = useState("");
+  const [selection, setSelection] = useState("");
+  const [running, runningId] = useState("");
+  const stop = useRef(false);
+  function capture() {
+    const el = document.activeElement;
+    setSelection(
+      (el?.tagName === "TEXTAREA"
+        ? el.value.slice(el.selectionStart, el.selectionEnd)
+        : window.getSelection()?.toString() || ""
+      )
+        .trim()
+        .slice(0, 4000),
+    );
+  }
   const [drafts, setDrafts] = useState({});
   const thread = appState.chat_id || sessionId;
   const draft = drafts[thread] || "";
   const writeDraft = (text) =>
     setDrafts((prev) => ({ ...prev, [thread]: text }));
   const palette = (value = "") => {
+    capture();
     setSeed(value);
     setPanel("commands");
   };
@@ -168,6 +191,7 @@ export default function App({ user, logout, GithubLink }) {
         e.preventDefault();
         if (!e.repeat) {
           toggle(false);
+          capture();
           setSeed("");
           setPanel((value) => (value === "commands" ? "" : "commands"));
         }
@@ -329,7 +353,8 @@ export default function App({ user, logout, GithubLink }) {
       });
       setAppState(state);
       if (["sync", "confirm"].includes(action)) refreshKb();
-      if (action === "reset" || action === "chat_open") restoreMessages(state);
+      if (["reset", "chat_open", "accept", "cancel_flow"].includes(action))
+        restoreMessages(state);
       if (to) {
         open("");
         navigate(to);
@@ -357,7 +382,49 @@ export default function App({ user, logout, GithubLink }) {
         return next;
       });
     });
+  function workflow(kind, text, job, resume) {
+    return perform(async () => {
+      stop.current = false;
+      navigate("/assistant");
+      let flow = resume;
+      const step = async (action) => {
+        const state = await api.command({
+          session_id: sessionId,
+          thread,
+          action,
+          topic: kind,
+          text,
+          job,
+          flow_id: flow?.id,
+          step: flow?.step,
+        });
+        setAppState(state);
+        restoreMessages(state);
+        flow = flow
+          ? state.transcript.find((m) => m.flow?.id === flow.id).flow
+          : state.transcript.at(-1).flow;
+      };
+      try {
+        if (!flow) await step("flow");
+        runningId(flow.id);
+        while (flow.step < flow.steps.length && !stop.current)
+          await step("advance");
+        if (stop.current && flow.step < flow.steps.length)
+          await step("cancel_flow");
+      } finally {
+        runningId("");
+      }
+    });
+  }
   const actions = registry({
+    selection,
+    workflow,
+    captureUrl: (url) =>
+      perform(async () => {
+        const result = await api.loadVacancy(sessionId, url);
+        if (result.failures?.length) throw new Error(result.failures[0].error);
+        setAppState(result);
+      }),
     state: appState,
     run,
     open,
@@ -587,6 +654,10 @@ export default function App({ user, logout, GithubLink }) {
                       busy={busy}
                       status={status}
                       onSend={send}
+                      running={running}
+                      cancel={() => {
+                        stop.current = true;
+                      }}
                       state={appState}
                       run={run}
                       remove={deleteChat}
@@ -611,7 +682,7 @@ export default function App({ user, logout, GithubLink }) {
                 />
                 <Route
                   path="/applications"
-                  element={<Applications {...props} />}
+                  element={<Applications key={location.search} {...props} />}
                 />
                 <Route path="/documents" element={<Documents {...props} />} />
                 <Route

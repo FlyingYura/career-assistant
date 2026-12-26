@@ -307,8 +307,8 @@ export function Export({ text, name, template = "Modern", layout }: Props) {
   }
   return (
     <>
-      <button onClick={print}>{t("Print / PDF")}</button>
-      <button onClick={doc}>DOCX</button>
+      <button data-command="pdf" onClick={print}>{t("Print / PDF")}</button>
+      <button data-command="docx" onClick={doc}>DOCX</button>
     </>
   );
 }

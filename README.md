@@ -66,6 +66,27 @@ In **Personalization**, choose a theme, accent color, contrast and animation int
 
 On the dashboard, drag the Möbius strip or focus it and use the arrow keys. Select a technology under **Explore skills** to prefill the learning roadmap. The shortcuts prioritize skill gaps and repository languages, then offer common study topics.
 
+### Guided work in Copilot
+
+Use **Memory** in the assistant for editable notes that apply across conversations. Copilot also reads your current profile, application history, project summaries, recent scores and learning progress. Removing a note changes future context. It leaves past conversations intact.
+
+Try these requests in chat or Ctrl + K.
+
+| Request | What happens |
+|---|---|
+| Prepare everything I need to apply for this vacancy | Reviews requirements, prepares résumé edits and a cover letter, and proposes interview questions |
+| Prepare me for my next interview | Uses the nearest upcoming tracked interview or your active role, then checks gaps and weak answers |
+| Find remote junior ML jobs | Searches DOU and Djinni and shortlists new results using your portfolio |
+| Rank vacancies | Compares open saved roles using the existing evidence scores |
+| Portfolio audit | Checks project evidence and suggests improvements |
+| Career gaps | Counts recurring gaps across saved roles |
+| Create a two-week study plan for Docker | Previews a roadmap before you replace your existing plan |
+| Weekly review | Summarizes applications, practice and overdue follow-ups |
+
+A workflow saves each completed step in the conversation. Cancellation takes effect between steps. Reopen an interrupted workflow and choose **Resume workflow** to retry. Review suggestions before moving them into Documents or starting practice. Copilot does not submit applications or contact recruiters.
+
+The palette also accepts `practice SQL`, `applied today`, `follow up Friday`, `resume for Example`, `/note Ask about onboarding`, `/stage Applied` and `/topic Docker`. Paste a vacancy or public GitHub repository URL for quick capture. Highlight text and press Ctrl + K to draft a question about it. Use the arrow keys to preview a result and Tab to reach its actions. English command patterns work without a model. Drafting a letter and free-form chat require LM Studio.
+
 ### Try a first application
 
 1. **Library** — Upload a résumé as Markdown, plain text or PDF. You can try the [sample résumé](examples/candidate/resume.md) first. Select up to 15 public GitHub repositories to inspect their READMEs, dependencies and source files.

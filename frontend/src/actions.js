@@ -45,6 +45,9 @@ export function registry({
   palette,
   t,
   page,
+  selection,
+  workflow,
+  captureUrl,
 }) {
   const job = state.jobs.find((j) => j.id === state.active);
   const role = job?.vacancy.title;
@@ -133,6 +136,96 @@ export function registry({
     commands.unshift(
       link("resume-interview", "Mock interview", Mic, "/interview"),
     );
+  const today = new Date();
+  const iso = (d) =>
+    [
+      d.getFullYear(),
+      String(d.getMonth() + 1).padStart(2, "0"),
+      String(d.getDate()).padStart(2, "0"),
+    ].join("-");
+  const next = state.jobs
+    .filter(
+      (j) => j.stage !== "Closed" && j.tracking?.interview_date >= iso(today),
+    )
+    .sort((a, b) =>
+      a.tracking.interview_date.localeCompare(b.tracking.interview_date),
+    )[0];
+  const flows = {
+    package: "Prepare application",
+    prep: "Prepare interview",
+    hunt: "Job hunt",
+    rank: "Rank vacancies",
+    audit: "Portfolio audit",
+    gaps: "Career gaps",
+    weekly: "Weekly review",
+    plan: "Two-week plan",
+    weak: "Review mistakes",
+    tailor: "Prepare résumé edits",
+  };
+  function task(kind, query = flows[kind], target = job) {
+    const needs = ["package", "prep", "tailor"].includes(kind);
+    return act(
+      kind,
+      t(flows[kind]),
+      Sparkles,
+      () => workflow(kind, query, target?.id),
+      needs ? target?.vacancy.title || missing : t("Ask Copilot"),
+      needs && !target ? missing : "",
+      "flow:" + kind,
+    );
+  }
+  commands.push(
+    ...Object.keys(flows)
+      .filter((k) => k !== "tailor")
+      .map((k) => task(k)),
+  );
+  const local = [...document.querySelectorAll("main button[data-command]")]
+    .filter((b) => b.offsetWidth && !b.disabled)
+    .map((b) =>
+      act(
+        b.dataset.title ? "listing" : b.dataset.command,
+        b.dataset.title || b.innerText,
+        Sparkles,
+        () => requestAnimationFrame(() => b.click()),
+        b.dataset.title ? b.innerText : page,
+        "",
+        b.dataset.command,
+      ),
+    );
+  if (selection)
+    local.unshift(
+      act(
+        "selection",
+        t("Ask Copilot"),
+        MessageSquare,
+        () =>
+          ask(
+            "Help me improve this selection from " + page + ":\n" + selection,
+          ),
+        selection,
+      ),
+    );
+  if (job)
+    local.push(
+      act("note", t("Add note"), PencilLine, () => palette("/note "), detail),
+      act(
+        "stage",
+        t("Update status"),
+        BriefcaseBusiness,
+        () => palette("/stage "),
+        detail,
+      ),
+    );
+  commands.push(
+    act(
+      "topic",
+      t("Add topic"),
+      BookOpen,
+      () => palette("/topic "),
+      "/topic Docker",
+    ),
+    ...local,
+  );
   const roles = state.jobs.map((j) =>
     act(
       "job",
@@ -144,6 +237,34 @@ export function registry({
       "job:" + j.id,
     ),
   );
+  roles.forEach((entry, i) => {
+    const j = state.jobs[i],
+      v = j.vacancy;
+    entry.preview = [
+      v.location,
+      j.stage,
+      j.report?.items?.length ? j.report.score + "%" : null,
+      v.requirements
+        ?.slice(0, 6)
+        .map((r) => r.skill)
+        .join(" · "),
+      j.notes,
+    ].filter(Boolean);
+    entry.buttons = [
+      task("package", flows.package, j),
+      task("prep", flows.prep, j),
+      act("explain", t("Ask Copilot"), Sparkles, () =>
+        ask(
+          "Explain these vacancy requirements for " +
+            v.title +
+            " at " +
+            v.company +
+            ": " +
+            JSON.stringify(v.requirements).slice(0, 3000),
+        ),
+      ),
+    ];
+  });
   const topics = [
     ...new Set(
       [
@@ -203,6 +324,55 @@ export function registry({
         "answer:" + i,
       ),
     );
+  projects.forEach((entry, i) => {
+    const p = state.projects[i];
+    entry.preview = [
+      p.summary,
+      p.url,
+      Object.keys(p.languages || {}).join(" · "),
+    ];
+    entry.buttons = [
+      act("review", t("Ask Copilot"), Sparkles, () =>
+        ask(
+          "Review my imported repository " +
+            p.name +
+            " using project evidence. What should I improve?",
+        ),
+      ),
+    ];
+  });
+  history.forEach((entry, i) => {
+    const h = state.history[state.history.length - 1 - i];
+    entry.preview = [entry.detail, h.answer, h.feedback];
+    entry.buttons = [
+      act("improve", t("Ask Copilot"), Sparkles, () =>
+        ask(
+          "Help me improve this answer: " +
+            h.question +
+            "\n" +
+            h.answer +
+            "\nFeedback: " +
+            h.feedback,
+        ),
+      ),
+    ];
+  });
+  skill.forEach((entry, i) => {
+    const name = topics[i],
+      item = state.learning_plan?.find((x) => x.topic === name);
+    entry.preview = [
+      item?.assignment,
+      item ? (state.practice[name]?.checks?.length || 0) + "/3" : null,
+    ];
+    entry.buttons = [
+      act(
+        "practice",
+        t("Mock interview"),
+        Mic,
+        direct("question", { topic: name, track: "technical" }, "/interview"),
+      ),
+    ];
+  });
   const contextual =
     {
       "/interview": ["weaknesses", "interview"],
@@ -210,9 +380,145 @@ export function registry({
       "/applications": ["remind", "compare"],
       "/learning": ["learn", "interview"],
       "/vacancies": ["match", "tailor", "compare"],
+      "/discover": ["add", "flow:hunt", "compare"],
+      "/library": ["flow:audit", "github"],
+      "/assistant": ["flow:weekly", "flow:package", "flow:prep"],
     }[page] || [];
+  contextual.unshift(...local.slice(0, 5).map((i) => i.id));
+  function intent(raw) {
+    const q = raw
+      .trim()
+      .replace(/[?.!]+$/, "")
+      .replace(/^(?:please |can you |could you )+/i, "");
+    if (!q || q.includes("\n") || q.length > 500) return;
+    if (
+      /^(prepare|create|build|generate|make).*(application|everything.*apply)|^application package/i.test(
+        q,
+      )
+    )
+      return task("package", raw);
+    if (/^(prepare|prep|help me prepare).*interview/i.test(q))
+      return task("prep", raw, /next|tomorrow/i.test(q) ? next || job : job);
+    if (
+      /^(?:find|search|show|look for).*(?:jobs|positions|vacancies|roles)|^job hunt$/i.test(
+        q,
+      )
+    )
+      return task("hunt", raw);
+    if (
+      /^(which|rank|compare|prioritize).*(vacanc|roles|jobs|prioriti)/i.test(q)
+    )
+      return task("rank", raw);
+    if (
+      /^(portfolio audit|audit my portfolio|which .*project.*improve)/i.test(q)
+    )
+      return task("audit", raw);
+    if (/^(weekly review|review my week|summari[sz]e my week)/i.test(q))
+      return task("weekly", raw);
+    if (/^(career gaps|skill gaps|what skills am i missing)/i.test(q))
+      return task("gaps", raw);
+    if (/^(what .*wrong|review mistakes|what are my weaknesses)/i.test(q))
+      return task("weak", raw);
+    if (
+      /^(?:create|build|make|generate).*(study plan|learning plan|roadmap)|^two.week plan/i.test(
+        q,
+      )
+    )
+      return task("plan", raw);
+    if (/^(?:tailor|adapt|make).*(résumé|resume|cv)(?:\s|$)/i.test(q))
+      return task("tailor", raw);
+  }
   function results(raw) {
     const value = raw.trimStart();
+    const natural = intent(value);
+    if (natural) return [natural];
+    const phrase = value.trim().toLowerCase();
+    const repo = value
+      .trim()
+      .match(/^https:\/\/github\.com\/([\w-]+)\/([\w.-]+)\/?$/i);
+    if (repo) {
+      const [, owner, name] = repo;
+      const sameUser = state.projects.every((p) =>
+        p.url
+          .toLowerCase()
+          .startsWith("https://github.com/" + owner.toLowerCase() + "/"),
+      );
+      const selected = [
+        ...new Set([...state.projects.map((p) => p.name), name]),
+      ];
+      return [
+        act(
+          "github",
+          t("Import repository") + " · " + owner + "/" + name,
+          FolderGit2,
+          sameUser
+            ? () => {
+                if (
+                  confirm(
+                    t("Sync selected") + " · " + selected.join(", ") + "?",
+                  )
+                )
+                  run("sync", { text: owner, selected });
+              }
+            : route("/library"),
+          sameUser ? t("Sync selected") : t("Manage repositories"),
+        ),
+      ];
+    }
+    if (/^https?:\/\/\S+$/i.test(phrase))
+      return [
+        act(
+          "save",
+          t("Add vacancy"),
+          Plus,
+          () => captureUrl(value.trim()),
+          value,
+        ),
+      ];
+    if (/^practice .+/i.test(value))
+      return results("/interview " + value.slice(9));
+    if (/^(?:remote .+|.+ remote) jobs$/.test(phrase))
+      return results("/discover " + value.slice(0, -5));
+    if (phrase === "weak skills") return results("/weaknesses");
+    if (phrase === "applied today")
+      return [
+        link(
+          "today",
+          "Applied today",
+          CalendarClock,
+          "/applications?filter=Today",
+        ),
+      ];
+    if (phrase === "continue learning")
+      return [link("continue", "Learning roadmap", BookOpen, "/learning")];
+    if (/^follow[ -]up /.test(phrase)) {
+      const when = phrase.slice(10);
+      const weekday = [
+        "sunday",
+        "monday",
+        "tuesday",
+        "wednesday",
+        "thursday",
+        "friday",
+        "saturday",
+      ].indexOf(when);
+      const d = new Date();
+      if (weekday >= 0)
+        d.setDate(d.getDate() + ((weekday - d.getDay() + 7) % 7 || 7));
+      return results("/remind " + (weekday >= 0 ? iso(d) : when));
+    }
+    if (/^r(?:e|é)sum(?:e|é) for .+/.test(phrase))
+      return roles
+        .filter((r) => normalize(r.title).includes(phrase.slice(11)))
+        .map((r) => ({
+          ...task(
+            "tailor",
+            value,
+            state.jobs.find((j) => "job:" + j.id === r.id),
+          ),
+          id: "tailor-" + r.id,
+          detail: r.title,
+        }));
     const [firstWord, ...rest] = value.slice(1).split(/\s+/);
     const key = firstWord.toLowerCase();
     const arg = rest.join(" ").trim();
@@ -227,6 +533,42 @@ export function registry({
         ),
       ];
     if (value.startsWith("/") && rest.length) {
+      if (key === "topic")
+        return [
+          act(
+            "topic",
+            t("Add topic"),
+            BookOpen,
+            direct("add_topic", { topic: arg }),
+            arg || "/topic Docker",
+            arg ? "" : t("Optional topic"),
+          ),
+        ];
+      if (key === "note")
+        return [
+          act(
+            "note",
+            t("Add note"),
+            PencilLine,
+            direct("add_note", { job: job?.id, text: arg }),
+            arg || detail,
+            missing || (!arg ? detail : ""),
+          ),
+        ];
+      if (key === "stage")
+        return ["Saved", "Applied", "Interview", "Offer", "Closed"]
+          .filter((s) => normalize(s).startsWith(normalize(arg)))
+          .map((s) =>
+            act(
+              "stage",
+              t(s),
+              BriefcaseBusiness,
+              direct("update", { job: job?.id, stage: s }),
+              detail,
+              missing,
+              "stage:" + s,
+            ),
+          );
       if (key === "theme")
         return ["dark", "light", "system"]
           .filter((x) => x.startsWith(arg))
@@ -361,5 +703,5 @@ export function registry({
       .sort((a, b) => b[1] - a[1])
       .map(([c]) => c);
   }
-  return { results, commands, contextual };
+  return { results, commands, contextual, intent, workflow, captureUrl, ask };
 }

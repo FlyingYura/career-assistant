@@ -60,7 +60,15 @@ export default function Commands({ seed, actions, execute, busy, userId }) {
       });
     if (
       actions.commands.includes(entry) &&
-      ["interview", "learn", "theme", "remind"].includes(entry.id)
+      [
+        "interview",
+        "learn",
+        "theme",
+        "remind",
+        "topic",
+        "note",
+        "stage",
+      ].includes(entry.id)
     ) {
       change("/" + entry.key + " ");
       return;
@@ -100,6 +108,10 @@ export default function Commands({ seed, actions, execute, busy, userId }) {
           }}
           onKeyDown={(e) => {
             if (e.nativeEvent.isComposing || !matches.length) return;
+            if (e.key === "Tab" && !e.shiftKey && item?.buttons?.length) {
+              e.preventDefault();
+              document.querySelector(".command-preview button")?.focus();
+            }
             if (e.key === "Enter") {
               e.preventDefault();
               choose(item);
@@ -139,35 +151,61 @@ export default function Commands({ seed, actions, execute, busy, userId }) {
           </button>
         ))}
       </div>
-      <div
-        className="command-list"
-        id="command-list"
-        ref={list}
-        role="listbox"
-        aria-label={t("Commands")}
-      >
-        {matches.map((entry, i) => (
-          <div
-            key={entry.id}
-            role="option"
-            id={"command-" + i}
-            aria-selected={i === selected}
-            aria-disabled={!!entry.disabled || busy}
-            onClick={() => choose(entry)}
-          >
-            <entry.Icon />
-            <span>/{entry.key}</span>
-            <strong>
-              {entry.title}
-              {entry.detail && <small>{entry.disabled || entry.detail}</small>}
-            </strong>
-            {stars.includes(entry.id) ? (
-              <Star />
-            ) : i === selected ? (
-              <CornerDownLeft />
-            ) : null}
-          </div>
-        ))}
+      <div className={item?.preview ? "command-split" : ""}>
+        <div
+          className="command-list"
+          id="command-list"
+          ref={list}
+          role="listbox"
+          aria-label={t("Commands")}
+        >
+          {matches.map((entry, i) => (
+            <div
+              key={entry.id}
+              role="option"
+              id={"command-" + i}
+              aria-selected={i === selected}
+              aria-disabled={!!entry.disabled || busy}
+              onPointerMove={(e) => {
+                if (e.pointerType === "mouse" && (e.movementX || e.movementY))
+                  highlight(i);
+              }}
+              onClick={() => choose(entry)}
+            >
+              <entry.Icon />
+              <span>/{entry.key}</span>
+              <strong>
+                {entry.title}
+                {entry.detail && (
+                  <small>{entry.disabled || entry.detail}</small>
+                )}
+              </strong>
+              {stars.includes(entry.id) ? (
+                <Star />
+              ) : i === selected ? (
+                <CornerDownLeft />
+              ) : null}
+            </div>
+          ))}
+        </div>
+        {item?.preview && (
+          <aside key={item.id} className="command-preview">
+            <small>/{item.key}</small>
+            <h3>{item.title}</h3>
+            {item.preview.filter(Boolean).map((p, i) => (
+              <p key={i}>{p}</p>
+            ))}
+            {item.buttons?.map((b) => (
+              <button
+                key={b.id}
+                disabled={busy || !!b.disabled}
+                onClick={() => choose(b)}
+              >
+                {t(b.title)}
+              </button>
+            ))}
+          </aside>
+        )}
       </div>
       {!matches.length && <p role="status">{t("No matching commands")}</p>}
       <div className="command-foot">
