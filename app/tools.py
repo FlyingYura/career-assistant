@@ -1,11 +1,33 @@
 import logging
+import re
 import time
+from contextvars import ContextVar
 
 from agents import RunContextWrapper, function_tool
 
 from . import actions, interviews
 from .state import AppState
-from .vacancy import VacancyError
+from .vacancy import URL_RE, VacancyError
+
+# Scoped to one assistant turn, including async tool calls.
+vacancy_message = ContextVar("vacancy_message", default="")
+
+
+def supplied_urls(text):
+    return frozenset(url.rstrip(".,;") for url in URL_RE.findall(text))
+
+
+def can_import(message):
+    """Only expose the importer for links or plausible pasted descriptions."""
+    if supplied_urls(message):
+        return True
+    text = message.strip()
+    if len(text) < 80:
+        return False
+    return bool(re.search(r"(?im)(?:requirements|responsibilities|qualifications|we (?:are |seek|offer)|"
+                          r"you will|must.have|years? of experience|обов’язки|вимоги|пропонуємо|^[-•*] )", text)
+                or ("\n" in text and len(text) >= 180))
+
 
 log = logging.getLogger("career.tools")
 
@@ -29,11 +51,22 @@ def _traced(ctx: RunContextWrapper[AppState], name: str, args: dict, fn) -> str:
 @function_tool
 def read_vacancy(ctx: RunContextWrapper[AppState], source: str) -> str:
     """Load a job vacancy and extract its requirements. Accepts a URL (LinkedIn, DOU, Djinni, Work.ua or any
-    public vacancy page) or the full vacancy text pasted by the user. Must be called before skill_gap_check.
+    public vacancy page) or full posting pasted in this message. Never reload an existing role by title.
+    Use skill_gap_check directly for the current vacancy.
 
     Args:
         source: The vacancy URL, or the complete vacancy text.
     """
+    message = vacancy_message.get()
+    urls = supplied_urls(source)
+    # A supplied link does not authorize invented text alongside it.
+    links_only = urls and not URL_RE.sub("", source).strip(" \t\r\n,;.")
+    if not links_only and (len(source.strip()) < 80 or not can_import(source)
+                           or " ".join(source.split()) not in " ".join(message.split())):
+        return "ERROR: Use skill_gap_check directly for the active role. Only import a new posting pasted by the user."
+    if urls and not urls.issubset(supplied_urls(message)):
+        return ("ERROR: Only use vacancy links supplied in the current message. "
+                "For job searches, suggest Discover or the Job hunt workflow.")
     return _traced(ctx, "read_vacancy", {"source": source[:200]},
                    lambda: actions.load_vacancy(ctx.context, source))
 

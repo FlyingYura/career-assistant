@@ -1,3 +1,4 @@
+import { workflowIntent } from "./intent";
 import { tracks } from "./model";
 import { articles } from "./guides";
 import {
@@ -173,6 +174,7 @@ export function registry({
     package: "Prepare application",
     prep: "Prepare interview",
     hunt: "Job hunt",
+    fit: "Check match",
     rank: "Rank vacancies",
     audit: "Portfolio audit",
     gaps: "Career gaps",
@@ -182,7 +184,7 @@ export function registry({
     tailor: "Prepare résumé edits",
   };
   function task(kind, query = flows[kind], target = job) {
-    const needs = ["package", "prep", "tailor"].includes(kind);
+    const needs = ["package", "prep", "tailor", "fit"].includes(kind);
     return act(
       kind,
       t(flows[kind]),
@@ -553,47 +555,13 @@ export function registry({
     }[page] || [];
   contextual.unshift(...local.slice(0, 5).map((i) => i.id));
   function intent(raw) {
-    const q = raw
-      .trim()
-      .replace(/[?.!]+$/, "")
-      .replace(/^(?:please |can you |could you )+/i, "");
-    if (!q || q.includes("\n") || q.length > 500) return;
-    if (
-      /^(prepare|create|build|generate|make).*(application|everything.*apply)|^application package/i.test(
-        q,
-      )
-    )
-      return task("package", raw);
-    if (/^(prepare|prep|help me prepare).*interview/i.test(q))
-      return task("prep", raw, /next|tomorrow/i.test(q) ? next || job : job);
-    if (
-      /^(?:find|search|show|look for).*(?:jobs|positions|vacancies|roles)|^job hunt$/i.test(
-        q,
-      )
-    )
-      return task("hunt", raw);
-    if (
-      /^(which|rank|compare|prioritize).*(vacanc|roles|jobs|prioriti)/i.test(q)
-    )
-      return task("rank", raw);
-    if (
-      /^(portfolio audit|audit my portfolio|which .*project.*improve)/i.test(q)
-    )
-      return task("audit", raw);
-    if (/^(weekly review|review my week|summari[sz]e my week)/i.test(q))
-      return task("weekly", raw);
-    if (/^(career gaps|skill gaps|what skills am i missing)/i.test(q))
-      return task("gaps", raw);
-    if (/^(what .*wrong|review mistakes|what are my weaknesses)/i.test(q))
-      return task("weak", raw);
-    if (
-      /^(?:create|build|make|generate).*(study plan|learning plan|roadmap)|^two.week plan/i.test(
-        q,
-      )
-    )
-      return task("plan", raw);
-    if (/^(?:tailor|adapt|make).*(résumé|resume|cv)(?:\s|$)/i.test(q))
-      return task("tailor", raw);
+    const kind = workflowIntent(raw, !!job);
+    if (!kind) return;
+    return task(
+      kind,
+      raw,
+      kind === "prep" && /next|tomorrow/i.test(raw) ? next || job : job,
+    );
   }
   function results(raw) {
     const value = raw.trimStart();

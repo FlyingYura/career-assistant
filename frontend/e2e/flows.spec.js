@@ -1,4 +1,59 @@
 import { test, expect } from "./signed-in";
+
+test("advice on this job uses the selected vacancy without loading a new one", async ({
+  page,
+}) => {
+  const question = "what can i improve at for this job";
+  const input = page.locator(".chat-write textarea");
+  await page.goto("/#/assistant");
+  await input.fill(question);
+  await input.press("Enter");
+  await expect(page.locator(".chat-guide")).toContainText(
+    "Select a vacancy first",
+  );
+  await page.goto("/");
+  await page.getByText("Add vacancy", { exact: true }).first().click();
+  await page
+    .getByLabel("Vacancy source")
+    .fill(
+      "Localization and Perception Engineer\nRequired skills: Python, Docker and Kubernetes. Build and deploy vision services and maintain production infrastructure.",
+    );
+  await page.getByText("Load vacancy").click();
+  await expect(page.getByText("Check match")).toBeVisible();
+  await page.goto("/#/assistant");
+  const chatRequests = [];
+  page.on("request", (r) => {
+    if (r.url().endsWith("/api/chat")) chatRequests.push(r.url());
+  });
+  await input.fill(question);
+  await input.press("Enter");
+  const card = page.locator(".work-card").last();
+  await expect(card).toContainText("2 / 2");
+  await expect(card).toContainText("Localization and Perception Engineer");
+  await expect(card).toContainText("Python");
+  expect(chatRequests).toEqual([]);
+  await page.reload();
+  await expect(card).toContainText("Python");
+});
+
+test("singular job searches run Job hunt without a model-generated vacancy", async ({
+  page,
+}) => {
+  await page.goto("/#/assistant");
+  const input = page.locator(".chat-write textarea");
+  for (const query of [
+    "find a senior ml/ai job in lviv",
+    "help me find a senior ML vacancy in Lviv",
+  ]) {
+    await input.fill(query);
+    await input.press("Enter");
+    const card = page.locator(".work-card").last();
+    await expect(card).toContainText("2 / 2");
+    await expect(card).toContainText("Location · Lviv");
+    await expect(card).toContainText("AI/ML · Senior");
+  }
+  await expect(page.locator(".work-card")).toHaveCount(2);
+});
 test("memory, workflow drafts, quick capture and keyboard previews", async ({
   page,
 }) => {

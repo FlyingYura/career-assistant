@@ -124,7 +124,9 @@ export default function Workflow({
         </small>
       </div>
       {role &&
-        ["tailor", "package", "prep", "plan", "audit"].includes(f.kind) && (
+        ["fit", "tailor", "package", "prep", "plan", "audit"].includes(
+          f.kind,
+        ) && (
           <small>
             {role.vacancy.title} · {role.vacancy.company}
           </small>
@@ -168,6 +170,14 @@ export default function Workflow({
       {f.summary.map((line, i) => (
         <p key={i}>{line}</p>
       ))}
+      {done && role && f.kind === "fit" && (
+        <button
+          disabled={busy}
+          onClick={() => run("select", { job: f.job }, "/vacancies")}
+        >
+          {t("View details")}
+        </button>
+      )}
       {f.weakest && (
         <button
           disabled={busy}

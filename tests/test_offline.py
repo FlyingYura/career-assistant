@@ -316,6 +316,24 @@ class ToolsSmokeTests(Base):
         rag.KB.build()
         actions.search = search_stub
 
+    def test_vacancy_tool_only_reads_supplied_urls(self):
+        from unittest.mock import patch
+        from agents import RunContextWrapper
+        from app import tools
+        ctx = RunContextWrapper(AppState(session_id="t"))
+        url = "https://example.org/jobs/123"
+        token = tools.vacancy_message.set("Review " + url)
+        try:
+            with patch.object(actions, "load_vacancy", return_value="OK") as load:
+                self.assertIn("ERROR", tools.read_vacancy(ctx, url + "4"))
+                self.assertIn("ERROR", tools.read_vacancy(ctx, "Localization and Perception Engineer at The Fourth Law"))
+                self.assertIn("ERROR", tools.read_vacancy(ctx, VACANCY_TEXT))
+                load.assert_not_called()
+                self.assertEqual(tools.read_vacancy(ctx, url), "OK")
+                load.assert_called_once_with(ctx.context, url)
+        finally:
+            tools.vacancy_message.reset(token)
+
     def test_full_flow(self):
         from agents import RunContextWrapper
         from app import tools
@@ -328,7 +346,11 @@ class ToolsSmokeTests(Base):
                                    "requirements": [{"skill": "Python", "kind": "must", "text": "Python"},
                                                     {"skill": "Docker", "kind": "must", "text": "Docker"},
                                                     {"skill": "3+ years experience", "kind": "must", "text": "3+ years"}]}]
-        out = tools.read_vacancy(ctx, VACANCY_TEXT)
+        token = tools.vacancy_message.set(VACANCY_TEXT)
+        try:
+            out = tools.read_vacancy(ctx, VACANCY_TEXT)
+        finally:
+            tools.vacancy_message.reset(token)
         self.assertIn("Vacancy loaded: Junior Python Developer", out)
         self.assertIn("Kubernetes", [r["skill"] for r in state.vacancy["requirements"]])
 

@@ -12,6 +12,7 @@ PLANS = {
     "package": ["Check requirements", "Prepare résumé edits", "Draft cover letter", "Prepare questions"],
     "prep": ["Check requirements", "Review weak answers", "Prepare questions"],
     "hunt": ["Search DOU and Djinni", "Shortlist new matches"],
+    "fit": ["Check requirements", "Identify gaps"],
     "audit": ["Review projects", "Identify gaps"],
     "gaps": ["Compare requirements", "Identify gaps"],
     "weekly": ["Review activity", "Review weak answers", "Check follow-ups"],
@@ -35,7 +36,11 @@ def context(state):
     # Inject at inference time, never copy the memory list into the SDK message history.
     from .briefing import view
     brief = view(state)
-    data = dict(profile=state.profile, preferences=state.preferences, notes=list(state.memories.values()),
+    role = state.vacancy or {}
+    active = dict(title=role.get("title"), company=role.get("company"),
+                  requirements=[(r["skill"], r["kind"]) for r in role.get("requirements", [])[:30]],
+                  matches=[(r["skill"], r["verdict"]) for r in (state.gap_report or {}).get("items", [])[:30]])
+    data = dict(active_role=active, profile=state.profile, preferences=state.preferences, notes=list(state.memories.values()),
                 daily_briefing={k: brief[k] for k in ("date", "due", "interviews", "lessons", "matches")},
                 priorities=[(x["label"], x["title"]) for x in brief["items"][:5]],
                 projects=[(p["name"], p.get("summary", "")[:180]) for p in state.projects[:12]],
@@ -72,7 +77,7 @@ def execute(state, cmd):
         job = cmd.job or state.active
         if kind not in PLANS or (job and job not in state.jobs):
             raise ValueError("Unknown workflow or vacancy.")
-        if not job and kind in ("prep", "package", "tailor"):
+        if not job and kind in ("prep", "package", "tailor", "fit"):
             raise ValueError("Choose a vacancy first.")
         state.snapshot()
         flow = dict(id=uuid4().hex, job=job, kind=kind, query=cmd.text[:500], version=state.version,
@@ -111,6 +116,10 @@ def execute(state, cmd):
     advance(draft, updated, flow["steps"][cmd.step])
     updated["step"] += 1
     flow.update(updated)
+    if flow["kind"] == "fit" and flow.get("report"):
+        job["report"] = flow["report"]
+        if state.active == flow["job"]:
+            state.gap_report = flow["report"]
 
 
 def accept(state, job, flow, key):
@@ -133,8 +142,47 @@ def accept(state, job, flow, key):
     flow["accepted"].append(key)
 
 
+def role_advice(report):
+    """Prioritize requirements for this posting without treating absent evidence as absent skill."""
+    items = sorted(report["items"], key=lambda r: r["kind"] != "must")
+    gaps = [r for r in items if r["verdict"] != "match"]
+    strengths = [r for r in items if r["verdict"] == "match"]
+    if not gaps:
+        yield "Your documents cover every listed requirement. Prepare an example and a trade-off for your strongest match."
+    for index, item in enumerate(gaps[:3], 1):
+        skill = item["skill"]
+        priority = "Required" if item["kind"] == "must" else "Optional"
+        reason = item.get("reason") or item.get("text") or ""
+        if item["verdict"] == "unverified":
+            action = "Confirm your own contribution in Library and describe what you built and tested."
+        elif re.search(r"\b(years?|experience|degree|english|language|certification)\b", skill, re.I):
+            action = "Check the stated requirement and document your actual level or dates."
+        elif item["verdict"] == "partial":
+            action = "Add a concrete example showing which parts you implemented and the result."
+        else:
+            action = workflow.assignment(skill)
+        evidence = f" Evidence: {item['source']}." if item.get("source") else ""
+        yield f"{index}. {skill} · {priority} · {item['verdict']} evidence. {reason}{evidence} {action}"
+    for item in strengths[:3]:
+        source = item.get("source") or "Your documents"
+        yield f"Matched · {item['skill']} · {source} — {item.get('evidence', '')[:180]}"
+
+
 def advance(s, f, step):
     out = f["summary"].append
+    if f["kind"] == "fit":
+        if not s.vacancy.get("requirements"):
+            if step == "Check requirements":
+                out("No requirements were extracted. Add the full posting in Vacancies before checking your fit.")
+            return
+        if step == "Check requirements":
+            if not s.gap_report:
+                actions.run_skill_gap(s)
+            f["report"] = s.gap_report
+            out(f"{s.gap_report['score']}% of the posting is supported by your documents.")
+        else:
+            f["summary"].extend(role_advice(f["report"]))
+        return
     if step == "Check requirements":
         actions.run_skill_gap(s)
         f["report"] = s.gap_report
@@ -235,16 +283,22 @@ def advance(s, f, step):
             r"(?<!\w)" + re.escape(c.lower()) + r"(?!\w)", query)), None)
         if not category and re.search(r"\b(?:javascript|react|frontend)\b", query):
             category = "Front End"
-        if not category and re.search(r"\b(ai|ml)\b", query):
+        if not category and re.search(r"\b(ai|ml|machine learning|artificial intelligence)\b", query):
             category = "AI/ML"
         if not category and re.search(r"\b(?:dotnet|asp\.net)\b|(?<!\w)c#(?!\w)", query):
             category = ".NET"
         levels = [name for name, pattern in LEVELS.items() if pattern.search(query)]
         remote = bool(re.search(r"\bremote\b", query))
+        cities = {job_search.city_key(word) for word in re.findall(r"[\w-]+", query)
+                  if word in job_search.CITY_ALIASES}
         # Explicit category + title searches use the same feed as manual Discover.
         personal = not (category and levels) or bool(re.search(
             r"\b(?:my (?:profile|portfolio|resume|résumé|preferences)|matching me)\b", query))
         profile = dict(s.profile) if personal else {}
+        if cities:
+            # Explicit cities replace the profile city for this request only.
+            profile.pop("city", None)
+            out("Location · " + " / ".join(sorted(city.title() for city in cities)))
         if remote:
             profile["include_remote"] = True
         result = job_search.discover(job_search.Search(category=category, portfolio=personal), profile, s.projects)
@@ -258,6 +312,8 @@ def advance(s, f, step):
         saved = {j["vacancy"].get("url") for j in s.jobs.values()}
         listings = []
         for j in result["jobs"]:
+            if cities and not any(job_search.matches_city(j, city, False) for city in cities):
+                continue
             if remote and not j["remote"]:
                 continue
             if levels and not any(LEVELS[level].search(j["title"]) for level in levels):

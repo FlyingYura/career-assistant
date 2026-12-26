@@ -1,5 +1,31 @@
 import test, { after } from "node:test";
 import assert from "node:assert/strict";
+import { workflowIntent } from "../src/intent.js";
+
+test("role feedback, job discovery, career gaps and general questions stay distinct", () => {
+  for (const [message, expected] of [
+    ["what can i improve at for this job", "fit"],
+    ["Show me what I am missing for this position", "fit"],
+    [
+      "Which skills and projects from my portfolio best match this role?",
+      "fit",
+    ],
+    ["Am I qualified for this job?", "fit"],
+    ["Can you check my match?", "fit"],
+    ["What skills am I missing?", "fit"],
+    ["Which skills am I missing across my saved jobs?", "gaps"],
+    ["Compare my saved vacancies", "rank"],
+    ["Prepare me for my next interview", "prep"],
+    ["Prepare application", "package"],
+    ["Tailor my resume for this role", "tailor"],
+    ["How do I upload a resume?", undefined],
+    ["Show me the job at https://example.org/job", undefined],
+    ["Find me a senior ML job in Lviv", "hunt"],
+    ["How do I improve my SQL queries?", undefined],
+  ])
+    assert.equal(workflowIntent(message, true), expected, message);
+  assert.equal(workflowIntent("What skills am I missing?", false), "gaps");
+});
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { StaticRouter } from "react-router-dom";

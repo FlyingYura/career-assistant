@@ -22,6 +22,46 @@ class Workflows(unittest.TestCase):
     def step(self, flow):
         self.command("advance", flow_id=flow["id"], step=flow["step"])
 
+    def test_role_advice_uses_active_report_and_prioritizes_required_skills(self):
+        self.state.gap_report = dict(score=40, items=[
+            dict(skill="Vue", kind="nice", verdict="missing"),
+            dict(skill="SQL", kind="must", verdict="partial", source="resume.md"),
+            dict(skill="Python", kind="must", verdict="match", evidence="Built API", source="project.md"),
+        ])
+        active = self.state.active
+        with patch.object(copilot.actions, "run_skill_gap", side_effect=AssertionError):
+            flow = self.start("fit")
+            self.step(flow)
+            self.step(flow)
+        self.assertIn("40%", flow["summary"][0])
+        self.assertIn("SQL", flow["summary"][1])
+        self.assertIn("resume.md", flow["summary"][1])
+        self.assertIn("Vue", flow["summary"][2])
+        self.assertIn("Built API", flow["summary"][3])
+        self.assertEqual(self.state.active, active)
+
+    def test_fit_updates_only_original_role_when_selection_changes(self):
+        original = self.state.active
+        f = self.start("fit")
+        self.state.add(dict(title="Another role", requirements=[]))
+        report = dict(score=100, items=[dict(skill="SQL", kind="must", verdict="match")])
+        def check(draft):
+            draft.gap_report = report
+        with patch.object(copilot.actions, "run_skill_gap", side_effect=check):
+            self.step(f)
+            self.step(f)
+        self.assertIsNone(self.state.gap_report)
+        self.assertEqual(self.state.jobs[original]["report"], report)
+        self.assertIn("cover every", f["summary"][1])
+
+    def test_fit_without_requirements_does_not_invent_a_score(self):
+        self.state.vacancy["requirements"] = []
+        flow = self.start("fit")
+        self.step(flow)
+        self.step(flow)
+        self.assertIn("No requirements", flow["summary"][0])
+        self.assertNotIn("report", flow)
+
     def test_memory_edit_and_delete(self):
         self.command("memory", text="Slow pace")
         key = next(iter(self.state.memories))
@@ -112,6 +152,24 @@ class Workflows(unittest.TestCase):
                 self.step(f)
                 self.assertTrue(search.call_args.args[0].portfolio)
                 self.assertEqual(search.call_args.args[1], self.state.profile)
+
+    def test_explicit_city_overrides_profile_and_matches_local_names(self):
+        self.state.profile = dict(years=0, city="Kyiv", include_remote=True)
+        jobs = [
+            dict(title="Senior AI Engineer", cities=["Львів"], url="lv", remote=False),
+            dict(title="Senior ML Engineer", cities=["Kyiv"], url="ky", remote=True),
+            dict(title="Junior AI Engineer", cities=["Lviv"], url="jr", remote=False),
+        ]
+        with patch.object(copilot.job_search, "discover",
+                          return_value=dict(feeds=[dict(available=True)], jobs=jobs)) as search:
+            f = self.start("hunt")
+            f["query"] = "find a senior ml/ai job in lviv"
+            self.step(f)
+            self.step(f)
+            self.assertEqual(search.call_args.args[0].category, "AI/ML")
+            self.assertFalse(search.call_args.args[0].portfolio)
+            self.assertEqual([j["url"] for j in f["listings"]], ["lv"])
+            self.assertEqual(self.state.profile["city"], "Kyiv")
 
     def test_job_hunt(self):
         f = self.start("hunt")

@@ -85,7 +85,7 @@ function Message({ message }) {
   );
 }
 
-import { helpFor } from "../guides";
+import { guides, helpFor } from "../guides";
 export default function Chat({
   startTour,
   sessionId,
@@ -182,16 +182,21 @@ export default function Chat({
       write("");
       return;
     }
-    const answer = helpFor(draft);
+    const task = actions.intent(draft);
+    const answer = task ? null : helpFor(draft);
     setGuide(answer);
     if (answer) {
       write("");
       return;
     }
-    const task = actions.intent(draft);
     if (task) {
       if (task.disabled) {
-        palette(draft);
+        setGuide({
+          title: "Select a vacancy first.",
+          body: guides["/vacancies"][1][2],
+          path: "/vacancies",
+          index: 0,
+        });
         return;
       }
       execute(task);
