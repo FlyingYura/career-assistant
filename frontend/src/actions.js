@@ -1,4 +1,5 @@
 import { tracks } from "./model";
+import { articles } from "./guides";
 import {
   Radar,
   FileText,
@@ -48,6 +49,7 @@ export function registry({
   selection,
   workflow,
   captureUrl,
+  startTour,
 }) {
   const job = state.jobs.find((j) => j.id === state.active);
   const role = job?.vacancy.title;
@@ -67,6 +69,16 @@ export function registry({
   const direct = (action, data, to) => () => run(action, data, to);
   const detail = role || missing;
   const commands = [
+    act("help", t("Help"), BookOpen, () => open("help")),
+    ...articles.map((a) =>
+      act(
+        "guide-" + a.path + "-" + a.index,
+        t("Help") + " · " + t(a.title),
+        BookOpen,
+        () => startTour(a.path, a.index),
+        t(a.body),
+      ),
+    ),
     link("overview", "Career dashboard", LayoutDashboard, "/"),
     link("discover", "Find vacancies", Radar, "/discover"),
     link("resume", "Résumé editor", FileText, "/documents"),
@@ -833,7 +845,7 @@ export function registry({
           ? commands
           : commands;
     const query = normalize(value.replace(/^[#@/>]/, ""));
-    if (!query) return source;
+    if (!query) return source.filter((item) => !item.key.startsWith("guide-"));
     return source
       .map((c) => {
         const terms = query

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import {
   GithubAuthProvider,
+  getAdditionalUserInfo,
   linkWithPopup,
   GoogleAuthProvider,
   onAuthStateChanged,
@@ -107,16 +108,20 @@ function Login({ rejected }) {
     setMessage("");
     setBusy(true);
     try {
-      if (provider) await signInWithPopup(auth, provider);
-      else if (mode === "reset") {
+      if (provider) {
+        const result = await signInWithPopup(auth, provider);
+        if (getAdditionalUserInfo(result)?.isNewUser)
+          window.location.hash = "/start";
+      } else if (mode === "reset") {
         await sendPasswordResetEmail(auth, email.trim());
         change("login");
         setMessage(
           "If this account exists, check your inbox for a reset link.",
         );
-      } else if (mode === "register")
+      } else if (mode === "register") {
         await createUserWithEmailAndPassword(auth, email.trim(), password);
-      else await signInWithEmailAndPassword(auth, email.trim(), password);
+        window.location.hash = "/start";
+      } else await signInWithEmailAndPassword(auth, email.trim(), password);
     } catch (e) {
       setMessage(
         provider instanceof GithubAuthProvider

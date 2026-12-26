@@ -19,6 +19,83 @@ const fields = [
   ["education", "Education"],
   ["goals", "Career goals"],
 ];
+export function ProfileFields({
+  draft,
+  edit,
+  setSaved = () => {},
+  compact = false,
+}) {
+  const t = useText();
+  return (
+    <div className="fields">
+      {fields
+        .filter(
+          ([key]) =>
+            !compact || !["education", "goals", "skills"].includes(key),
+        )
+        .map(([key, label, max]) => {
+          const input = {
+            value: draft[key] ?? "",
+            onChange: (e) => {
+              edit({ ...draft, [key]: e.target.value });
+              setSaved(false);
+            },
+          };
+          if (key === "city")
+            return (
+              <div key={key}>
+                <label>
+                  {t(label)}
+                  <input maxLength={500} {...input} />
+                </label>
+                <label className="remote-choice">
+                  <input
+                    type="checkbox"
+                    checked={draft.include_remote ?? false}
+                    disabled={!draft.city?.trim()}
+                    onChange={(e) => {
+                      edit({
+                        ...draft,
+                        include_remote: e.target.checked,
+                      });
+                      setSaved(false);
+                    }}
+                  />
+                  {t("Include remote jobs outside my city")}
+                </label>
+              </div>
+            );
+          return (
+            <label key={key}>
+              {t(label)}
+              {key === "english" ? (
+                <select {...input}>
+                  <option value="">—</option>
+                  {["None", "A1", "A2", "B1", "B2", "C1", "C2"].map((x) => (
+                    <option key={x} value={x}>
+                      {t(x)}
+                    </option>
+                  ))}
+                </select>
+              ) : key === "goals" ? (
+                <textarea rows={3} maxLength={500} {...input} />
+              ) : (
+                <input
+                  type={max ? "number" : "text"}
+                  min={0}
+                  max={max}
+                  maxLength={500}
+                  step={key === "years" ? 0.5 : 1}
+                  {...input}
+                />
+              )}
+            </label>
+          );
+        })}
+    </div>
+  );
+}
+
 export function Profile(props) {
   const { state, sessionId, user, run, kb, refresh, busy } = props;
   const t = useText();
@@ -67,7 +144,7 @@ export function Profile(props) {
             {t("Skip setup")}
           </button>
         ) : (
-          <Link to="/profile?setup">{t("Set up your profile")} ↗</Link>
+          <Link to="/start">{t("Set up your profile")} ↗</Link>
         )}
       </div>
       {setup && (
@@ -128,69 +205,7 @@ export function Profile(props) {
               <small>{percent}%</small>
             </div>
             <progress max="100" value={percent} />
-            <div className="fields">
-              {fields.map(([key, label, max]) => {
-                const input = {
-                  value: draft[key] ?? "",
-                  onChange: (e) => {
-                    edit({ ...draft, [key]: e.target.value });
-                    setSaved(false);
-                  },
-                };
-                if (key === "city")
-                  return (
-                    <div key={key}>
-                      <label>
-                        {t(label)}
-                        <input maxLength={500} {...input} />
-                      </label>
-                      <label className="remote-choice">
-                        <input
-                          type="checkbox"
-                          checked={draft.include_remote ?? false}
-                          disabled={!draft.city?.trim()}
-                          onChange={(e) => {
-                            edit({
-                              ...draft,
-                              include_remote: e.target.checked,
-                            });
-                            setSaved(false);
-                          }}
-                        />
-                        {t("Include remote jobs outside my city")}
-                      </label>
-                    </div>
-                  );
-                return (
-                  <label key={key}>
-                    {t(label)}
-                    {key === "english" ? (
-                      <select {...input}>
-                        <option value="">—</option>
-                        {["None", "A1", "A2", "B1", "B2", "C1", "C2"].map(
-                          (x) => (
-                            <option key={x} value={x}>
-                              {t(x)}
-                            </option>
-                          ),
-                        )}
-                      </select>
-                    ) : key === "goals" ? (
-                      <textarea rows={3} maxLength={500} {...input} />
-                    ) : (
-                      <input
-                        type={max ? "number" : "text"}
-                        min={0}
-                        max={max}
-                        maxLength={500}
-                        step={key === "years" ? 0.5 : 1}
-                        {...input}
-                      />
-                    )}
-                  </label>
-                );
-              })}
-            </div>
+            <ProfileFields draft={draft} edit={edit} setSaved={setSaved} />
             <div className="row">
               <button disabled={busy} className="primary">
                 {t("Save profile")}

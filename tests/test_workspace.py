@@ -23,6 +23,29 @@ class WorkspaceTests(unittest.TestCase):
         self.state = AppState("test")
         self.state.add({"title": "First", "requirements": []})
 
+    def test_guidance_survives_restart_without_finishing_early(self):
+        workflow.execute(self.state, workflow.Command(
+            session_id="test", action="guidance", profile={"years": 0, "role": "Engineer"},
+            guidance={"goals": ["interview", "jobs"], "step": 3}))
+        storage.save(self.state)
+        restored = storage.restore("test")
+        self.assertFalse(restored.onboarded)
+        self.assertEqual(restored.guidance["step"], 3)
+        self.assertEqual(restored.guidance["goals"], ["interview", "jobs"])
+        self.assertEqual(restored.profile["years"], 0)
+        self.assertFalse(AppState("another").guidance)
+        workflow.execute(restored, workflow.Command(
+            session_id="test", action="guidance",
+            guidance={**restored.guidance, "finished": True, "dismissed": True}))
+        self.assertTrue(restored.onboarded)
+        self.assertEqual(restored.profile["role"], "Engineer")
+        self.assertTrue(restored.guidance["dismissed"])
+
+    def test_invalid_setup_steps_and_goals_are_rejected(self):
+        for data in ({"step": -1}, {"step": 5}, {"goals": ["unknown"]}):
+            with self.assertRaises(ValueError):
+                workflow.Command(session_id="test", action="guidance", guidance=data)
+
     def test_split_vacancies(self):
         from app.vacancy import split_sources
         a = "Python Developer\n" + "Create APIs with Python and Docker. " * 4

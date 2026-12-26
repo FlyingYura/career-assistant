@@ -85,7 +85,9 @@ function Message({ message }) {
   );
 }
 
+import { helpFor } from "../guides";
 export default function Chat({
+  startTour,
   sessionId,
   messages,
   busy,
@@ -106,6 +108,8 @@ export default function Chat({
   const t = useText();
   const [filter, find] = useState("");
   const [memory, showMemory] = useState(false);
+  const [guide, setGuide] = useState(null);
+  useEffect(() => setGuide(null), [state.chat_id]);
   const [drawer, toggle] = useState(false);
   const [edit, setEdit] = useState("");
   const [name, rename] = useState("");
@@ -175,6 +179,12 @@ export default function Chat({
       )
     ) {
       showBrief();
+      write("");
+      return;
+    }
+    const answer = helpFor(draft);
+    setGuide(answer);
+    if (answer) {
       write("");
       return;
     }
@@ -441,6 +451,18 @@ export default function Chat({
             </div>
           )}
         </div>
+        {guide && (
+          <aside className="chat-guide" role="status">
+            <strong>{t(guide.title)}</strong>
+            <p>{t(guide.body)}</p>
+            <div className="row">
+              <button onClick={() => startTour(guide.path, guide.index)}>
+                {t("Show me how")} →
+              </button>
+              <button onClick={() => setGuide(null)}>{t("Close")}</button>
+            </div>
+          </aside>
+        )}
         <div className="chat-write">
           <textarea
             ref={input}

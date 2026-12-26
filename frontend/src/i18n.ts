@@ -10,6 +10,7 @@ import navigation from "./navigation.json";
 import study from "./study.json";
 import copilot from "./copilot.json";
 import briefing from "./briefing.json";
+import guidance from "./guidance.json";
 const strings: Record<string, string[]> = {
   ...study,
   "Interview mode": [
@@ -105,6 +106,7 @@ const strings: Record<string, string[]> = {
   ...discover,
   ...copilot,
   ...briefing,
+  ...guidance,
 };
 export const Language = createContext("English");
 export const languages = [

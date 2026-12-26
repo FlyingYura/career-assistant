@@ -1,0 +1,344 @@
+{
+  "Welcome to Career Copilot": [
+    "Вітаємо в Career Copilot",
+    "Willkommen bei Career Copilot",
+    "Te damos la bienvenida a Career Copilot",
+    "Witaj w Career Copilot"
+  ],
+  "Get started": [
+    "Розпочати",
+    "Loslegen",
+    "Empezar",
+    "Zacznij"
+  ],
+  "Find roles that fit, tailor your résumé and practice for interviews. Start with a few optional questions.": [
+    "Знаходьте вакансії, адаптуйте резюме та готуйтеся до співбесід. Почніть із кількох необов’язкових запитань.",
+    "Finde passende Stellen, passe deinen Lebenslauf an und übe Gespräche. Alle Fragen sind freiwillig.",
+    "Busca empleo, adapta tu CV y practica entrevistas. Empieza con unas preguntas opcionales.",
+    "Znajdź oferty, dopasuj CV i ćwicz rozmowy. Zacznij od kilku opcjonalnych pytań."
+  ],
+  "What brings you here?": [
+    "Яка ваша мета?",
+    "Was möchtest du erreichen?",
+    "¿Qué te trae por aquí?",
+    "Co chcesz osiągnąć?"
+  ],
+  "Choose as many as you like. Your first choice sets your starting point.": [
+    "Оберіть одну чи кілька цілей. Почнемо з першої вибраної.",
+    "Wähle mehrere Ziele aus. Wir beginnen mit deiner ersten Wahl.",
+    "Elige varias opciones. Empezaremos por la primera que elijas.",
+    "Wybierz dowolną liczbę celów. Zaczniemy od pierwszego."
+  ],
+  "Find a job": [
+    "Знайти роботу",
+    "Job finden",
+    "Encontrar empleo",
+    "Znajdź pracę"
+  ],
+  "Improve my résumé": [
+    "Покращити резюме",
+    "Lebenslauf verbessern",
+    "Mejorar mi CV",
+    "Popraw CV"
+  ],
+  "Prepare for interviews": [
+    "Підготуватися до співбесіди",
+    "Gespräche üben",
+    "Preparar entrevistas",
+    "Przygotuj się do rozmowy"
+  ],
+  "Learn new skills": [
+    "Опанувати нові навички",
+    "Neues lernen",
+    "Aprender habilidades",
+    "Zdobądź umiejętności"
+  ],
+  "Review my GitHub portfolio": [
+    "Проаналізувати портфоліо GitHub",
+    "GitHub-Portfolio prüfen",
+    "Revisar mi perfil de GitHub",
+    "Sprawdź portfolio GitHub"
+  ],
+  "What role are you looking for?": [
+    "Яку посаду ви шукаєте?",
+    "Welche Stelle suchst du?",
+    "¿Qué puesto buscas?",
+    "Jakiego stanowiska szukasz?"
+  ],
+  "These preferences narrow your recommendations. Leave any field blank to keep your options open.": [
+    "Ці параметри звужують пошук. Залиште поле порожнім, щоб не обмежувати вибір.",
+    "Diese Angaben grenzen Empfehlungen ein. Lass Felder leer, um mehr Optionen zu sehen.",
+    "Estas preferencias limitan las recomendaciones. Deja campos en blanco para ver más opciones.",
+    "Te ustawienia zawężają wyniki. Zostaw pola puste, aby zobaczyć więcej ofert."
+  ],
+  "Add your résumé": [
+    "Додайте резюме",
+    "Lebenslauf hinzufügen",
+    "Añade tu CV",
+    "Dodaj CV"
+  ],
+  "Choose your projects": [
+    "Оберіть проєкти",
+    "Projekte auswählen",
+    "Elige tus proyectos",
+    "Wybierz projekty"
+  ],
+  "Skip step": [
+    "Пропустити",
+    "Überspringen",
+    "Omitir",
+    "Pomiń"
+  ],
+  "Finish setup": [
+    "Завершити",
+    "Abschließen",
+    "Finalizar",
+    "Zakończ"
+  ],
+  "Back": [
+    "Назад",
+    "Zurück",
+    "Atrás",
+    "Wstecz"
+  ],
+  "Next": [
+    "Далі",
+    "Weiter",
+    "Siguiente",
+    "Dalej"
+  ],
+  "Done": [
+    "Готово",
+    "Fertig",
+    "Listo",
+    "Gotowe"
+  ],
+  "Getting started": [
+    "Перші кроки",
+    "Erste Schritte",
+    "Primeros pasos",
+    "Pierwsze kroki"
+  ],
+  "Set a target role": [
+    "Вкажіть бажану посаду",
+    "Zielposition wählen",
+    "Elige tu puesto ideal",
+    "Wybierz stanowisko"
+  ],
+  "Upload your résumé": [
+    "Завантажте резюме",
+    "Lebenslauf hochladen",
+    "Sube tu CV",
+    "Prześlij CV"
+  ],
+  "Save a vacancy": [
+    "Збережіть вакансію",
+    "Stelle speichern",
+    "Guarda una oferta",
+    "Zapisz ofertę"
+  ],
+  "Practice another answer": [
+    "Потренуйте ще одну відповідь",
+    "Weitere Antwort üben",
+    "Practica otra respuesta",
+    "Przećwicz kolejną odpowiedź"
+  ],
+  "Complete a topic": [
+    "Завершіть тему",
+    "Thema abschließen",
+    "Completa un tema",
+    "Ukończ temat"
+  ],
+  "Review follow-ups": [
+    "Перевірте нагадування",
+    "Erinnerungen prüfen",
+    "Revisa recordatorios",
+    "Sprawdź przypomnienia"
+  ],
+  "Restore checklist": [
+    "Відновити список",
+    "Checkliste wiederherstellen",
+    "Restaurar lista",
+    "Przywróć listę"
+  ],
+  "Search help": [
+    "Пошук у довідці",
+    "Hilfe durchsuchen",
+    "Buscar en la ayuda",
+    "Szukaj w pomocy"
+  ],
+  "Show me how": [
+    "Показати як",
+    "Zeig mir wie",
+    "Ver cómo",
+    "Pokaż jak"
+  ],
+  "Quick tour": [
+    "Короткий огляд",
+    "Kurze Tour",
+    "Visita guiada",
+    "Samouczek"
+  ],
+  "Dismiss tour": [
+    "Сховати огляд",
+    "Tour ausblenden",
+    "Ocultar guía",
+    "Ukryj samouczek"
+  ],
+  "Skip tour": [
+    "Пропустити огляд",
+    "Tour überspringen",
+    "Omitir guía",
+    "Pomiń samouczek"
+  ],
+  "Follow-ups": [
+    "Нагадування",
+    "Erinnerungen",
+    "Seguimiento",
+    "Przypomnienia"
+  ],
+  "No results": [
+    "Нічого не знайдено",
+    "Keine Ergebnisse",
+    "Sin resultados",
+    "Brak wyników"
+  ],
+  "Use the logo to come back here. Open Help from your account menu to replay setup or any tour.": [
+    "Натисніть логотип, щоб повернутися. У довідці меню профілю можна повторити налаштування й огляди.",
+    "Über das Logo kommst du zurück. In der Hilfe im Kontomenü kannst du Einrichtung und Touren wiederholen.",
+    "Vuelve con el logo. Repite la configuración y las visitas desde Ayuda en tu cuenta.",
+    "Kliknij logo, by wrócić. W pomocy w menu konta powtórz konfigurację i samouczki."
+  ],
+  "Open the bell to check new matches and follow-ups. Market insights counts skills in the latest sample of listings.": [
+    "Дзвіночок показує нові вакансії й нагадування. Огляд ринку рахує навички в останній вибірці.",
+    "Die Glocke zeigt Treffer und Erinnerungen. Die Marktübersicht zählt Fähigkeiten in der letzten Stichprobe.",
+    "La campana muestra ofertas y avisos. El análisis cuenta habilidades en la última muestra.",
+    "Dzwonek pokazuje oferty i przypomnienia. Analiza rynku zlicza umiejętności w ostatniej próbce."
+  ],
+  "Set your target role and years of experience. Zero years limits portfolio results to entry-level roles.": [
+    "Вкажіть посаду та досвід. Нуль років залишає в портфоліо лише вакансії для початківців.",
+    "Gib Stelle und Berufsjahre an. Bei null Jahren erscheinen nur Einstiegsstellen in der Portfoliosuche.",
+    "Indica puesto y años de experiencia. Con cero años solo verás puestos iniciales por perfil.",
+    "Podaj stanowisko i staż. Zero lat ogranicza wyniki portfolio do ofert dla początkujących."
+  ],
+  "Choose a city and allow remote work outside it if you want more recommendations.": [
+    "Оберіть місто й дозвольте віддалену роботу за його межами для ширшого пошуку.",
+    "Wähle eine Stadt und erlaube Remote-Arbeit außerhalb für mehr Treffer.",
+    "Elige ciudad y permite trabajo remoto fuera de ella para ampliar resultados.",
+    "Wybierz miasto i dopuść pracę zdalną poza nim, aby zobaczyć więcej ofert."
+  ],
+  "Use Add file under candidate to upload a PDF, TXT or Markdown résumé. Copilot uses it to check your match.": [
+    "У розділі кандидата додайте резюме PDF, TXT або Markdown для перевірки відповідності.",
+    "Füge im Kandidatenbereich deinen Lebenslauf als PDF, TXT oder Markdown für den Abgleich hinzu.",
+    "Añade tu CV en PDF, TXT o Markdown en candidato para comprobar coincidencias.",
+    "Dodaj CV w PDF, TXT lub Markdown w sekcji kandydata, by sprawdzić dopasowanie."
+  ],
+  "Enter a public username or use your linked GitHub account. Select repositories and sync, then confirm your own work.": [
+    "Вкажіть ім’я користувача або прив’яжіть GitHub. Синхронізуйте репозиторії та підтвердьте свій внесок.",
+    "Gib deinen GitHub-Namen an oder nutze das verknüpfte Konto. Synchronisiere Repositories und bestätige deinen Beitrag.",
+    "Usa tu nombre de GitHub o cuenta vinculada. Sincroniza repositorios y confirma tu contribución.",
+    "Wpisz nazwę GitHub lub użyj połączonego konta. Zsynchronizuj repozytoria i potwierdź swój wkład."
+  ],
+  "Choose a category or My portfolio. If results are empty, check your profile experience, city and saved filters.": [
+    "Оберіть категорію чи портфоліо. Немає вакансій? Перевірте досвід, місто та збережені фільтри.",
+    "Wähle Kategorie oder Portfolio. Prüfe bei leeren Ergebnissen Erfahrung, Stadt und Filter.",
+    "Elige categoría o perfil. Si no hay resultados, revisa experiencia, ciudad y filtros.",
+    "Wybierz kategorię lub portfolio. Przy braku wyników sprawdź staż, miasto i filtry."
+  ],
+  "Narrow by role, salary and city. Save filters to reuse the search for alerts.": [
+    "Звузьте пошук за посадою, зарплатою й містом. Збережіть фільтри для сповіщень.",
+    "Filtere nach Stelle, Gehalt und Stadt. Speichere Filter für Benachrichtigungen.",
+    "Filtra por puesto, salario y ciudad. Guarda filtros para las alertas.",
+    "Filtruj według stanowiska, pensji i miasta. Zapisz filtry dla powiadomień."
+  ],
+  "Save a listing to compare requirements and track the application in your workspace.": [
+    "Збережіть вакансію для порівняння вимог і відстеження заявки.",
+    "Speichere die Stelle für den Abgleich und die Bewerbungsverfolgung.",
+    "Guarda la oferta para comparar requisitos y seguir tu candidatura.",
+    "Zapisz ofertę, by porównać wymagania i śledzić zgłoszenie."
+  ],
+  "Choose a saved vacancy or add one manually. Paste one URL per line to import multiple roles.": [
+    "Виберіть вакансію або додайте кілька посилань, кожне з нового рядка.",
+    "Wähle eine Stelle oder füge pro Zeile eine URL ein.",
+    "Elige una oferta o pega una URL por línea.",
+    "Wybierz ofertę lub wklej po jednym adresie w wierszu."
+  ],
+  "Required skills count twice as much as optional ones. Partial evidence earns half credit. Open a requirement to see its source.": [
+    "Обов’язкові навички мають подвійну вагу, частковий збіг дає половину балів. Відкрийте вимогу, щоб побачити джерело.",
+    "Pflichtkenntnisse zählen doppelt, Teiltreffer zur Hälfte. Öffne die Anforderung für die Quelle.",
+    "Los requisitos obligatorios cuentan doble y las coincidencias parciales la mitad. Abre un requisito para ver la fuente.",
+    "Wymagane umiejętności liczą się podwójnie, częściowe dopasowanie daje połowę punktów. Otwórz wymaganie, by poznać źródło."
+  ],
+  "Save a vacancy first, then move its card through the stages as your application progresses.": [
+    "Збережіть вакансію та переміщуйте картку між етапами подачі.",
+    "Speichere eine Stelle und verschiebe die Karte je nach Bewerbungsphase.",
+    "Guarda una oferta y mueve su tarjeta según avances.",
+    "Zapisz ofertę i przenoś kartę między etapami rekrutacji."
+  ],
+  "Select a card to add a recruiter, interview date or reminder. Due reminders appear on your dashboard.": [
+    "Виберіть картку, щоб додати рекрутера, дату або нагадування. Нагадування з’являться на головній.",
+    "Wähle eine Karte für Kontakt, Termin oder Erinnerung. Fällige Erinnerungen erscheinen auf der Startseite.",
+    "Elige una tarjeta para añadir contacto, fecha o aviso. Los avisos aparecen en el panel.",
+    "Wybierz kartę, by dodać kontakt, datę lub przypomnienie. Powiadomienia zobaczysz na pulpicie."
+  ],
+  "Select a saved role to tailor a résumé or draft a cover letter. Without a role you can still edit a general résumé.": [
+    "Оберіть вакансію для адаптації резюме чи листа. Загальне резюме можна редагувати без вакансії.",
+    "Wähle eine Stelle für Lebenslauf oder Anschreiben. Der allgemeine Lebenslauf ist auch ohne Stelle verfügbar.",
+    "Elige una oferta para adaptar el CV o redactar una carta. El CV general se puede editar sin oferta.",
+    "Wybierz ofertę, by dopasować CV lub napisać list. Ogólne CV możesz edytować bez oferty."
+  ],
+  "Edit the text, save a version to keep it, then export your current edits as DOCX or PDF.": [
+    "Відредагуйте текст, збережіть версію та експортуйте у DOCX чи PDF.",
+    "Bearbeite den Text, speichere die Version und exportiere DOCX oder PDF.",
+    "Edita, guarda la versión y exporta en DOCX o PDF.",
+    "Edytuj tekst, zapisz wersję i eksportuj jako DOCX lub PDF."
+  ],
+  "Choose a mode and an optional topic. Use GitHub project discussion to practice explaining a synced repository.": [
+    "Виберіть режим і за бажанням тему. У режимі GitHub поясніть свій проєкт.",
+    "Wähle Modus und optional Thema. Übe im GitHub-Modus, dein Projekt zu erklären.",
+    "Elige modo y tema opcional. Explica tu proyecto en el modo GitHub.",
+    "Wybierz tryb i opcjonalnie temat. W trybie GitHub wyjaśnij swój projekt."
+  ],
+  "Type or dictate your answer and request a score. Adaptive questions use your last score to adjust difficulty.": [
+    "Введіть або продиктуйте відповідь. Складність адаптивних запитань залежить від останньої оцінки.",
+    "Tippe oder diktiere die Antwort. Die Schwierigkeit richtet sich nach der letzten Bewertung.",
+    "Escribe o dicta la respuesta. La dificultad se adapta a tu última puntuación.",
+    "Wpisz lub podyktuj odpowiedź. Poziom pytań zależy od ostatniej oceny."
+  ],
+  "Build a weekly route from a topic, missing skills or weak answers. Edit the plan to change your pace.": [
+    "Створіть план за темою, прогалинами чи слабкими відповідями. Змінюйте темп у плані.",
+    "Erstelle einen Wochenplan aus Themen, Lücken oder schwachen Antworten. Passe das Tempo im Plan an.",
+    "Crea un plan semanal con temas, carencias o respuestas débiles. Edita el plan para ajustar el ritmo.",
+    "Utwórz plan z tematów, braków lub słabych odpowiedzi. Dostosuj tempo w planie."
+  ],
+  "Choose a station, study its resources and tick three steps. Submit your solution for feedback without running code.": [
+    "Оберіть тему, вивчіть матеріали та позначте три кроки. Рішення перевіряється без запуску коду.",
+    "Wähle ein Thema, nutze die Quellen und hake drei Schritte ab. Feedback erfolgt ohne Codeausführung.",
+    "Elige un tema, estudia y marca tres pasos. La revisión no ejecuta tu código.",
+    "Wybierz temat, poznaj materiały i zaznacz trzy kroki. Ocena nie uruchamia kodu."
+  ],
+  "Start a new chat for a separate conversation. Use Memory for notes you want available across chats.": [
+    "Новий чат має окрему історію. Пам’ять зберігає спільні нотатки.",
+    "Neue Chats haben eigene Verläufe. Notizen im Gedächtnis gelten für alle Chats.",
+    "Cada chat tiene su historial. Memoria comparte notas entre chats.",
+    "Nowy czat ma osobną historię. Pamięć udostępnia notatki między czatami."
+  ],
+  "Ask how to use a feature, or try “Prepare me for my next interview”. Review each step before using the result.": [
+    "Запитайте про функцію або введіть “Prepare me for my next interview”. Перевірте кожен крок.",
+    "Frage nach einer Funktion oder tippe „Prepare me for my next interview“. Prüfe jeden Schritt.",
+    "Pregunta por una función o escribe “Prepare me for my next interview”. Revisa cada paso.",
+    "Zapytaj o funkcję lub wpisz „Prepare me for my next interview”. Sprawdź każdy krok."
+  ],
+  "Press Ctrl + K or ⌘ + K to search your workspace. Type / for commands or @ for saved vacancies.": [
+    "Ctrl + K або ⌘ + K відкриває пошук. / для команд, @ для вакансій.",
+    "Ctrl + K oder ⌘ + K öffnet die Suche. / für Befehle, @ für Stellen.",
+    "Ctrl + K o ⌘ + K abre la búsqueda. / para comandos y @ para ofertas.",
+    "Ctrl + K lub ⌘ + K otwiera wyszukiwanie. / dla poleceń, @ dla ofert."
+  ],
+  "Filter by section. Use ↑ and ↓ to preview, Enter to open, Tab for actions and Esc to close.": [
+    "Оберіть розділ. ↑ ↓ для перегляду, Enter відкриває, Tab для дій, Esc закриває.",
+    "Filtere nach Bereich. ↑ ↓ für Vorschau, Enter zum Öffnen, Tab für Aktionen und Esc zum Schließen.",
+    "Filtra por sección. ↑ ↓ para vista previa, Enter abre, Tab para acciones y Esc cierra.",
+    "Filtruj według sekcji. ↑ ↓ do podglądu, Enter otwiera, Tab pokazuje akcje, Esc zamyka."
+  ]
+}

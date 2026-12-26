@@ -30,6 +30,7 @@ class AppState:
     profile: dict = field(default_factory=dict)
     preferences: dict = field(default_factory=dict)
     onboarded: bool = False
+    guidance: dict = field(default_factory=dict)
     projects: list = field(default_factory=list)
     practice: dict = field(default_factory=dict)
     history: list = field(default_factory=list)
@@ -107,7 +108,7 @@ class AppState:
             "projects": self.projects, "active": self.active, "practice": self.practice, "history": self.history,
             "transcript": [m for m in self.transcript if m.get("thread", self.chat_id) == self.chat_id],
             "chat_id": self.chat_id, "chats": self.chat_index(), "language": self.language,
-            "memories": self.memories,
+            "memories": self.memories, "guidance": self.guidance,
             "profile": self.profile, "preferences": self.preferences, "onboarded": self.onboarded,
             "base_resume": self.base_resume, "weekly_topics": self.weekly_topics,
             "vacancy": vacancy,

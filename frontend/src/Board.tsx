@@ -26,6 +26,7 @@ import {
 import { lazy, Suspense } from "react";
 const StageChart = lazy(() => import("./StageChart"));
 import Orbit from "./Orbit";
+import { Hint } from "./Hint";
 import { Props, Job, stages, ranked, gaps } from "./model";
 
 const icons = [Bookmark, Send, MessagesSquare, Trophy];
@@ -90,6 +91,7 @@ function Empty({ add }: { add?: () => void }) {
       <Layers />
       <h3>{t("No vacancies yet")}</h3>
       <p>{t("Save a role to track its progress and check your match.")}</p>
+      <Link to="/discover">{t("Find vacancies")} →</Link>
       {add && (
         <button onClick={add}>
           <Plus />
@@ -381,6 +383,7 @@ export function Vacancies({
                 <FileText />
                 {t("Documents")}
               </Link>
+              <Hint path="/vacancies" step={2} />
               <Link to="/learning">{t("Learning plan")}</Link>
             </div>
             {!job.vacancy.requirements.length && (

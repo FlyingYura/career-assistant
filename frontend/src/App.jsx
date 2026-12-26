@@ -1,5 +1,7 @@
 import { Language, locale, useText } from "./i18n";
-import { Account, Help } from "./Account";
+import { Account } from "./Account";
+import { Starter, GettingStarted } from "./Starter";
+import { HelpCenter, TourOffer, Tour } from "./Guidance";
 import Commands from "./Commands";
 import { Briefing, InboxButton, Inbox, useBriefing } from "./Briefing";
 import { registry } from "./actions";
@@ -153,7 +155,18 @@ export default function App({ user, logout, GithubLink }) {
     panel,
   );
   const page = location.pathname.toLowerCase().replace(/\/$/, "");
+  const [tour, showTour] = useState(null);
+  function startTour(path, index = 0) {
+    if (path === "search") palette();
+    else {
+      open("");
+      if (path !== (page || "/")) navigate(path);
+    }
+    showTour({ path, index });
+  }
+  const starter = page === "/start";
   const showVacancyControls = ![
+    "/start",
     "/discover",
     "/assistant",
     "/applications",
@@ -214,6 +227,8 @@ export default function App({ user, logout, GithubLink }) {
     if (initial.data) {
       setAppState(initial.data);
       restoreMessages(initial.data);
+      if (!initial.data.onboarded && initial.data.guidance?.step)
+        navigate("/start", { replace: true });
     }
   }, [initial.data]);
   useEffect(() => {
@@ -240,6 +255,11 @@ export default function App({ user, logout, GithubLink }) {
   }, [location, appState.onboarded]);
   useEffect(() => {
     const handler = (e) => {
+      if (
+        document.querySelector(".tour-card[open]") ||
+        (window.location.hash.startsWith("#/start") && e.key !== "Escape")
+      )
+        return;
       if (
         (e.ctrlKey || e.metaKey) &&
         e.key.toLowerCase() === "k" &&
@@ -486,6 +506,7 @@ export default function App({ user, logout, GithubLink }) {
     run,
     open,
     go: navigate,
+    startTour,
     page,
     palette,
     t,
@@ -548,82 +569,84 @@ export default function App({ user, logout, GithubLink }) {
           >
             {t("Skip to content")}
           </a>
-          <header>
-            <div className="wrap bar">
-              <NavLink to="/" className="brand">
-                <i>
-                  <b />
-                  <b />
-                  <b />
-                </i>
-                Career Copilot
-              </NavLink>
-              <nav
-                id="navigation"
-                aria-label={t("Navigation")}
-                className={menu ? "shown" : ""}
-              >
-                {pages.map((p) => (
-                  <NavLink key={p} to={route(p)}>
-                    {t(p)}
-                  </NavLink>
-                ))}
-              </nav>
-              <div className="row tight">
-                <button
-                  className="launcher"
-                  aria-label={
-                    t("Universal search") + " · " + t("Command palette")
-                  }
-                  aria-keyshortcuts="Control+k Meta+k"
-                  title={t("Universal search") + " (Ctrl + K)"}
-                  onClick={() => {
-                    toggle(false);
-                    open("commands");
-                  }}
+          {!starter && (
+            <header>
+              <div className="wrap bar">
+                <NavLink to="/" className="brand">
+                  <i>
+                    <b />
+                    <b />
+                    <b />
+                  </i>
+                  Career Copilot
+                </NavLink>
+                <nav
+                  id="navigation"
+                  aria-label={t("Navigation")}
+                  className={menu ? "shown" : ""}
                 >
-                  <Search />
-                  <kbd>
-                    {/Mac|iPhone|iPad/.test(navigator.platform)
-                      ? "⌘ K"
-                      : "Ctrl K"}
-                  </kbd>
-                </button>
-                <button
-                  className="icon mobile"
-                  aria-label={t("Menu")}
-                  aria-expanded={menu}
-                  aria-controls="navigation"
-                  onClick={() => {
-                    toggle(!menu);
-                    if (!menu)
-                      requestAnimationFrame(() =>
-                        shell.current?.querySelector("nav a")?.focus(),
-                      );
-                  }}
-                >
-                  <Menu />
-                </button>
-                <button
-                  className="assistant"
-                  title={t("Open assistant")}
-                  aria-label={t("Open assistant")}
-                  onClick={() => open("chat")}
-                >
-                  <Terminal /> <span>{t("Assistant")}</span>
-                </button>
-                <InboxButton show={showBrief} feed={feed} />
-                <Account
-                  user={user}
-                  profile={appState.profile}
-                  logout={logout}
-                  open={open}
-                  panel={panel}
-                  closeNav={() => toggle(false)}
-                />
+                  {pages.map((p) => (
+                    <NavLink key={p} to={route(p)}>
+                      {t(p)}
+                    </NavLink>
+                  ))}
+                </nav>
+                <div className="row tight">
+                  <button
+                    className="launcher"
+                    aria-label={
+                      t("Universal search") + " · " + t("Command palette")
+                    }
+                    aria-keyshortcuts="Control+k Meta+k"
+                    title={t("Universal search") + " (Ctrl + K)"}
+                    onClick={() => {
+                      toggle(false);
+                      open("commands");
+                    }}
+                  >
+                    <Search />
+                    <kbd>
+                      {/Mac|iPhone|iPad/.test(navigator.platform)
+                        ? "⌘ K"
+                        : "Ctrl K"}
+                    </kbd>
+                  </button>
+                  <button
+                    className="icon mobile"
+                    aria-label={t("Menu")}
+                    aria-expanded={menu}
+                    aria-controls="navigation"
+                    onClick={() => {
+                      toggle(!menu);
+                      if (!menu)
+                        requestAnimationFrame(() =>
+                          shell.current?.querySelector("nav a")?.focus(),
+                        );
+                    }}
+                  >
+                    <Menu />
+                  </button>
+                  <button
+                    className="assistant"
+                    title={t("Open assistant")}
+                    aria-label={t("Open assistant")}
+                    onClick={() => open("chat")}
+                  >
+                    <Terminal /> <span>{t("Assistant")}</span>
+                  </button>
+                  <InboxButton show={showBrief} feed={feed} />
+                  <Account
+                    user={user}
+                    profile={appState.profile}
+                    logout={logout}
+                    open={open}
+                    panel={panel}
+                    closeNav={() => toggle(false)}
+                  />
+                </div>
               </div>
-            </div>
-          </header>
+            </header>
+          )}
           <main
             id="workspace"
             tabIndex={-1}
@@ -631,6 +654,13 @@ export default function App({ user, logout, GithubLink }) {
             key={location.pathname}
           >
             {appState.onboarded === undefined && !initial.error && <Skeleton />}
+            {!panel && !tour && appState.onboarded !== undefined && (
+              <TourOffer
+                path={page || "/"}
+                userId={user.uid}
+                start={startTour}
+              />
+            )}
             {location.pathname !== "/" &&
               showVacancyControls &&
               (job || showAddVacancy) && (
@@ -661,10 +691,39 @@ export default function App({ user, logout, GithubLink }) {
             {appState.onboarded !== undefined && (
               <Routes>
                 <Route
+                  path="/start"
+                  element={
+                    <Starter
+                      {...props}
+                      user={user}
+                      light={light}
+                      kb={kb}
+                      refresh={refresh}
+                      githubId={githubId}
+                      busy={busy}
+                      account={
+                        <Account
+                          user={user}
+                          profile={appState.profile}
+                          open={open}
+                          logout={logout}
+                          panel={panel}
+                          closeNav={() => toggle(false)}
+                        />
+                      }
+                    />
+                  }
+                />
+                <Route
                   path="/"
                   element={
                     <Dashboard
-                      briefing={<Briefing feed={feed} show={showBrief} />}
+                      briefing={
+                        <>
+                          <GettingStarted {...props} kb={kb} busy={busy} />
+                          <Briefing feed={feed} show={showBrief} />
+                        </>
+                      }
                       suggestions={
                         <Suggestions
                           {...props}
@@ -711,6 +770,7 @@ export default function App({ user, logout, GithubLink }) {
                   element={
                     <Chat
                       showBrief={showBrief}
+                      startTour={startTour}
                       sessionId={sessionId}
                       messages={messages}
                       busy={busy}
@@ -875,7 +935,14 @@ export default function App({ user, logout, GithubLink }) {
                 {panel === "personalization" && (
                   <Appearance settings={settings} />
                 )}
-                {panel === "help" && <Help open={open} />}
+                {panel === "help" && (
+                  <HelpCenter
+                    {...props}
+                    start={startTour}
+                    open={open}
+                    busy={busy}
+                  />
+                )}
                 {panel === "settings" && (
                   <>
                     <h3>{t("Account")}</h3>
@@ -950,6 +1017,12 @@ export default function App({ user, logout, GithubLink }) {
               </section>
             </div>
           )}
+          {tour &&
+            (tour.path === "search"
+              ? panel === "commands"
+              : tour.path === (page || "/")) && (
+              <Tour tour={tour} close={() => showTour(null)} />
+            )}
           {busy &&
             !(
               page === "/assistant" &&

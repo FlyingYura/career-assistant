@@ -20,6 +20,14 @@ class Profile(BaseModel):
     english: Literal["", "None", "A1", "A2", "B1", "B2", "C1", "C2"] = ""
 
 
+class Guidance(BaseModel):
+    model_config = {"extra": "forbid"}
+    goals: list[Literal["jobs", "resume", "interview", "learning", "github"]] = Field(default_factory=list, max_length=5)
+    step: int = Field(0, ge=0, le=4)
+    dismissed: bool = False
+    finished: bool = False
+
+
 class Preferences(BaseModel):
     model_config = {"str_max_length": 500, "extra": "forbid"}
     portfolio: bool = False
@@ -78,12 +86,13 @@ class Command(BaseModel):
     project: str = Field("", max_length=500)
     weekly_topics: int = Field(2, ge=1, le=5)
     profile: Profile | None = None
+    guidance: Guidance | None = None
     preferences: Preferences | None = None
     session_id: str
     thread: str = ""
     action: Literal["chat_open", "chat_rename", "chat_pin", "select", "update", "match", "letter", "review", "tailor", "resume", "question",
                     "answer", "plan", "task", "evaluate", "confirm", "sync", "reset", "language",
-                    "profile", "preferences", "skip_setup", "memory", "flow", "advance", "accept", "cancel_flow", "add_note", "add_topic"]
+                    "guidance", "profile", "preferences", "skip_setup", "memory", "flow", "advance", "accept", "cancel_flow", "add_note", "add_topic"]
     flow_id: str = ""
     step: int = 0
     job: str = ""
@@ -227,7 +236,15 @@ def execute(state, cmd):
         raise ValueError("Load a vacancy first.")
     if cmd.job and cmd.job != state.active and a not in ("select", "update"):
         raise ValueError("Select this vacancy first.")
-    if a == "profile":
+    if a == "guidance":
+        if cmd.guidance is None:
+            raise ValueError("Missing guidance")
+        state.guidance = cmd.guidance.model_dump()
+        if cmd.profile is not None:
+            state.profile = cmd.profile.model_dump()
+        if cmd.guidance.finished:
+            state.onboarded = True
+    elif a == "profile":
         if cmd.profile is None:
             raise ValueError("Missing profile")
         state.profile = cmd.profile.model_dump()

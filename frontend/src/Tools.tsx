@@ -1,4 +1,5 @@
 import { useText } from "./i18n";
+import { Hint } from "./Hint";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState, useRef } from "react";
 import { useSearchParams } from "react-router-dom";
@@ -1068,6 +1069,7 @@ function InterviewSession({ state, run }: Pick<Props, "state" | "run">) {
               </select>
             </label>
           )}
+          <Hint path="/interview" step={2} />
           {unavailable && <span role="status">{t(unavailable)}</span>}
         </div>
         {q ? (
@@ -1250,13 +1252,20 @@ export function Library({
   refresh,
   githubId,
   setup,
-}: LibraryProps & { setup?: boolean }) {
+  pendingSelection,
+}: LibraryProps & {
+  setup?: boolean;
+  pendingSelection?: (pending: boolean) => void;
+}) {
   const t = useText();
 
   const [libraryParams] = useSearchParams();
   const [draft, setDraft] = useState<string>();
   const [lookup, setLookup] = useState<string | null>(null);
   const [selected, pick] = useState<string[]>([]);
+  useEffect(() => {
+    pendingSelection?.(selected.length > 0);
+  }, [selected, pendingSelection]);
   const linked = Boolean(githubId) && draft === undefined;
   const query = useQuery<{ user: string; repos: string[] }>({
     queryKey: ["public-repos", linked ? githubId : null, lookup],
@@ -1280,6 +1289,9 @@ export function Library({
         {!setup && (
           <section className="panel">
             <h2>{t("Knowledge base")}</h2>
+            {!kb?.files?.candidate?.length && (
+              <p>{t("Upload your résumé to extract skills for matching.")}</p>
+            )}
             {Object.entries(kb?.files || {}).map(([folder, files]) => (
               <div key={folder}>
                 <h3>{t(folder)}</h3>
@@ -1326,7 +1338,9 @@ export function Library({
           </section>
         )}
         <section className="panel">
-          <h2>{t("GitHub projects")}</h2>
+          <h2>
+            {t("GitHub projects")} <Hint path="/library" step={2} />
+          </h2>
           <p>
             {t(
               "Inspect public repositories. Sync replaces the previous import. Confirm personal contributions separately.",
@@ -1395,7 +1409,13 @@ export function Library({
                 className="primary"
                 data-command="sync"
                 disabled={!selected.length || query.isFetching}
-                onClick={() => run("sync", { text: user, selected })}
+                onClick={async () => {
+                  if (
+                    (await run("sync", { text: user, selected })) &&
+                    pendingSelection
+                  )
+                    pick([]);
+                }}
               >
                 {t("Sync selected")}
               </button>

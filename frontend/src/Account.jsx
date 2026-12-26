@@ -1,16 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import {
-  CircleHelp,
-  LogOut,
-  Palette,
-  Settings,
-  UserRound,
-  ArrowUpRight,
-  Search,
-  Terminal,
-  FileText,
-} from "lucide-react";
+import { CircleHelp, LogOut, Palette, Settings, UserRound } from "lucide-react";
 import { useText } from "./i18n";
 
 export function Account({ user, profile, open, panel, logout, closeNav }) {
@@ -140,36 +130,6 @@ export function Account({ user, profile, open, panel, logout, closeNav }) {
           </div>
         </div>
       )}
-    </div>
-  );
-}
-
-export function Help({ open }) {
-  const t = useText();
-  return (
-    <div className="quick-help">
-      <button onClick={() => open("commands")}>
-        <Search />
-        {t("Universal search")}
-        <kbd>
-          {/Mac|iPhone|iPad/.test(navigator.platform) ? "⌘ K" : "Ctrl K"}
-        </kbd>
-      </button>
-      <Link to="/profile?setup" onClick={() => open("")}>
-        <UserRound />
-        {t("Set up your profile")}
-        <ArrowUpRight />
-      </Link>
-      <Link to="/documents" onClick={() => open("")}>
-        <FileText />
-        {t("Edit résumé")}
-        <ArrowUpRight />
-      </Link>
-      <button onClick={() => open("chat")}>
-        <Terminal />
-        {t("Ask Copilot")}
-        <ArrowUpRight />
-      </button>
     </div>
   );
 }

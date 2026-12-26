@@ -54,6 +54,10 @@ You can try Discover, search your workspace, check literal evidence, track appli
 
 ## First application
 
+New accounts open a short setup. Pick one or more goals, enter any job preferences you want to use, then optionally upload a résumé and sync public GitHub projects. Progress saves between steps. Your first goal sets the starting point for the dashboard checklist.
+
+Already signed in? Open **Account → Help → Set up your profile** to replay setup. Search Help for a feature and choose **Show me how** to walk through it. You can also search for `help filters` with **Ctrl + K** or ask the assistant “How do I upload my résumé?” without running a local model.
+
 | Step | What to do |
 | --- | --- |
 | **1 · Library** | Upload a PDF, Markdown or plain-text résumé, or try the [sample résumé](examples/candidate/resume.md). GitHub sign-in lists your public repositories automatically. Select up to 15 to sync and confirm your contributions. |

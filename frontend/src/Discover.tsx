@@ -4,6 +4,7 @@ import { Link, useLocation } from "react-router-dom";
 import { Bookmark, Check, Radar, RefreshCw, ArrowUpRight } from "lucide-react";
 import { discover, discoverCategories } from "./api";
 import { useText } from "./i18n";
+import { Hint } from "./Hint";
 import type { Props } from "./model";
 import "./discover.css";
 import {
@@ -134,6 +135,7 @@ export default function Discover({
               {t(label)}
             </button>
           ))}
+          <Hint path="/discover" />
         </div>
       </div>
       <div className="finder">
