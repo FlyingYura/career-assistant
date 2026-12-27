@@ -1,6 +1,7 @@
 """Inspect a bounded selection of public files. Never execute repository content."""
-import ast
-from collections import Counter
+from collections import Counter, defaultdict
+from concurrent.futures import ThreadPoolExecutor
+from . import repository_scan as scan
 import hashlib
 import logging
 import json
@@ -19,80 +20,104 @@ def listing(source):
 
 def python_calls(text):
     """Find calls through imported names, without loading candidate code."""
-    try:
-        tree = ast.parse(text)
-    except (SyntaxError, ValueError, RecursionError):
-        return {}
-    imports, calls = {}, {}
-    for node in ast.walk(tree):
-        if isinstance(node, (ast.Import, ast.ImportFrom)):
-            for alias in node.names:
-                imports[alias.asname or alias.name.split(".")[0]] = getattr(node, "module", "") or alias.name
-    for node in ast.walk(tree):
-        if isinstance(node, ast.Call):
-            target = node.func
-            while isinstance(target, ast.Attribute):
-                target = target.value
-            if isinstance(target, ast.Name) and target.id in imports:
-                for skill in analysis.scan_keywords(imports[target.id]):
-                    calls.setdefault(skill, node.lineno)
-    return calls
+    return {label: fact["line"] for label, fact in scan.analyze("source.py", text)["signals"].items()
+            if label != "Python" and fact["kind"] == "call site"}
 
 
-def inspect(user, repo):
+SCAN_VERSION = 2
+
+
+def inspect(user, repo, previous=None):
+    previous = previous or {}
     name, branch = repo["name"], quote(repo["default_branch"], safe="")
     tree = gh._api_json(f"/repos/{user}/{name}/git/trees/{branch}", {"recursive": 1})
-    rev = tree["sha"]
     url = f"https://github.com/{user}/{name}"
-    files = [f["path"] for f in tree["tree"] if f["type"] == "blob" and
-             f.get("size", 0) < 150000 and not re.search(r"(^|/)(node_modules|vendor|dist|\.venv)/", f["path"])]
-    signals = []
+    blobs = {f["path"]: f for f in tree["tree"] if f["type"] == "blob"
+             and f.get("mode") != "120000" and not scan.IGNORE.search(f["path"])}
+    files = [p for p, b in blobs.items() if b.get("size", 0) <= (900000 if p.endswith(".ipynb") else 150000)]
+    candidates, total = scan.select(files)
+    old = previous.get("_files", {})
 
-    def add(kind, path, label):
-        signals.append(dict(kind=kind, path=path, label=label, url=f"{url}/blob/{rev}/{quote(path)}"))
+    def fetch(path):
+        sha = blobs[path].get("sha")
+        if sha and old.get(path, {}).get("sha") == sha:
+            return old[path]
+        text = gh._get_text(f"{gh.RAW}/{user}/{name}/{branch}/{quote(path)}")
+        if text is None:
+            return None
+        try:
+            return dict(scan.analyze(path, text), sha=sha)
+        except (ValueError, AttributeError, KeyError, TypeError, RecursionError, OverflowError):
+            return dict(partial=True, sha=sha, signals={}, symbols=[], imports=[], calls=[])
 
-    candidates = []
-    for path in sorted(files, key=lambda p: (p.count("/"), p)):
-        base = path.split("/")[-1].lower()
-        if base in ("dockerfile", "docker-compose.yml", "compose.yaml", "docker-compose.yaml"):
-            add("configuration", path, "Docker")
-        elif path.startswith(".github/workflows/"):
-            add("configuration", path, "CI/CD")
-        elif re.search(r"(^|/)(__tests__|tests?|e2e)/|(^|/)test_|[._](test|spec)\.", path, re.I):
-            add("tests", path, "Testing")
-        elif base in ("package.json", "requirements.txt", "pyproject.toml"):
-            candidates.insert(0, (path, "dependency"))
-        elif base.endswith((".py", ".js", ".jsx", ".tsx", ".ts")):
-            candidates.append((path, "source import"))
-    for path, kind in candidates[:10]:
-        text = gh._get_text(f"{gh.RAW}/{user}/{name}/{rev}/{quote(path)}") or ""
-        if path.endswith(".py"):
-            for skill, lineno in python_calls(text).items():
-                add("call site", path, skill)
-                signals[-1]["url"] += f"#L{lineno}"
-        if kind == "source import":
-            text = "\n".join(re.findall(r"(?m)^\s*(?:import |from |(?:const|let) .+require\().*$", text))
-        for skill in analysis.scan_keywords(text):
-            add(kind, path, skill)
-    languages = {"py": "Python", "ts": "TypeScript", "tsx": "TypeScript", "js": "JavaScript",
-                 "jsx": "JavaScript", "rs": "Rust", "go": "Go", "java": "Java", "cpp": "C++",
-                 "cs": "C#", "php": "PHP", "rb": "Ruby", "ipynb": "Jupyter", "sql": "SQL"}
-    counts = Counter(languages[ext] for file in files
-                     if (ext := file.rsplit(".", 1)[-1].lower()) in languages)
-    checks = {label: any(s["label"] == label for s in signals)
-              for label in ("Testing", "CI/CD", "Docker")}
+    with ThreadPoolExecutor(max_workers=5) as pool:
+        parsed = {p: data for p, data in zip(candidates, pool.map(fetch, candidates)) if data}
+    signals, inventory = [], []
+
+    def link(path):
+        return f"{url}/blob/{branch}/{quote(path)}"
+
+    def add(kind, path, label, level=3, line=0):
+        href = link(path) if path else url + "#readme"
+        if line and not path.endswith(".ipynb"):
+            href += f"#L{line}"
+        signals.append(dict(kind=kind, path=path or "README", label=label, url=href, level=level, line=line))
+
+    checks = dict.fromkeys(("Testing", "CI/CD", "Docker"), False)
+    for path in sorted(files):
+        if path.split("/")[-1].lower() in ("dockerfile", "docker-compose.yml", "compose.yaml", "compose.yml", "docker-compose.yaml"):
+            label = "Docker"
+        elif path.startswith(".github/workflows/") and path.endswith((".yml", ".yaml")):
+            label = "CI/CD"
+        elif scan.TEST.search(path):
+            label = "Testing"
+        else:
+            continue
+        if not checks[label]:
+            add("tests" if label == "Testing" else "configuration", path, label)
+            checks[label] = True
+    for path, data in parsed.items():
+        for label, fact in data["signals"].items():
+            add(path=path, label=label, **fact)
+        inventory.append(dict(path=path, url=link(path), symbols=data["symbols"],
+                              cells=data.get("cells"), partial=data.get("partial", False)))
+    counts = Counter(scan.LANG[ext] for file in blobs
+                     if (ext := file.rsplit(".", 1)[-1].lower()) in scan.LANG)
     checks["Documentation"] = any(re.search(r"(^|/)(readme[.]|docs/)", f, re.I) for f in files)
     checks["Database migrations"] = any(re.search(r"(^|/)(alembic|migrations)/", f) for f in files)
-    readme = gh.clean_readme(gh.fetch_readme(user, name, rev))
-    return dict(name=name, url=url, language=repo.get("language"), pushed=repo["pushed_at"],
-                checks=checks, languages=dict(counts.most_common()), truncated=bool(tree.get("truncated")),
+    doc = next((p for p in gh.README_NAMES if p in files), "")
+    doc_sha = blobs.get(doc, {}).get("sha")
+    if doc_sha and previous.get('readme') and previous.get("_doc") == doc_sha:
+        readme = previous["readme"]
+    else:
+        readme = gh.clean_readme(gh.fetch_readme(user, name, branch)) if doc else ""
+    for label in analysis.scan_keywords(readme):
+        add("README", doc, label, 1)
+
+    grouped = defaultdict(list)
+    signals.sort(key=lambda s: -s["level"])
+    for item in signals:
+        grouped[item["label"]].append(item)
+    skills = []
+    for label, items in grouped.items():
+        level = items[0]["level"]
+        if sum(i["level"] == 4 for i in items) >= 2:
+            level = 5
+        skills.append(dict(label=label, level=level, sources=items[:5]))
+    skills.sort(key=lambda item: (-item["level"], item["label"]))
+    failed = len(candidates) - len(parsed) + int(bool(doc and not readme))
+    return dict(name=name, url=url, language=repo.get("language"), pushed=repo.get("pushed_at"),
+                checks=checks, languages=dict(counts.most_common()), branch=branch,
+                truncated=bool(failed or tree.get("truncated") or len(parsed) < total or len(files) < len(blobs)
+                               or any(f["partial"] for f in inventory)),
                 summary=" ".join(readme_highlights(readme)[:3])[:600] or repo.get("description") or "",
                 description=repo.get("description"), topics=repo.get("topics", []), signals=signals[:100],
-                readme=readme)
+                skills=skills, files=inventory, edges=scan.graph(parsed), eligible=total, failed=failed,
+                has_readme=bool(readme), readme=readme, _files=parsed, _doc=doc_sha, _version=SCAN_VERSION)
 
 
-def sync(source, selected):
-    user, repos = listing(source)
+def sync(source, selected, *, listing_result=None, progress=None):
+    user, repos = listing_result or listing(source)
     path = config.data_dir() / CACHE
     cache = json.loads(path.read_text("utf8")) if path.exists() else {}
     entries = []
@@ -101,8 +126,14 @@ def sync(source, selected):
         if name not in selected:
             continue
         key = f"{user}/{name}"
-        if cache.get(key, {}).get("pushed") != repo["pushed_at"] or "checks" not in cache[key]:
-            cache[key] = inspect(user, repo)
+        old = cache.get(key, {})
+        if old.get("_version") != SCAN_VERSION:
+            old = {}
+        if progress:
+            progress(f"Inspecting {name} ({len(entries)+1}/{len(selected)})")
+        if (not old or old.get("pushed") != repo.get("pushed_at") or old.get("failed")
+                or old.get("branch") != quote(repo["default_branch"], safe="")):
+            cache[key] = inspect(user, repo, old)
         entries.append(cache[key])
     if not entries or len(entries) != len(set(selected)):
         raise ValueError("Select available public repositories.")
@@ -111,8 +142,10 @@ def sync(source, selected):
     for e in entries:
         md += "\n### " + e["name"] + " files\n" + "\n".join(
             f"{s['kind']} · {s['label']} · {s['url']}" for s in e["signals"]) + "\n"
+        for edge in e["edges"][:15]:
+            md += f"{edge['source']} → {edge['kind']} → {edge['target']}\n"
     (config.kb_dir() / "candidate" / gh.OUTPUT_NAME).write_text(md, encoding="utf8")
-    return [{k: v for k, v in e.items() if k != "readme"} for e in entries]
+    return [{k: v for k, v in e.items() if k != "readme" and not k.startswith("_")} for e in entries]
 
 
 def readme_highlights(readme):
@@ -269,12 +302,26 @@ def portfolio(state, requirements):
         highlights = readme_highlights(body.partition("README:")[2])
         language = re.search(r"Main language: ([\w+#.-]+)", body)
         stack = [project.get("language") or (language[1].rstrip(".") if language else "")]
-        stack += [s["label"] for s in project.get("signals", []) if s["kind"] != "dependency"]
+        if "skills" in project:
+            stack = [s["label"] for s in project["skills"] if s["level"] >= 4]
+            if description and not highlights:
+                highlights = [" ".join(description.split())[:240]]
+            for kind, title in (("endpoint", "API routes"), ("table", "database tables")):
+                names = [s["name"] for f in project["files"] for s in f["symbols"] if s["kind"] == kind]
+                if names:
+                    highlights.insert(1, f"The project includes {title} such as {', '.join(names[:3])}.")
+        else:
+            stack += [s["label"] for s in project.get("signals", []) if s["kind"] != "dependency"]
         stack = list(dict.fromkeys(filter(None, stack)))[:5]
         if description and not highlights:
             highlights = [" ".join(description.split())[:240]]
+        if not highlights and project.get("skills"):
+            configs = [i["label"] for i in project["skills"] if i["sources"][0]["kind"] == "configuration"]
+            if configs:
+                highlights = ["The repository includes configuration for " + " and ".join(configs)]
         if not highlights and stack:
-            highlights = [f"Used {', '.join(stack)} in the {display_name(name)} project"]
+            highlights = [f"The {display_name(name)} project uses {', '.join(stack)}"] if "skills" in project else [
+                f"Used {', '.join(stack)} in the {display_name(name)} project"]
         bullets = offline_bullets(highlights)
         if not bullets:
             continue

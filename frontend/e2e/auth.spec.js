@@ -68,3 +68,25 @@ test("API rejection is visible after Firebase sign-in", async ({ page }) => {
   await page.locator("form button").click();
   await expect(page.getByRole("status")).toContainText("server rejected");
 });
+
+test("repository evidence links calls and routes to the selected source files", async ({
+  page,
+}) => {
+  await fixtureAuth(page, [{ providerId: "github.com", rawId: "12345" }]);
+  await login(page);
+  await page.getByRole("button", { name: "Choose GitHub projects" }).click();
+  await page.getByLabel("search-tool").check();
+  await page.getByRole("button", { name: "Sync selected" }).click();
+  await page.locator("summary").filter({ hasText: "search-tool" }).click();
+  const section = page.locator(".repo-analysis");
+  await section.getByText("FastAPI", { exact: true }).click();
+  await expect(
+    section.getByRole("link", { name: /call site/ }),
+  ).toHaveAttribute("href", /api.py#L2$/);
+  await section.getByText("Architecture").click();
+  await expect(section.locator(".repo-edge")).toContainText("GET /search");
+  await page.setViewportSize({ width: 390, height: 844 });
+  expect(await section.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(
+    true,
+  );
+});

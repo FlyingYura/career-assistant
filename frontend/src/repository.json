@@ -1,0 +1,77 @@
+{
+  "Skill evidence": [
+    "Підтвердження навичок",
+    "Kompetenznachweise",
+    "Evidencia de habilidades",
+    "Dowody umiejętności"
+  ],
+  "eligible files scanned": [
+    "доступних файлів перевірено",
+    "geeignete Dateien geprüft",
+    "archivos aptos analizados",
+    "kwalifikujących się plików sprawdzono"
+  ],
+  "These levels describe repository evidence. Confirm your own contribution separately.": [
+    "Рівні відображають дані репозиторію. Підтвердьте власний внесок окремо.",
+    "Diese Stufen beschreiben Belege im Repository. Bestätige deinen eigenen Beitrag separat.",
+    "Los niveles reflejan el repositorio. Confirma tu contribución por separado.",
+    "Poziomy dotyczą repozytorium. Potwierdź swój wkład osobno."
+  ],
+  "README mention": [
+    "Згадка в README",
+    "Im README erwähnt",
+    "Mención en README",
+    "Wzmianka w README"
+  ],
+  "Dependency": ["Залежність", "Abhängigkeit", "Dependencia", "Zależność"],
+  "Import or file": [
+    "Імпорт або файл",
+    "Import oder Datei",
+    "Importación o archivo",
+    "Import lub plik"
+  ],
+  "Implementation": [
+    "Реалізація",
+    "Implementierung",
+    "Implementación",
+    "Implementacja"
+  ],
+  "Multiple implementations": [
+    "Код у кількох файлах",
+    "Code in mehreren Dateien",
+    "Código en varios archivos",
+    "Kod w wielu plikach"
+  ],
+  "Cell": ["Комірка", "Zelle", "Celda", "Komórka"],
+  "Architecture": [
+    "Архітектура",
+    "Architektur",
+    "Arquitectura",
+    "Architektura"
+  ],
+  "imports": ["імпортує", "importiert", "importa", "importuje"],
+  "defines table": [
+    "визначає таблицю",
+    "definiert Tabelle",
+    "define tabla",
+    "definiuje tabelę"
+  ],
+  "No direct connections found in scanned files.": [
+    "Прямих зв’язків не знайдено.",
+    "Keine direkten Verbindungen gefunden.",
+    "No se encontraron conexiones directas.",
+    "Nie znaleziono bezpośrednich połączeń."
+  ],
+  "File outline": [
+    "Структура файлів",
+    "Dateistruktur",
+    "Estructura de archivos",
+    "Struktura plików"
+  ],
+  "code cells": [
+    "комірок коду",
+    "Codezellen",
+    "celdas de código",
+    "komórek kodu"
+  ]
+}

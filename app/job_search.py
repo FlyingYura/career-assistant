@@ -256,8 +256,16 @@ def portfolio_skills(person, projects):
     evidence = profile()
     manual = {s.strip() for s in person.get("skills", "").split(",") if s.strip()}
     evidence["manual"] = sorted(set().union(*(skills(s) or {s} for s in manual)))
-    repo_labels = {s["label"] for p in projects for s in p.get("signals", [])}
-    repo_labels.update(lang for p in projects for lang in p.get("languages", {}) if lang != "Jupyter")
+    repo_labels = set()
+    if any("skills" in p for p in projects):
+        evidence["github"] = []
+    for project in projects:
+        if "skills" in project:
+            repo_labels.update(s["label"] for s in project["skills"] if s["level"] >= 4
+                               or s["sources"][0]["kind"] in ("configuration", "tests"))
+        else:
+            repo_labels.update(s["label"] for s in project.get("signals", []))
+            repo_labels.update(lang for lang in project.get("languages", {}) if lang != "Jupyter")
     if not (config.kb_dir() / "candidate" / github_import.OUTPUT_NAME).is_file():
         repo_labels.clear()
     evidence["github"] = sorted(set(evidence["github"]) | repo_labels)

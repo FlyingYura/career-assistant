@@ -103,6 +103,10 @@ Snooze a suggestion for 24 hours, dismiss it, or adjust notification categories 
 
 Each Firebase account has a separate workspace. PostgreSQL stores applications, documents, interview history and conversations. Uploaded files and caches live under `data/users/`. Chroma indexes live in the `indexes` volume. Keep the app on localhost and protect local files and backups.
 
+**Inspect GitHub evidence** in Library by syncing a selection and expanding a project. Skill rows link to files or notebook cells. The architecture view connects resolved local imports, matching HTTP routes and table declarations. The file outline lists detected symbols. These observations describe the project. Confirm what you contributed before using it in an application.
+
+Each sync samples up to 32 source and manifest files per public repository, reusing unchanged file analyses. Supported inputs include Python, JavaScript, TypeScript, Java, C#, Go, SQL and Python notebooks. The scanner never runs project code. Dynamic routes, generated files and code outside the sample can be missed. Portfolio matching uses detected implementations and configuration or test files. README mentions and dependency declarations alone do not count as skill matches.
+
 Sign-in and token verification require internet access. Job boards, GitHub and online resources receive requests when used. Browser dictation may send audio to your browser provider.
 
 <details>

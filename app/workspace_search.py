@@ -38,7 +38,8 @@ def records(state):
     for index, h in enumerate(state.history):
         yield f"answer:{index}", " ".join(filter(None, [h["question"], h.get("answer"), h.get("feedback")])), None
     for p in state.projects:
-        yield "repo:" + p["url"], p["name"] + " " + (p.get("summary") or ""), None
+        yield "repo:" + p["url"], " ".join([p["name"], p.get("summary") or "",
+                                              *(i["label"] for i in p.get("skills", []) if i["level"] >= 4)]), None
     positions = Counter()
     for m in state.transcript:
         key = "chat:" + m["thread"]

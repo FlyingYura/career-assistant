@@ -1,3 +1,4 @@
+import { RepositoryEvidence } from "./RepositoryEvidence";
 import { useText } from "./i18n";
 import { Hint } from "./Hint";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -1456,17 +1457,21 @@ export function Library({
               <a href={p.url} target="_blank" rel="noreferrer">
                 {t("Repository")}
               </a>
-              {p.signals.map((s, i) => (
-                <a
-                  className="resource"
-                  key={i}
-                  href={s.url}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  {s.label} · {s.kind} · {s.path}
-                </a>
-              ))}
+              {p.skills ? (
+                <RepositoryEvidence project={p} />
+              ) : (
+                p.signals.map((s, i) => (
+                  <a
+                    className="resource"
+                    key={i}
+                    href={s.url}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    {s.label} · {s.kind} · {s.path}
+                  </a>
+                ))
+              )}
               <button
                 onClick={() =>
                   run(
@@ -1477,7 +1482,10 @@ export function Library({
                         "In " +
                         p.name +
                         ", how did you implement and test " +
-                        (p.signals[0]?.label || "your main feature") +
+                        (p.skills
+                          ? p.skills.find((item) => item.level >= 4)?.label ||
+                            "your main feature"
+                          : p.signals[0]?.label || "your main feature") +
                         "? What trade-off did you make?",
                     },
                     "/interview",

@@ -420,19 +420,27 @@ async def kb_delete(kb: str, filename: str):
 
 
 class GithubRequest(BaseModel):
+    session_id: str = 'default'
     username: str = ""
     max_repos: int = 15
 
 
 @app.post("/api/github/import")
-async def github_import_endpoint(req: GithubRequest):
+def github_import_endpoint(req: GithubRequest):
+    state = get_state(req.session_id)
+    if not state.busy.acquire(False):
+        raise HTTPException(409, "The workspace is busy.")
     try:
-        result = await asyncio.to_thread(actions.import_github, req.username, req.max_repos)
+        result = actions.import_github(req.username, req.max_repos, state=state)
+        state.invalidate(rag.current().version)
+        storage.save(state)
+        return {**kb_listing(), "result": result}
     except github_import.GitHubError as exc:
         raise HTTPException(400, str(exc))
     except Exception as exc:
         raise HTTPException(500, friendly_error(exc))
-    return {**kb_listing(), "result": result}
+    finally:
+        state.busy.release()
 
 
 @app.post("/api/kb/reindex")

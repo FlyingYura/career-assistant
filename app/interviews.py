@@ -35,6 +35,18 @@ def contextual(state, track, project):
         subject = repo["name"]
         summary = " ".join((repo.get("summary") or "").split())
         context = f"{subject} — {summary[:160]}" if summary else subject
+        for skill in [s for s in repo.get("skills", []) if s["level"] >= 4][:4]:
+            source = skill["sources"][0]
+            yield dict(question=f"{subject} · {source['path']}\nWhat role does {skill['label']} play "
+                                "here? Explain one decision and what you personally contributed.",
+                       category=subject, reference=f"Discuss the {skill['label']} {source['kind']} "
+                       "and its purpose. Separate personal contributions from the team's work.")
+        for edge in repo.get("edges", [])[:3]:
+            relation = f"{edge['source']} → {edge['kind']} → {edge['target']}"
+            yield dict(question=f"{subject} · {relation}\nHow does this connection work? "
+                                "What could go wrong and how would you test it?", category=subject,
+                       reference=f"Explain {relation}, the responsibilities on each side, "
+                                 "a concrete failure case and how to verify the behavior.")
         for item in questions(track):
             yield dict(item, question=f"{context}\n{item['question']}", category=subject,
                        reference=item["reference"] + "\nRepository description (context only): " + summary[:600])

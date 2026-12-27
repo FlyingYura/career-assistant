@@ -69,13 +69,17 @@ def _api_json(path: str, params: dict | None = None):
 
 def _get_text(url: str) -> str | None:
     try:
-        response = requests.get(url, headers=UA, timeout=15)
+        with requests.get(url, headers=UA, timeout=15, stream=True) as response:
+            if response.status_code != 200:
+                return None
+            data = bytearray()
+            for chunk in response.iter_content(32768):
+                data.extend(chunk)
+                if len(data) > 900000:
+                    return None
+            return data.decode("utf-8", errors="replace")
     except requests.RequestException:
         return None
-    if response.status_code != 200:
-        return None
-    response.encoding = "utf-8"
-    return response.text
 
 
 def fetch_readme(owner: str, repo: str, branch: str) -> str:

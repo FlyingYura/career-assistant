@@ -50,7 +50,8 @@ def context(state):
     data = dict(last_search_results=shortlist, active_role=active, profile=state.profile, preferences=state.preferences, notes=list(state.memories.values()),
                 daily_briefing={k: brief[k] for k in ("date", "due", "interviews", "lessons", "matches")},
                 priorities=[(x["label"], x["title"]) for x in brief["items"][:5]],
-                projects=[(p["name"], p.get("summary", "")[:180]) for p in state.projects[:12]],
+                projects=[(p["name"], p.get("summary", "")[:180],
+                           [i["label"] for i in p.get("skills", []) if i["level"] >= 4][:8]) for p in state.projects[:12]],
                 applications=[(j["vacancy"]["title"], j["stage"], j.get("reminder"),
                                (j.get("report") or {}).get("score")) for j in list(state.jobs.values())[-15:]],
                 interviews=[(a.get("topic"), a["score"], a.get("missing", [])[:2]) for a in state.history[-10:]],
@@ -342,6 +343,9 @@ def advance(s, f, step):
                        "Docker": "Add a reproducible container setup if deployment matters for this role."}
         for repo in s.projects[:6]:
             checks = repo.get("checks", {})
+            for skill in [i for i in repo.get("skills", []) if i["level"] >= 4][:3]:
+                source = skill["sources"][0]
+                out(f"{repo['name']} · {skill['label']} · {source['kind']} · {source['url']}")
             for key, advice in suggestions.items():
                 if checks.get(key) is False:
                     out(f"{repo['name']} · repository scan found no {key} signal. {advice}")

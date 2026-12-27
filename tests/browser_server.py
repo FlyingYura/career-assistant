@@ -73,8 +73,10 @@ def sample_feed(source, category, window):
 def github_fixture(path, params=None):
     if path == "/user/12345":
         return {"id": 12345, "login": "example-dev"}
+    if path == "/repos/example-dev/search-tool/git/trees/main":
+        return {"tree": [{"type": "blob", "path": p} for p in ("api.py", "view.ts")]}
     if path == "/users/example-dev/repos":
-        return [{"name": "search-tool"}, {"name": "forked", "fork": True},
+        return [{"name": "search-tool", "default_branch": "main", "pushed_at": "2026-02-01"}, {"name": "forked", "fork": True},
                 {"name": "private", "private": True}]
     if path == "/users/other-dev/repos":
         return [{"name": "other-project"}]
@@ -82,6 +84,8 @@ def github_fixture(path, params=None):
 
 
 github_import._api_json = github_fixture
+github_import._get_text = lambda url: ('fetch("/search")' if url.endswith(".ts") else
+                                       'from fastapi import FastAPI\napp = FastAPI()\n@app.get("/search")\ndef search(): pass')
 job_search.fetch = sample_feed
 vacancy.fetch_vacancy = fake_job
 llm.list_models = offline

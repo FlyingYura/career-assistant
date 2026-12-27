@@ -1,3 +1,4 @@
+import repository from "./repository.json";
 import { createContext, useContext } from "react";
 import workspace from "./workspace.json";
 import tools from "./tools.json";
@@ -14,6 +15,7 @@ import design from "./design.json";
 import guidance from "./guidance.json";
 const strings: Record<string, string[]> = {
   ...study,
+  ...repository,
   "Interview mode": [
     "Тип співбесіди",
     "Interviewtyp",

@@ -141,8 +141,8 @@ def search_knowledge_base(ctx: RunContextWrapper[AppState], query: str, scope: s
 
 @function_tool
 def import_github_projects(ctx: RunContextWrapper[AppState], username: str) -> str:
-    """Import the candidate's public GitHub repositories (descriptions and README files) into the knowledge base
-    so they count as evidence of experience. Use it when the user asks to pull projects from GitHub.
+    """Import the candidate's public GitHub repositories and static source evidence into the knowledge base.
+    Confirm personal contributions separately. Use it when the user asks to pull projects from GitHub.
 
     Args:
         username: GitHub username or profile URL, or an empty string to use the GitHub link from the resume.

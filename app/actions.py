@@ -171,10 +171,19 @@ def kb_lookup(state, query: str, scope: str) -> str:
     return "\n\n".join(lines)
 
 
-def import_github(username: str, max_repos: int = 15, progress=None) -> dict:
-    """Pull README files of the user's public repos into the knowledge base and re-index it."""
-    from . import rag
-    result = github_import.import_profile(username, max_repos=max_repos, progress=progress)
+def import_github(username: str, max_repos: int = 15, progress=None, state=None) -> dict:
+    """Use the same evidence and cache as the Library."""
+    from . import projects, rag
+    user, repos = projects.listing(username)
+    selected = [r["name"] for r in repos if r.get("size") != 0][:max(1, min(max_repos, 40))]
+    if not selected:
+        raise github_import.GitHubError("No public repositories with files were found.")
+    entries = projects.sync(user, selected, listing_result=(user, repos), progress=progress)
+    if state is not None:
+        state.projects = entries
+    result = dict(username=user, file=github_import.OUTPUT_NAME, skipped=[],
+                  imported=[dict(name=p["name"], language=p["language"], has_readme=p["has_readme"])
+                            for p in entries])
     if progress:
         progress("Re-indexing the knowledge base...")
     result["chunks"] = rag.current().build()
@@ -182,7 +191,7 @@ def import_github(username: str, max_repos: int = 15, progress=None) -> dict:
 
 
 def github_summary(state, username: str) -> str:
-    result = import_github(username, progress=lambda text: state.emit({"type": "progress", "text": text}))
+    result = import_github(username, state=state, progress=lambda text: state.emit({"type": "progress", "text": text}))
     from . import rag
     state.invalidate(rag.current().version)
     names = ", ".join(i["name"] for i in result["imported"])

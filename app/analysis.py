@@ -14,6 +14,7 @@ def noop(_event: dict) -> None:
 
 
 SKILLS = {
+    "SQLAlchemy": ["sqlalchemy"], "Express": ["express.js", "expressjs"], "Spring": ["spring boot", "spring framework"],
     "Python": ["python"], "SQL": ["sql"], "PostgreSQL": ["postgresql", "postgres"], "MySQL": ["mysql"],
     "MongoDB": ["mongodb", "mongo"], "Redis": ["redis"], "FastAPI": ["fastapi"], "Django": ["django"],
     "Flask": ["flask"], "REST API": ["rest api", "rest apis", "restful", "rest services"],
@@ -375,6 +376,19 @@ def check_requirement(req: dict, search_fn, all_chunks_fn=None) -> dict:
                           reason="Named explicitly in your documents")
             return _apply_years(result, req)
 
+    # Prefer a traceable file location to a README mention, without inferring authorship.
+    for chunk in pool:
+        if chunk.get("source") != github_import.OUTPUT_NAME:
+            continue
+        for line in chunk["text"].splitlines():
+            kind, sep, details = line.partition(" · ")
+            label, _, url = details.partition(" · ")
+            if (sep and kind in {"call site", "endpoint", "definition", "schema", "configuration"}
+                    and label.casefold() == req["skill"].casefold() and url.startswith("https://github.com/")):
+                result.update(verdict="unverified", evidence=f"{label} · {kind} · {url}",
+                              source=_short_source(chunk), method="mention",
+                              reason="Repository evidence found. Confirm your own contribution.")
+                return result
     for chunk in pool:
         for line in _lines(chunk["text"]):
             if uncertain(line, chunk) and any(_pattern(a).search(line) for a in aliases_for(req["skill"])):

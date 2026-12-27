@@ -156,6 +156,20 @@ export type Workspace = {
     languages?: Record<string, number>;
     checks?: Record<string, boolean>;
     truncated?: boolean;
+    eligible?: number;
+    skills?: {
+      label: string;
+      level: number;
+      sources: { path: string; url: string; kind: string; line: number }[];
+    }[];
+    edges?: { source: string; target: string; kind: string }[];
+    files?: {
+      path: string;
+      url: string;
+      partial: boolean;
+      cells?: number;
+      symbols: { name: string; kind: string; line: number }[];
+    }[];
     signals: { path: string; url: string; kind: string; label: string }[];
   }[];
 };
